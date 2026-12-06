@@ -36,7 +36,7 @@ def b64(path):
         return base64.b64encode(fh.read()).decode()
 
 
-def deckle(seed=5, step=13, radius=40, depth=(2.2, 14.0), k=3):
+def deckle(seed=5, step=13, radius=34, depth=(2.5, 17.0), k=3):
     """Torn paper edge: rounded-rect boundary pushed in by smoothed noise.
 
     The noise is a random walk averaged over a few neighbours, so the edge is
@@ -93,8 +93,8 @@ def soften_paper(path, out="/tmp/_paper_soft.png"):
     from PIL import Image, ImageFilter
     im = Image.open(path).convert("RGB")
     im = im.filter(ImageFilter.GaussianBlur(1.9))
-    warm = Image.new("RGB", im.size, (247, 235, 210))
-    im = Image.blend(im, warm, 0.34)
+    warm = Image.new("RGB", im.size, (233, 217, 185))
+    im = Image.blend(im, warm, 0.40)
     im.save(out)
     return out
 
@@ -110,26 +110,28 @@ html,body{{width:{CARD_W}px;height:{CARD_H}px;background:transparent}}
 .card{{position:relative;width:{CARD_W}px;height:{CARD_H}px;overflow:hidden;
   background-image:url(data:image/png;base64,{paper});background-size:cover;background-position:center;
   clip-path:{clip};}}
-.glow{{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%, rgba(255,250,236,.28) 0%, rgba(255,250,236,0) 62%)}}
+.panel{{position:absolute;inset:4.2%;border-radius:10px;background:rgba(255,252,242,.26);box-shadow:0 1px 3px rgba(126,98,62,.14)}}
+.glow{{position:absolute;inset:0;background:radial-gradient(ellipse 78% 74% at 50% 50%, rgba(255,252,244,.42) 0%, rgba(255,252,244,.20) 62%, rgba(255,252,244,0) 88%)}}
 .vign{{position:absolute;inset:0;box-shadow:inset 0 0 3.5px rgba(255,251,238,.75), inset 0 0 30px rgba(118,88,52,.10)}}
-.rule{{position:absolute;left:50%;transform:translateX(-50%);height:0;border-top:1.4px solid #6b5334}}
-.rule.top{{top:132px;width:520px}}
-.rule.bot{{top:322px;width:520px}}
-.dot{{position:absolute;width:5px;height:5px;border-radius:50%;background:#6b5334;transform:translate(-50%,-50%)}}
+.rule{{position:absolute;left:50%;transform:translateX(-50%);height:0;border-top:1.5px solid #8a7355}}
+.rule.top{{top:166px;width:340px}}
+.rule.bot{{top:311px;width:340px}}
+.dot{{position:absolute;width:5px;height:5px;border-radius:50%;background:#8a7355;transform:translate(-50%,-50%)}}
 .dot.mid{{opacity:.75;width:4px;height:4px}}
 .word{{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-family:'Cormorant',serif;text-shadow:0 0 .4px rgba(63,47,30,.30);
-  font-weight:700;font-size:88px;letter-spacing:.17em;color:#4a3728;text-align:center;text-indent:.17em}}
+  font-weight:700;font-size:74px;letter-spacing:.14em;color:#3b2b1c;text-align:center;text-indent:.14em}}
 </style></head><body>
 <div class="card">
+  <div class="panel"></div>
   <div class="glow"></div>
   <div class="vign"></div>
   <div class="rule top"></div>
   <div class="rule bot"></div>
-  <div class="dot" style="left:11.2%;top:132px"></div>
-  <div class="dot" style="left:88.8%;top:132px"></div>
-  <div class="dot" style="left:11.2%;top:322px"></div>
-  <div class="dot" style="left:88.8%;top:322px"></div>
-  <div class="dot mid" style="left:50%;top:322px"></div>
+  <div class="dot" style="left:25%;top:166px"></div>
+  <div class="dot" style="left:75%;top:166px"></div>
+  <div class="dot" style="left:25%;top:311px"></div>
+  <div class="dot" style="left:75%;top:311px"></div>
+  <div class="dot mid" style="left:50%;top:311px"></div>
   <div class="word">{word}</div>
 </div></body></html>"""
 
