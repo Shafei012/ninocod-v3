@@ -36,32 +36,56 @@ def b64(path):
         return base64.b64encode(fh.read()).decode()
 
 
-def deckle(seed=3.0, step=7):
-    """Torn paper edge: three sine waves per edge plus jitter, 0.6-9 px deep."""
+def deckle(seed=11, step=6, radius=14, depth=(0.8, 6.5)):
+    """Torn paper edge: rounded-rect boundary pushed in by smoothed noise.
+
+    The noise is a random walk averaged over a few neighbours, so the edge is
+    irregular (not a repeating wave) but still continuous.
+    """
+    import random
+
     w, h = CARD_W, CARD_H
+    rnd = random.Random(seed)
+    base = []
 
-    def off(t, phase):
-        return max(0.6, 5.4
-                   + 3.4 * math.sin(2 * math.pi * 2.1 * t + phase)
-                   + 2.1 * math.sin(2 * math.pi * 5.3 * t + phase * 1.7)
-                   + 1.0 * math.sin(2 * math.pi * 11.0 * t + phase * 2.3))
+    def arc(cx, cy, a0, a1):
+        n = max(3, int(abs(a1 - a0) * radius / step))
+        for i in range(n + 1):
+            a = a0 + (a1 - a0) * i / n
+            base.append((cx + radius * math.cos(a), cy + radius * math.sin(a)))
 
-    nx = max(8, int(w / step))
-    ny = max(8, int(h / step))
+    def line(x0, y0, x1, y1):
+        n = max(2, int(math.hypot(x1 - x0, y1 - y0) / step))
+        for i in range(1, n + 1):
+            base.append((x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n))
+
+    line(radius, 0, w - radius, 0)
+    arc(w - radius, radius, -math.pi / 2, 0)
+    line(w, radius, w, h - radius)
+    arc(w - radius, h - radius, 0, math.pi / 2)
+    line(w - radius, h, radius, h)
+    arc(radius, h - radius, math.pi / 2, math.pi)
+    line(0, h - radius, 0, radius)
+    arc(radius, radius, math.pi, 3 * math.pi / 2)
+
+    raw = [rnd.uniform(0, 1) for _ in base]
+    k = 4
+    n = len(raw)
+    noise = []
+    for i in range(n):
+        win = [raw[(i + j) % n] for j in range(-k, k + 1)]
+        noise.append(sum(win) / len(win))
+
+    lo, hi = depth
     pts = []
-    for i in range(nx + 1):
-        t = i / nx
-        pts.append((t * w, off(t, seed * 0.7)))
-    for i in range(1, ny + 1):
-        t = i / ny
-        pts.append((w - off(t, seed * 1.3 + 1.1), t * h))
-    for i in range(1, nx + 1):
-        t = i / nx
-        pts.append((w - t * w, h - off(t, seed * 1.9 + 2.2)))
-    for i in range(1, ny):
-        t = i / ny
-        pts.append((off(t, seed * 2.7 + 3.3), h - t * h))
-    # polygon() needs comma-separated coordinate pairs
+    for i, (x, y) in enumerate(base):
+        x2, y2 = base[(i + 1) % n]
+        x0, y0 = base[(i - 1) % n]
+        dx, dy = x2 - x0, y2 - y0
+        ln = math.hypot(dx, dy) or 1.0
+        nx, ny = dy / ln, -dx / ln
+        d = lo + (hi - lo) * noise[i]
+        pts.append((x - nx * d, y - ny * d))
     return "polygon(" + ", ".join(f"{x:.1f}px {y:.1f}px" for x, y in pts) + ")"
 
 
@@ -79,23 +103,23 @@ html,body{{width:{CARD_W}px;height:{CARD_H}px;background:transparent}}
 .glow{{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%, rgba(255,250,236,.28) 0%, rgba(255,250,236,0) 62%)}}
 .vign{{position:absolute;inset:0;box-shadow:inset 0 0 44px rgba(118,88,52,.17), inset 0 0 2px rgba(90,66,38,.30)}}
 .rule{{position:absolute;left:50%;transform:translateX(-50%);height:0;border-top:1.4px solid #6b5334}}
-.rule.top{{top:126px;width:404px}}
-.rule.bot{{top:326px;width:404px}}
+.rule.top{{top:132px;width:520px}}
+.rule.bot{{top:322px;width:520px}}
 .dot{{position:absolute;width:5px;height:5px;border-radius:50%;background:#6b5334;transform:translate(-50%,-50%)}}
 .dot.mid{{opacity:.75;width:4px;height:4px}}
 .word{{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-family:'Cormorant',serif;
-  font-weight:700;font-size:92px;letter-spacing:.12em;color:#2b2119;text-align:center;text-indent:.12em}}
+  font-weight:700;font-size:104px;letter-spacing:.12em;color:#2b2119;text-align:center;text-indent:.12em}}
 </style></head><body>
 <div class="card">
   <div class="glow"></div>
   <div class="vign"></div>
   <div class="rule top"></div>
   <div class="rule bot"></div>
-  <div class="dot" style="left:13.8%;top:126px"></div>
-  <div class="dot" style="left:86.2%;top:126px"></div>
-  <div class="dot" style="left:13.8%;top:326px"></div>
-  <div class="dot" style="left:86.2%;top:326px"></div>
-  <div class="dot mid" style="left:50%;top:326px"></div>
+  <div class="dot" style="left:11.2%;top:132px"></div>
+  <div class="dot" style="left:88.8%;top:132px"></div>
+  <div class="dot" style="left:11.2%;top:322px"></div>
+  <div class="dot" style="left:88.8%;top:322px"></div>
+  <div class="dot mid" style="left:50%;top:322px"></div>
   <div class="word">{word}</div>
 </div></body></html>"""
 
@@ -128,11 +152,11 @@ def main():
         # the preview: card on a dark ground with its own shadow
         prev = f"""<!doctype html><html><head><meta charset="utf-8"><style>
 *{{margin:0;padding:0;box-sizing:border-box}}
-html,body{{width:920px;height:700px;background:#171614}}
+html,body{{width:920px;height:700px;background:#26221d}}
 .stage{{position:relative;width:920px;height:700px;display:flex;align-items:center;justify-content:center}}
 .cardwrap{{position:relative;width:{CARD_W}px;height:{CARD_H}px}}
 .cardwrap img{{position:relative;width:100%;height:100%;display:block;
-  filter:drop-shadow(0 14px 34px rgba(0,0,0,.40)) drop-shadow(0 3px 7px rgba(0,0,0,.30))}}
+  filter:drop-shadow(0 12px 30px rgba(0,0,0,.55)) drop-shadow(0 0 20px rgba(0,0,0,.45))}}
 </style></head><body><div class="stage"><div class="cardwrap">
   <img src="data:image/png;base64,{b64(args.card)}">
 </div></div></body></html>"""
