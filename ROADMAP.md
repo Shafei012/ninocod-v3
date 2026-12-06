@@ -1,16 +1,19 @@
 # ninocod build roadmap
+
 ## Done
 - Rules engine, lobby, rooms, Arabic/English, spymaster board, clock, tests (V4 smoke, full round, scenarios).
 - Ink symbol set (chroma-key pipeline) + assassin set (6 random symbols).
 - Word face = back of the same card (H1 Cormorant Garamond + Noto Naskh Arabic, optical centring).
 - Theme system (below).
 - Card art: no bottom kraft strip anywhere (2026-12-06); faces + word paper regenerated strip-free.
+
 ## Theme system (2026-12-05)
 Everything visual for cards lives in ONE folder: `themes/<name>/`
 - `theme.js` config (name, colours, symbols folder, paper, fonts, assassin list, rules)
 - `fonts/` woff2 (OFL), `symbols/` (normal + assassin), `paper/`, `source/` raw renders, `OFL-NOTES.md`
 Engine: `game.js` const THEME reads `window.NINO_THEMES[name]`, injects @font-face, builds asset paths. Switch with `?theme=<name>` (saved in localStorage). New style = copy folder, swap assets, edit theme.js, add one script tag in index.html. See `themes/README.md`.
 Current theme: `engraver` ("The Old Engraver").
+
 ## Next
 - Second theme to prove switching (needs new Muse quota/account, resets Dec 7).
 - In-lobby theme picker UI (currently URL only).
@@ -35,6 +38,7 @@ Current theme: `engraver` ("The Old Engraver").
   ornament and word dark. The revealed face carries no horizontal rules on any colour.
 - The card word follows the H1 spec (Cormorant Garamond 700, tracking `.11em`, ink height 0.1278 of the card, centred,
   ink `#352b1a` on light and `#ffe7d9` on colour) - the card material stays his own image.
+
 ## Decision 2026-12-06 (neutral card field) - SUPERSEDED by the H1-tones block below
 - The neutral card carries a darker field than the theme token (216,205,179 against the cream frame) and its specks,
   scratches and stains are painted dark, at the red card's density. The token stays as it is; this is card art only.
@@ -52,7 +56,6 @@ Current theme: `engraver` ("The Old Engraver").
 ## Correction 2026-12-06 (crease scope) - SUPERSEDED at 08:25
 - ~~The pressed crease is on the word cards only.~~ He reversed this at 08:25: the crease is on **both** roles, and
   the answer faces are built from the creased art. Kept here so the reversal is on record.
-
 
 ## Done 2026-12-06 08:35-08:50
 - [x] row-4 pass on both roles (frame 12-15px, wave, pattern, retouch, seam) - numbers in DESIGN.md

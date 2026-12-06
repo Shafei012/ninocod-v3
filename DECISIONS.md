@@ -23,6 +23,7 @@ moving part.
 
 | when | msg id | decision | status |
 |---|---|---|---|
+
 ## Approved card looks: the three references (2026-12-06, 04:2x)
 
 Mohamed sent three reference images of his own card art and named what each one is. **These are the
@@ -129,6 +130,7 @@ had never been written here.
   (`/downloads/ninocod-cards-reference.png`) is with him.
 - Promo video plan (65499873): plan sent, no approval yet, so no production started.
 - Whether the Muse ink symbol set stays, or is swapped for the metal `cardfx` objects to match the sheet literally.
+
 ## Tooling decisions in effect (from his instructions, not his taste)
 | when | msg id | decision | status |
 |---|---|---|---|

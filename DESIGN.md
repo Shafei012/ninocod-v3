@@ -7,6 +7,7 @@ number. Code wins if the two ever disagree.
 - 2026-12-06 00:20: the single reference for every user choice is `DECISIONS.md` (message ids + dates).
   Card word font is H1 Cormorant Garamond + Noto Naskh Arabic (61204789, re-confirmed 65595444); it is
   applied in ui-v2 and was already logged here at line 149 - the missing piece was the message id.
+
 ## Current card values (one value per fact, 2026-12-06 08:50)
 
 | fact | value | where it lives |
@@ -46,7 +47,6 @@ All in `cardfx/`, in the order they run:
 - The game never loads that PNG. `game.js` redraws the card as SVG (`symbolFace`, `wordFaceSvg`), and until now the redraw carried only frame + flat field + specks, with its own hard-coded palette (#8b1f28 / #31557b / #14161a) separate from the CSS one.
 - Fixed: `themes/engraver/theme.js` gained a `card` block holding the sheet's numbers; `game.js` publishes them as `--rv-*` and draws the full plate (grain, creases, specks, dark inner edge); the spymaster tint and the end-of-match tint switch `--card-field` so every state paints the same colour; the legacy `body[data-style]` palettes were removed.
 - Weak points kept on record: the symbol objects are the Muse ink set with a metal tint filter (the sheet used the metal `cardfx` objects); the frame wobble is generated per card so it is not pixel-identical to the sheet; `ui.css` still has a few rgba() ramps outside the token block.
-
 
 ## Cards
 - Desktop board: 5 columns, `.card{aspect-ratio:5/3.1}` in `style.css` (max-width 900px board).
@@ -115,6 +115,7 @@ All in `cardfx/`, in the order they run:
   `symbolFace()` accepts an assassin name only for the assassin colour, so these never leak into normal cards.
   Tests: `python3 test_v4.py` -> V4 SMOKE PASSED (no fails). Screenshots: `shots/as-card-desktop.png`,
   `shots/as-board-3.png`, `shots/as-mobile.png` (win overlay hidden in the after-shot so the card is visible).
+
 ## Word card (unrevealed face) - style directions
 The old front face was a cream card with a white label strip holding the word; the user rejected it and the
 8/6 style sheets before it (Telegram 60462991: "لازم تلاقي استايل يمشي معانا"). Rules for the new face:
@@ -335,7 +336,6 @@ carries no crease: `mkfaces_norules.py` now builds the faces from `cardfx/assets
 uncreased art each generator writes beside the creased `card-<colour>-from-sheet.png`. Everything else on the answer
 face is unchanged from its approved state: cream frame, team-colour field, no dark line between frame and field, no
 horizontal rules, the scattered dots and creases, symbol centred at the `.symink` box with ink height 0.615.
-
 
 ## Row-4 match (2026-12-06 08:27-08:35, his 66723262 / 66733839 / 66739578)
 Row 4 of the six-row sheet ("colour subtle + shadow") is the reference for the edges, the pattern and the
