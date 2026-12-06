@@ -142,3 +142,21 @@ Order of work in this block:
   changing git remotes, so there is no local `origin` entry; the push uses the URL directly.
 - graphify: 674 -> 682 nodes (5 from `graphify update`, 3 added by hand for the rule and the two doc
   pages it points at), 1573 edges.
+
+## 2026-12-06 04:33 card package from the three references (66283679, 66287570, 66288237, 66285215)
+
+- New `cardfx/mkcardpkg.py`: draws all ten card faces at 680x460 from the references - client word card
+  (English + Arabic), spymaster word card (red, blue, black, neutral) and answer card (red, blue, black,
+  neutral). No bottom strip anywhere. Silver muse-etch symbols on the answer cards. Colours sampled from
+  the references: red #7b1f27, blue #34506f, black #141416, cream #e8dcc0; word ink #362914 / #f2e6cf;
+  rule #c9b591 on cream, cream at 62% on the colour fields.
+- The package is layered, not flattened: every card is written as `01-shadow`, `02-border`, `03-field`,
+  `04-notes`, `05-rules`, `06-dots`, `07-symbol`, `08-word` PNGs plus a flat 680x460 render built by
+  stacking those exact layers. Assets folder carries the paper, the four symbol files and the two font
+  files used (Cormorant Garamond 700, Noto Naskh Arabic 700).
+- New `cardfx/mkcardpkg_check.py`: per-card pixel checks (field colour, no strip in the 80-92% height
+  band, rules, dots, word contrast, symbol present and centred, cream border) - 10/10 PASS - plus the
+  labelled sheet.
+- Nothing in the game changed in this step: `ui-v2/game.js` and the card assets are untouched.
+- Output: /downloads/ninocod-cards-pkg (flat/, layers/, assets/, sheet.png, MANIFEST.txt, checks.json)
+  and /downloads/ninocod-cards.zip.
