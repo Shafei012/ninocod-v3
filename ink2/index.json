@@ -1,0 +1,32 @@
+{
+ "anchor": {
+  "file": "anchor.webp",
+  "w": 558,
+  "h": 766
+ },
+ "padlock": {
+  "file": "padlock.webp",
+  "w": 555,
+  "h": 731
+ },
+ "bell": {
+  "file": "bell.webp",
+  "w": 489,
+  "h": 742
+ },
+ "spyglass": {
+  "file": "spyglass.webp",
+  "w": 1129,
+  "h": 255
+ },
+ "scissors": {
+  "file": "scissors.webp",
+  "w": 1048,
+  "h": 407
+ },
+ "medallion": {
+  "file": "medallion.webp",
+  "w": 504,
+  "h": 730
+ }
+}

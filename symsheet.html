@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>ninocod revealed cards</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{background:#15161a;margin:0;padding:0}
+  #app{padding:22px 24px 30px;width:960px}
+  h2{font-family:'Barlow Condensed',sans-serif;color:#f0e6cf;font-size:19px;letter-spacing:.06em;
+     text-transform:uppercase;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid #2a2c33}
+  h2 small{color:#8d8f98;font-size:13px;letter-spacing:0;text-transform:none;margin-left:8px}
+  .row{display:flex;flex-wrap:wrap;gap:12px}
+  .row .card{width:172px;flex:0 0 172px}
+  .phone .card{width:61px;flex:0 0 61px;border-radius:5px}
+  .phone .row{gap:8px}
+</style></head>
+<body><div id="app"></div>
+<script src="symlib.js"></script>
+<script>
+const app=document.getElementById("app");
+function mkCard(color,ref,i){
+  const c=document.createElement("div");
+  c.className="card revealed "+color;
+  c.dataset.color=color;
+  c.innerHTML='<div class="card-inner"><div class="face front"><span class="word"></span></div><div class="face back"><span class="word"></span></div></div>';
+  c.querySelector(".face.back").insertAdjacentHTML("beforeend", symbolFace(color,ref,i));
+  return c;
+}
+let seed=0;
+function mk(color,name,i){
+  const c=document.createElement("div");
+  c.className="card revealed "+color; c.dataset.color=color;
+  c.innerHTML='<div class="card-inner"><div class="face front"><span class="word"></span></div><div class="face back"><span class="word"></span></div></div>';
+  c.querySelector(".face.back").insertAdjacentHTML("beforeend", symbolFace(color,["r",name],i));
+  return c;
+}
+function section(title,note){
+  const h=document.createElement("h2"); h.innerHTML=title+(note?`<small>${note}</small>`:"");
+  app.appendChild(h);
+  const row=document.createElement("div"); row.className="row";
+  INK_ICONS.forEach(n=>row.appendChild(mk(title.split(" ")[0].toLowerCase(),n,seed++)));
+  app.appendChild(row);
+}
+section("red","every symbol, red card");
+section("blue","every symbol, blue card");
+section("neutral","every symbol, neutral card");
+(function(){
+  const h=document.createElement("h2"); h.innerHTML="assassin<small>the black card</small>"; app.appendChild(h);
+  const row=document.createElement("div"); row.className="row"; row.appendChild(mk("assassin","raven",seed++)); app.appendChild(row);
+})();
+const h=document.createElement("h2"); h.innerHTML="phone size 61x38<small>the same cards as they render on a 390px phone</small>";
+app.appendChild(h);
+const prow=document.createElement("div"); prow.className="row phone";
+[["red","watch"],["blue","compass"],["neutral","magnifier"],["assassin","raven"],["red","key"],["blue","hourglass"],["neutral","scroll"],["red","raven"]]
+  .forEach(([c,n])=>prow.appendChild(mk(c,n,seed++)));
+app.appendChild(prow);
+window.__ready=true;
+</script></body></html>

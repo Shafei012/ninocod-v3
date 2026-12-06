@@ -1,0 +1,91 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#16181d;display:flex;gap:28px;padding:28px;font-family:sans-serif}
+.card{width:420px;height:280px;border-radius:16px;background:#f0e6cf;box-sizing:border-box;padding:12px;box-shadow:0 6px 18px #0008}
+.in{width:100%;height:100%;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.red{background:#7b1f27}.blue{background:#34506f}.neu{background:#e8dcc0}.blk{background:#141416}
+svg{width:92%;height:94%}
+</style><div id=r></div>
+<script>
+const INK="#17120f",W="#fbf7ec";
+let uid=0;
+const C=(x,y,r,ry=r)=>`M${x-r} ${y}a${r} ${ry} 0 1 0 ${2*r} 0a${r} ${ry} 0 1 0 ${-2*r} 0z`;
+/* shade(pathD, dx,dy, angle): hatch only on the side away from light, built from body minus its offset copy */
+function shade(d,dx=-5,dy=-5,ang=45,sp=2.6,sw=.55,extra=""){
+  const i=++uid;
+  return `<defs><pattern id="h${i}" width="${sp}" height="${sp}" patternUnits="userSpaceOnUse" patternTransform="rotate(${ang})"><line x1="0" y1="0" x2="0" y2="${sp}" stroke="${INK}" stroke-width="${sw}"/></pattern>
+  <clipPath id="c${i}"><path d="${d}" ${extra.replace("fill-rule","clip-rule")}/></clipPath>
+  <mask id="m${i}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1200" height="1200"><rect x="-400" y="-400" width="1200" height="1200" fill="#fff"/><path d="${d}" fill="#000" transform="translate(${dx} ${dy})" ${extra}/></mask></defs>
+  <g clip-path="url(#c${i})"><rect x="-400" y="-400" width="1200" height="1200" fill="url(#h${i})" mask="url(#m${i})"/></g>`;
+}
+function body(d,sw=1.7,fill=W,extra=""){return `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`}
+function ln(d,sw=1,extra=""){return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`}
+/* KEY */
+function key(){
+ const _b="M62 40a42 42 0 1 1 -0.1 0z M62 62a20 18 0 1 0 0.1 0z";
+ let s="<g transform='translate(8 110) rotate(-22 150 0)'>";
+ s+=body("M100 -4 H268 a6 6 0 0 1 6 6 v8 a6 6 0 0 1 -6 6 H100z",1.7);
+ s+=shade("M100 -4 H268 a6 6 0 0 1 6 6 v8 a6 6 0 0 1 -6 6 H100z",0,-5,0,2.4,.7);
+ s+=ln("M74 1H262",.6);
+ // collars
+ s+=body("M96 -12 h10 a3 3 0 0 1 3 3 v26 a3 3 0 0 1 -3 3 h-10 a3 3 0 0 1 -3 -3 v-26 a3 3 0 0 1 3 -3z",1.5)+shade("M96 -12 h10 a3 3 0 0 1 3 3 v26 a3 3 0 0 1 -3 3 h-10 a3 3 0 0 1 -3 -3 v-26 a3 3 0 0 1 3 -3z",-3,0,60,2);
+ s+=body("M116 -9 h7 a2 2 0 0 1 2 2 v20 a2 2 0 0 1 -2 2 h-7 a2 2 0 0 1 -2 -2 v-20 a2 2 0 0 1 2 -2z",1.4);
+ // bow
+ s+=body(C(62,0,42,40)+C(62,0,21,19),1.9,W,"fill-rule='evenodd'");
+ s+=shade(C(62,0,42,40)+C(62,0,21,19),-7,-7,45,2.4,.55,"fill-rule='evenodd'");
+ s+=ln(C(62,0,34,32),.8);
+ s+=ln("M30 -22c4 -7 10 -12 18 -15",1.1);
+ // bit
+ const bit="M234 14 h40 v10 h-9 v9 h-9 v-6 h-8 v9 h-14z";
+ s+=body("M236 14 h38 v12 h-8 v10 h-9 v-7 h-7 v11 h-14z",1.7);
+ s+=shade("M236 14 h38 v12 h-8 v10 h-9 v-7 h-7 v11 h-14z",-3,-4,45,2.2);
+ s+="</g>";return s;
+}
+/* COMPASS (closed pocket compass) */
+function compass(){
+ let s="";
+ s+=body("M150 12 a10 10 0 0 1 0 -0.1",0);
+ s+=body("M138 30 h24 v14 h-24z",1.6)+ln("M138 36h24",.8);
+ s+=ln("M150 30 V18",0)+body(C(150,18,14)+C(150,18,6),1.6,W,"fill-rule='evenodd'");
+ const out=C(150,130,86);
+ s+=body(out,2.2)+shade(out,-9,-9,45,2.6,.6);
+ s+=body(C(150,130,74),1.5,W)+ln(C(150,130,68),.7);
+ // dial
+ for(let a=0;a<360;a+=10){const r=a%90==0?[62,74]:a%30==0?[64,74]:[68,74];const t=a*Math.PI/180;s+=ln(`M${150+r[0]*Math.sin(t)} ${130-r[0]*Math.cos(t)}L${150+r[1]*Math.sin(t)} ${130-r[1]*Math.cos(t)}`,a%90==0?1.3:.7)}
+ s+=ln(C(150,130,40),.7);
+ // needle
+ s+=body("M150 70 L158 130 L150 190 L142 130z",1.3);
+ s+=body("M150 70 L158 130 L150 130z",.0,INK);
+ s+=body("M150 190 L142 130 L150 130z",.0,INK);
+ s+=ln("M80 130 H150",0);
+ s+=body(C(150,130,10),1.2)+`<circle cx="150" cy="130" r="3" fill="${INK}"/>`;
+ s+=ln("M106 88 q14 -12 30 -16",1.4,"stroke-opacity=.7");
+ return s;
+}
+/* GLASSES */
+function glasses(){
+ let s="";
+ const L=C(80,104,44)+C(80,104,34),R=C(220,104,44)+C(220,104,34);
+ // lenses glass (white-ish)
+ for(const cx of [80,220]){
+  s+=`<circle cx="${cx}" cy="104" r="34" fill="${W}" opacity=".75"/>`;
+  s+=ln(`M${cx-22} ${92} a28 28 0 0 1 22 -14`,1.4)+ln(`M${cx-26} ${102} a28 28 0 0 1 8 -16`,1);
+  s+=ln(`M${cx+6} ${128} l16 -14M${cx-6} ${132} l24 -22`,.8);
+ }
+ s+=body(L,2.2,W,"fill-rule='evenodd'")+shade(L,-6,-6,45,2.3,.6,"fill-rule='evenodd'");
+ s+=body(R,2.2,W,"fill-rule='evenodd'")+shade(R,-6,-6,45,2.3,.6,"fill-rule='evenodd'");
+ // rims inner line
+ s+=ln(C(80,104,39),.7)+ln(C(220,104,39),.7);
+ // bridge
+ s+=body("M122 92 q28 -26 56 0 q-28 -12 -56 0z",1.4);
+ // temples
+ s+=ln("M38 96 L10 84 q-6 -3 -2 -8",2)+ln("M262 96 L290 84 q6 -3 2 -8",2);
+ s+=ln("M38 99 L12 88",.7);
+ s+=`<circle cx="36" cy="97" r="3.2" fill="${W}" stroke="${INK}" stroke-width="1.3"/><circle cx="264" cy="97" r="3.2" fill="${W}" stroke="${INK}" stroke-width="1.3"/>`;
+ return s;
+}
+const wrap=(f,t)=>()=>`<g transform="${t}">${f()}</g>`;
+const specs=[["red",key,"0 0 300 200"],["blue",wrap(compass,"translate(24 4) scale(.84)"),"0 0 300 200"],["neu",wrap(glasses,"translate(-22 -22) scale(1.15)"),"0 0 300 200"]];
+let h="";
+for(const [c,f,vb] of specs){h+=`<div class="card"><div class="in ${c}"><svg viewBox="${vb}">${f()}</svg></div></div>`}
+document.getElementById("r").outerHTML=h;
+</script>

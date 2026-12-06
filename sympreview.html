@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>html,body{background:#15161a;margin:0}#app{padding:20px;display:flex;gap:14px;flex-wrap:wrap;width:940px}
+.card{width:172px;flex:0 0 172px}</style></head><body><div id="app"></div>
+<script src="symlib.js"></script>
+<script>
+const pairs=[["red","watch"],["red","key"],["blue","compass"],["neutral","magnifier"],["assassin","raven"],["red","gem"]];
+pairs.forEach(([c,n],i)=>{
+  const d=document.createElement("div");
+  d.className="card revealed "+c;
+  d.innerHTML='<div class="card-inner"><div class="face front"><span class="word"></span></div><div class="face back"><span class="word"></span></div></div>';
+  d.querySelector(".face.back").insertAdjacentHTML("beforeend", symbolFace(c,["r",n],i));
+  document.getElementById("app").appendChild(d);
+});
+window.__ready=true;
+</script></body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui.css"><style>html,body{background:#0c1020!important}body{background:radial-gradient(1200px 700px at 50% 0,#1b2748,#0c1020 60%,#070a15)!important}</style></head><body>
+<svg width="0" height="0" style="position:absolute"><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>
+<div class="sys">
+<h1 class="logo" style="text-align:left">nino<b>cod</b></h1><p class="tagline" style="text-align:left">design system: the engraver's desk</p>
+<h2>Colour</h2><div class="sw">
+<div><i style="background:#0c1020"></i><span>desk #0c1020</span></div><div><i style="background:#141a30"></i><span>desk-2 #141a30</span></div>
+<div><i style="background:#efe3c8"></i><span>parchment #efe3c8</span></div><div><i style="background:#8a7048"></i><span>rule #8a7048</span></div>
+<div><i style="background:#2b2218"></i><span>ink #2b2218</span></div><div><i style="background:#8b1f28"></i><span>wax red #8b1f28</span></div>
+<div><i style="background:#31557b"></i><span>indigo #31557b</span></div><div><i style="background:#c9a35a"></i><span>brass #c9a35a</span></div></div>
+<h2>Type</h2><div class="sysrow" style="display:block">
+<div style="font:700 56px var(--serif)">Cormorant Garamond 700</div><div style="font:700 34px var(--serif);direction:rtl">نص عربي بخط النسخ</div>
+<div style="font:600 17px Inter">Inter 600 for small UI text, hints and log lines</div></div>
+<h2>Buttons, chips, inputs</h2><div class="sysrow"><div class="parch" style="min-width:420px">
+<span class="flabel">label</span><input type="text" placeholder="text field" style="width:100%;margin-bottom:12px;background:rgba(255,250,236,.55);border:0;border-bottom:2px solid #8a7048;padding:10px;font:600 20px var(--serif)">
+<div class="chips" style="margin-bottom:14px"><button class="chip-opt on">selected</button><button class="chip-opt">option</button><button class="chip-opt">option</button></div>
+<button class="btn big" style="width:100%">primary action</button><div style="height:12px"></div><button class="btn ghost" style="width:100%">secondary</button></div>
+<div style="display:flex;gap:10px"><div class="fcard red" style="position:static;translate:none;rotate:-6deg;animation:none"><img src="themes/engraver/symbols/gem.webp"></div>
+<div class="fcard blue" style="position:static;translate:none;rotate:3deg;animation:none"><img src="themes/engraver/symbols/pen.webp"></div>
+<div class="fcard neutral" style="position:static;translate:none;rotate:-3deg;animation:none"><img src="themes/engraver/symbols/coin.webp"></div>
+<div class="fcard black" style="position:static;translate:none;rotate:6deg;animation:none"><img src="themes/engraver/symbols/assassin-dagger.webp"></div></div></div>
+<h2>Motion</h2><p style="font:600 16px Inter;max-width:760px">Deal-in: cards drop and rotate 0.9s (ease 0.22,1,0.36,1), staggered 100ms. Press: buttons sink 5px. Chips lift 1px on hover. Screens fade and slide 280ms. Card reveal: symbol lifts over the word face (existing). Everything switches off under prefers-reduced-motion.</p>
+</div></body></html>

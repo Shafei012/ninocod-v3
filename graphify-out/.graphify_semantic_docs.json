@@ -1,0 +1,893 @@
+{
+ "nodes": [
+  {
+   "id": "doc_brief",
+   "label": "ninocod mechanics brief",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "H1",
+   "norm_label": "ninocod mechanics brief",
+   "metadata": {
+    "type": "document",
+    "summary": "Original rules study plus what ninocod implements"
+   }
+  },
+  {
+   "id": "doc_brief_engine",
+   "label": "boardgame.io study of codenames.game",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "H2 What the original client shows",
+   "norm_label": "boardgame.io study of codenames.game",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brief_sync",
+   "label": "room sync: host tab authoritative over BroadcastChannel",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "H2 What ninocod implements",
+   "norm_label": "room sync: host tab authoritative over broadcastchannel",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brief_mix",
+   "label": "card mix 9/8/7/1 on a 5x5 grid",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "H2 What ninocod implements",
+   "norm_label": "card mix 9/8/7/1 on a 5x5 grid",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brief_turn",
+   "label": "turn cycle: clue then guesses, can end early",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "H2 What ninocod implements",
+   "norm_label": "turn cycle: clue then guesses, can end early",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brief_langs",
+   "label": "English and Arabic word lists, RTL",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "H2 What ninocod implements",
+   "norm_label": "english and arabic word lists, rtl",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brand",
+   "label": "visual identity v1",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "H1",
+   "norm_label": "visual identity v1",
+   "metadata": {
+    "type": "document",
+    "summary": "Colour, type, logo, contrast, licences"
+   }
+  },
+  {
+   "id": "doc_brand_neutrals",
+   "label": "neutral tokens: --bg #0d1526, --bar #2b2620, --ink #f5f1e6",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "H2 Colors",
+   "norm_label": "neutral tokens: --bg #0d1526, --bar #2b2620, --ink #f5f1e6",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brand_teams",
+   "label": "team tokens: --red #d94a30, --blue #2f9be0",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "H2 Colors",
+   "norm_label": "team tokens: --red #d94a30, --blue #2f9be0",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brand_card",
+   "label": "card state tokens: --cream #f2e2c4, --strip #fff, --assassin #3c4048",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "H2 Colors",
+   "norm_label": "card state tokens: --cream #f2e2c4, --strip #fff, --assassin #3c4048",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brand_contrast",
+   "label": "measured WCAG 2.1 contrast table",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "H2 Contrast",
+   "norm_label": "measured wcag 2.1 contrast table",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brand_type",
+   "label": "type: Barlow Condensed 800, Inter, Cairo",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "H2 Type",
+   "norm_label": "type: barlow condensed 800, inter, cairo",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_brand_licenses",
+   "label": "licences: DiceBear avatars, Mixkit SFX, OFL fonts",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "H2 Assets and licenses",
+   "norm_label": "licences: dicebear avatars, mixkit sfx, ofl fonts",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_mismatch",
+   "label": "honest gap list vs a full product",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "H1",
+   "norm_label": "honest gap list vs a full product",
+   "metadata": {
+    "type": "document",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_mismatch_host",
+   "label": "host tab is the server, no reconnection",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "H1 list item 1",
+   "norm_label": "host tab is the server, no reconnection",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_mismatch_scope",
+   "label": "rooms sync only across tabs of one browser",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "H1 list item 2",
+   "norm_label": "rooms sync only across tabs of one browser",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_mismatch_rules",
+   "label": "clue rules only partly enforced",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "H1 list item 4",
+   "norm_label": "clue rules only partly enforced",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_design",
+   "label": "canonical design facts",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H1",
+   "norm_label": "canonical design facts",
+   "metadata": {
+    "type": "document",
+    "summary": "Single source of truth for sizes, colours, symbol pipeline"
+   }
+  },
+  {
+   "id": "doc_design_cardsize",
+   "label": "card sizes: 61x38 phone, 680x460 render canvas",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Cards",
+   "norm_label": "card sizes: 61x38 phone, 680x460 render canvas",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_design_colours",
+   "label": "revealed card role fields and cream frame #f0e6cf",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Colours",
+   "norm_label": "revealed card role fields and cream frame #f0e6cf",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_design_symbols",
+   "label": "symbol spec: engraved object 58-66% of card with soft shadow",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Symbols",
+   "norm_label": "symbol spec: engraved object 58-66% of card with soft shadow",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_design_hollow",
+   "label": "hollow rule for enclosed gaps",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Symbols",
+   "norm_label": "hollow rule for enclosed gaps",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_design_pipeline",
+   "label": "symbol pipeline: Muse, cut_obj, colorize, place, sheet, symbolFace",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Pipeline",
+   "norm_label": "symbol pipeline: muse, cut_obj, colorize, place, sheet, symbolface",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_design_tests",
+   "label": "test suite for the build",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Tests",
+   "norm_label": "test suite for the build",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_gates",
+   "label": "GATES decision log",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "GATES.md",
+   "source_location": "H1",
+   "norm_label": "gates decision log",
+   "metadata": {
+    "type": "document",
+    "summary": "Running log of design decisions and reversals"
+   }
+  },
+  {
+   "id": "doc_gates_g19",
+   "label": "G19 new symbol set (Dec 4)",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "GATES.md",
+   "source_location": "H2 G19",
+   "norm_label": "g19 new symbol set (dec 4)",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "doc_gates_g20",
+   "label": "G20 hollow elements and graphify (Dec 4)",
+   "_origin": "semantic",
+   "file_type": "doc",
+   "source_file": "GATES.md",
+   "source_location": "H2 G20",
+   "norm_label": "g20 hollow elements and graphify (dec 4)",
+   "metadata": {
+    "type": "concept",
+    "summary": ""
+   }
+  },
+  {
+   "id": "img_sheet_new3",
+   "label": "newsym-sheet-3.png: six new elements on role cards plus 61x38 row",
+   "_origin": "semantic",
+   "file_type": "image",
+   "source_file": "/downloads/newsym-sheet-3.png",
+   "source_location": "image",
+   "norm_label": "newsym-sheet-3.png: six new elements on role cards plus 61x38 row",
+   "metadata": {
+    "type": "artifact",
+    "summary": ""
+   }
+  },
+  {
+   "id": "img_anchor",
+   "label": "anchor-hollow.png: anchor card, hollow ring",
+   "_origin": "semantic",
+   "file_type": "image",
+   "source_file": "/downloads/anchor-hollow.png",
+   "source_location": "image",
+   "norm_label": "anchor-hollow.png: anchor card, hollow ring",
+   "metadata": {
+    "type": "artifact",
+    "summary": ""
+   }
+  },
+  {
+   "id": "img_scissors",
+   "label": "scissors-hollow.png: scissors card, hollow loops",
+   "_origin": "semantic",
+   "file_type": "image",
+   "source_file": "/downloads/scissors-hollow.png",
+   "source_location": "image",
+   "norm_label": "scissors-hollow.png: scissors card, hollow loops",
+   "metadata": {
+    "type": "artifact",
+    "summary": ""
+   }
+  },
+  {
+   "id": "img_elem_sheet",
+   "label": "cardfx/elemSheetLight.png: approved look sheet",
+   "_origin": "semantic",
+   "file_type": "image",
+   "source_file": "cardfx/elemSheetLight.png",
+   "source_location": "image",
+   "norm_label": "cardfx/elemsheetlight.png: approved look sheet",
+   "metadata": {
+    "type": "artifact",
+    "summary": ""
+   }
+  },
+  {
+   "id": "img_board",
+   "label": "shots/sym-board-multi.png: real match with revealed cards",
+   "_origin": "semantic",
+   "file_type": "image",
+   "source_file": "shots/sym-board-multi.png",
+   "source_location": "image",
+   "norm_label": "shots/sym-board-multi.png: real match with revealed cards",
+   "metadata": {
+    "type": "artifact",
+    "summary": ""
+   }
+  }
+ ],
+ "edges": [
+  {
+   "source": "doc_brief",
+   "target": "doc_brief_engine",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brief",
+   "target": "doc_brief_sync",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brief",
+   "target": "doc_brief_mix",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brief",
+   "target": "doc_brief_turn",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brief",
+   "target": "doc_brief_langs",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRIEF-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brand",
+   "target": "doc_brand_neutrals",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brand",
+   "target": "doc_brand_teams",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brand",
+   "target": "doc_brand_card",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brand",
+   "target": "doc_brand_contrast",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brand",
+   "target": "doc_brand_type",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brand",
+   "target": "doc_brand_licenses",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_mismatch",
+   "target": "doc_mismatch_host",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_mismatch",
+   "target": "doc_mismatch_scope",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_mismatch",
+   "target": "doc_mismatch_rules",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design",
+   "target": "doc_design_cardsize",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design",
+   "target": "doc_design_colours",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design",
+   "target": "doc_design_symbols",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design",
+   "target": "doc_design_hollow",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design",
+   "target": "doc_design_pipeline",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design",
+   "target": "doc_design_tests",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_gates",
+   "target": "doc_gates_g19",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "GATES.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_gates",
+   "target": "doc_gates_g20",
+   "relation": "contains",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "GATES.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_mismatch_host",
+   "target": "doc_brief_sync",
+   "relation": "qualifies",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "MISMATCHES-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_brand_card",
+   "target": "doc_design_colours",
+   "relation": "refines",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "BRAND-ninocod.md",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_cardsize",
+   "target": "game_symbolface",
+   "relation": "specifies",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Cards",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_colours",
+   "target": "game_symbolface",
+   "relation": "specifies",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Colours",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_symbols",
+   "target": "game_symbolface",
+   "relation": "specifies",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Symbols",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_hollow",
+   "target": "cardfx_cutobj_cut_obj",
+   "relation": "specifies",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Symbols",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_pipeline",
+   "target": "cardfx_cutobj_cut_obj",
+   "relation": "describes",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Pipeline",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_pipeline",
+   "target": "cardfx_cbase_rrect",
+   "relation": "describes",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Pipeline",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_pipeline",
+   "target": "cardfx_sat_ssheet",
+   "relation": "describes",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Pipeline",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_design_pipeline",
+   "target": "symlib_symbolface",
+   "relation": "describes",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "DESIGN.md",
+   "source_location": "H2 Pipeline",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_gates_g19",
+   "target": "doc_design_symbols",
+   "relation": "records",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "GATES.md",
+   "source_location": "H2 G19",
+   "weight": 1.0
+  },
+  {
+   "source": "doc_gates_g20",
+   "target": "doc_design_hollow",
+   "relation": "records",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "GATES.md",
+   "source_location": "H2 G20",
+   "weight": 1.0
+  },
+  {
+   "source": "img_sheet_new3",
+   "target": "doc_design_symbols",
+   "relation": "illustrates",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "/downloads/newsym-sheet-3.png",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "img_anchor",
+   "target": "doc_design_hollow",
+   "relation": "illustrates",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "/downloads/anchor-hollow.png",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "img_scissors",
+   "target": "doc_design_hollow",
+   "relation": "illustrates",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "/downloads/scissors-hollow.png",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "img_elem_sheet",
+   "target": "doc_design_symbols",
+   "relation": "illustrates",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "cardfx/elemSheetLight.png",
+   "source_location": "doc",
+   "weight": 1.0
+  },
+  {
+   "source": "img_board",
+   "target": "game_symbolface",
+   "relation": "illustrates",
+   "_origin": "semantic",
+   "confidence": "EXTRACTED",
+   "confidence_score": 1.0,
+   "context": "doc",
+   "source_file": "shots/sym-board-multi.png",
+   "source_location": "doc",
+   "weight": 1.0
+  }
+ ],
+ "hyperedges": [],
+ "input_tokens": 0,
+ "output_tokens": 0
+}

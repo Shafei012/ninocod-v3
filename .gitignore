@@ -1,0 +1,33 @@
+# dependencies / tooling
+node_modules/
+__pycache__/
+*.pyc
+.unlazy/
+
+# backups and archives
+*.zip
+*.7z
+*.tar
+*.tar.gz
+
+# screenshots and recordings (regenerable, big)
+shots/
+*.mp4
+*.mov
+*.webm
+
+# oversized generated sheets (base64 image dumps, regenerable)
+cardfx/styleSheet.html
+cardfx/styleSheet2.html
+cardfx/styleSheet3.html
+
+# secrets - never commit
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*secret*
+*credential*
+*vault*
+*.token

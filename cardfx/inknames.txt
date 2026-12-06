@@ -1,0 +1,15 @@
+bicycle
+book
+cactus
+cat
+cottage
+fish
+ginkgo
+lantern
+olive
+sailboat
+snail
+sunflower
+teapot
+umbrella
+windmill

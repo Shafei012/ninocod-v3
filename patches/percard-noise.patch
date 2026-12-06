@@ -1,0 +1,46 @@
+--- /tmp/game.bak.js	2026-12-04 21:41:31.182916920 +0200
++++ /tmp/game.patched.js	2026-12-04 21:42:27.547754704 +0200
+@@ -250,13 +250,22 @@
+   }
+   return out;
+ }
++/* per-card noise: the specks, scratches and frame wobble are seeded from the card's own
++   word + icon + position, so no two cards share a pattern (and every tab agrees). */
++function symHash(word, ref, i){
++  const s=(word||"")+"|"+(ref||"")+"|"+i;
++  let h=0x811c9dc5;
++  for(let k=0;k<s.length;k++){ h=((h^s.charCodeAt(k))*16777619)>>>0; }
++  return h>>>0;
++}
+ /* revealed card = the locked elemSheetLight design: black wavy frame, flat field in the role
+    colour, faint specks + scratches, and one of the Muse ink objects tinted as metal with a
+    soft cast shadow. Symbol alone, no word. */
+-function symbolFace(color, ref, i){
++function symbolFace(color, ref, i, word){
+   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
+-  const outer=wavyRect(1.8,1.8,96.4,60.4,7.5,.85,i*13+5);
+-  const inner=wavyRect(4.4,4.3,91.2,55.4,4.2,.45,i*13+31);
++  const sd=symHash(word, ref, i);
++  const outer=wavyRect(1.8,1.8,96.4,60.4,7.5,.85,sd%99991);
++  const inner=wavyRect(4.4,4.3,91.2,55.4,4.2,.45,(sd>>>7)%99991);
+   let name=(ref && ref[0]==="r") ? ref[1] : null;
+   if(color==="assassin") name="raven";
+   if(!name || INK_ICONS.indexOf(name)<0) name=INK_ICONS[i%INK_ICONS.length];
+@@ -269,7 +278,7 @@
+ <path d="${outer}" fill="${SYM_FRAME}" filter="url(#symsh${i})"/>
+ <path d="${inner}" fill="${field}"/>
+ <path d="${inner}" fill="url(#vig${i})"/>
+-<g>${symSpecks(i*17+3, color==="neutral")}</g>
++<g>${symSpecks((sd>>>3)%99991, color==="neutral")}</g>
+ </svg>
+ <img class="symink${color==="neutral"?" on-light":""}" src="ink/${name}.webp" alt="" draggable="false" decoding="async">
+ </div>`;
+@@ -545,7 +554,7 @@
+     }
+     const back = c.querySelector(".face.back");
+     if(state.revealed[i]){
+-      if(!back.querySelector(".symwrap")) back.insertAdjacentHTML("beforeend", symbolFace(state.colors[i], state.icons && state.icons[i], i));
++      if(!back.querySelector(".symwrap")) back.insertAdjacentHTML("beforeend", symbolFace(state.colors[i], state.icons && state.icons[i], i, state.words[i]));
+     } else if(back.querySelector(".symwrap")){
+       back.querySelector(".symwrap").remove();
+     }
