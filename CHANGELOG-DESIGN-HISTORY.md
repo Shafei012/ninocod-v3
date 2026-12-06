@@ -415,3 +415,8 @@ is 0.004 mean absolute difference over RGBA, max 3 on one pixel out of 295,800 -
 
 - 08:38 answer face: rules + tip dots removed across the rule's full extent (was left-half only), verified 0px run on
   red/blue/black and 11px on cream; word face unchanged (334px); game.js drops the front face rule nodes on reveal.
+
+- 08:47 experiments tidied: `cardfx/experiments/neutral-seam-alts/` (alt-a..e + the rejected printed line) and
+  `cardfx/experiments/neutral-card-variants/` (a, a2, b, c, d), each with its generator and a README row. The PNGs
+  stay as the record of the 07:46 / 08:12 runs; both scripts now import the shared pipeline, which changed since,
+  so re-running them no longer reproduces those bytes exactly (verified with md5).
