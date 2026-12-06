@@ -36,7 +36,7 @@ def b64(path):
         return base64.b64encode(fh.read()).decode()
 
 
-def deckle(seed=5, step=13, radius=34, depth=(2.5, 17.0), k=3):
+def deckle(seed=5, step=16, radius=40, depth=(2.0, 20.0), k=2):
     """Torn paper edge: rounded-rect boundary pushed in by smoothed noise.
 
     The noise is a random walk averaged over a few neighbours, so the edge is
@@ -90,11 +90,39 @@ def deckle(seed=5, step=13, radius=34, depth=(2.5, 17.0), k=3):
 
 def soften_paper(path, out="/tmp/_paper_soft.png"):
     """Soften the fibres so they do not read as scratches at 680x460, and warm it."""
-    from PIL import Image, ImageFilter
+    from PIL import Image, ImageFilter, ImageDraw
     im = Image.open(path).convert("RGB")
     im = im.filter(ImageFilter.GaussianBlur(1.9))
-    warm = Image.new("RGB", im.size, (233, 217, 185))
-    im = Image.blend(im, warm, 0.40)
+    warm = Image.new("RGB", im.size, (231, 210, 170))
+    im = Image.blend(im, warm, 0.46)
+
+    import random
+    rnd = random.Random(4)
+    # mottling: low-frequency tone variation
+    small = Image.new("L", (44, 30))
+    small.putdata([rnd.randint(0, 255) for _ in range(44 * 30)])
+    mott = small.resize(im.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(7))
+    light = Image.eval(im, lambda v: min(255, int(v * 1.016)))
+    dark = Image.eval(im, lambda v: int(v * 0.986))
+    im = Image.composite(light, dark, mott.point(lambda v: 255 if v > 128 else 0))
+
+    import numpy as _np
+    arr = _np.asarray(im).astype(_np.int16)
+    g = _np.random.default_rng(7).normal(0, 13.0, arr.shape[:2])[..., None]
+    im = Image.fromarray(_np.clip(arr + g, 0, 255).astype(_np.uint8))
+
+    d = ImageDraw.Draw(im)
+    for _ in range(55):
+        x = rnd.uniform(8, im.size[0] - 8)
+        y = rnd.uniform(8, im.size[1] - 8)
+        r = rnd.uniform(0.8, 2.6)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(176, 150, 114))
+
+    w, h = im.size
+    pts = [(int(w * 0.24), int(h * 0.10)), (int(w * 0.46), int(h * 0.16)), (int(w * 0.74), int(h * 0.21))]
+    d.line([(p[0], p[1] + 2) for p in pts], fill=(198, 174, 138), width=2)
+    d.line(pts, fill=(251, 243, 224), width=1)
+
     im.save(out)
     return out
 
@@ -110,19 +138,17 @@ html,body{{width:{CARD_W}px;height:{CARD_H}px;background:transparent}}
 .card{{position:relative;width:{CARD_W}px;height:{CARD_H}px;overflow:hidden;
   background-image:url(data:image/png;base64,{paper});background-size:cover;background-position:center;
   clip-path:{clip};}}
-.panel{{position:absolute;inset:4.2%;border-radius:10px;background:rgba(255,252,242,.26);box-shadow:0 1px 3px rgba(126,98,62,.14)}}
-.glow{{position:absolute;inset:0;background:radial-gradient(ellipse 78% 74% at 50% 50%, rgba(255,252,244,.42) 0%, rgba(255,252,244,.20) 62%, rgba(255,252,244,0) 88%)}}
-.vign{{position:absolute;inset:0;box-shadow:inset 0 0 3.5px rgba(255,251,238,.75), inset 0 0 30px rgba(118,88,52,.10)}}
-.rule{{position:absolute;left:50%;transform:translateX(-50%);height:0;border-top:1.5px solid #8a7355}}
-.rule.top{{top:166px;width:340px}}
-.rule.bot{{top:311px;width:340px}}
-.dot{{position:absolute;width:5px;height:5px;border-radius:50%;background:#8a7355;transform:translate(-50%,-50%)}}
+.glow{{position:absolute;inset:0;background:radial-gradient(ellipse 72% 68% at 50% 48%, rgba(255,249,232,.30) 0%, rgba(255,249,232,.12) 55%, rgba(255,249,232,0) 82%)}}
+.vign{{position:absolute;inset:0;box-shadow:inset 0 0 13px rgba(255,251,238,.62), inset 0 0 30px rgba(118,88,52,.10)}}
+.rule{{position:absolute;left:50%;transform:translateX(-50%);height:0;border-top:2px solid #b4a382}}
+.rule.top{{top:156px;width:335px}}
+.rule.bot{{top:301px;width:335px}}
+.dot{{position:absolute;width:5px;height:5px;border-radius:50%;background:#b4a382;transform:translate(-50%,-50%)}}
 .dot.mid{{opacity:.75;width:4px;height:4px}}
 .word{{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-family:'Cormorant',serif;text-shadow:0 0 .4px rgba(63,47,30,.30);
-  font-weight:700;font-size:74px;letter-spacing:.14em;color:#3b2b1c;text-align:center;text-indent:.14em}}
+  font-weight:700;font-size:86px;letter-spacing:.025em;color:#342518;text-align:center;text-indent:.025em}}
 </style></head><body>
 <div class="card">
-  <div class="panel"></div>
   <div class="glow"></div>
   <div class="vign"></div>
   <div class="rule top"></div>
@@ -169,7 +195,7 @@ html,body{{width:920px;height:700px;background:#26221d}}
 .stage{{position:relative;width:920px;height:700px;display:flex;align-items:center;justify-content:center}}
 .cardwrap{{position:relative;width:{CARD_W}px;height:{CARD_H}px}}
 .cardwrap img{{position:relative;width:100%;height:100%;display:block;
-  filter:drop-shadow(0 4px 18px rgba(0,0,0,.42)) drop-shadow(0 0 30px rgba(0,0,0,.38))}}
+  filter:drop-shadow(0 10px 34px rgba(0,0,0,.50)) drop-shadow(0 0 44px rgba(0,0,0,.42))}}
 </style></head><body><div class="stage"><div class="cardwrap">
   <img src="data:image/png;base64,{b64(args.card)}">
 </div></div></body></html>"""

@@ -3,7 +3,7 @@
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SHEET = "/downloads/image-c2119a25.jpg"
 OURS = "/downloads/ninocod-baker-card.png"
@@ -52,7 +52,11 @@ def metrics(im, label):
     out["paper_mean"] = [int(inner[:, :, i].mean()) for i in range(3)]
     out["paper_sd"] = round(float((inner.sum(axis=2) / 3.0).std()), 2)
 
-    dark = lum < 130
+    dark = (lum < 196) & paper
+    interior = np.zeros_like(paper)
+    interior[cy0 + 18:cy1 - 17, cx0 + 18:cx1 - 17] = True
+    dark = dark & interior
+    dark[:cy0 + 2, :] = False
     dark[:cy0 + 3, :] = False
     dark[cy1 - 2:, :] = False
     dark[:, :cx0 + 3] = False
@@ -73,18 +77,29 @@ def metrics(im, label):
             top, bot = groups[0], groups[-1]
             ty, by = int(np.mean(top)), int(np.mean(bot))
             xs_r = np.where(dark[ty])[0]
+            if len(xs_r):
+                runs, cur = [], [xs_r[0]]
+                for xv in xs_r[1:]:
+                    if xv - cur[-1] <= 3: cur.append(xv)
+                    else: runs.append(cur); cur = [xv]
+                runs.append(cur)
+                cur = max(runs, key=len)
+                xs_r = np.array(cur)
             out["rule_top_y_pct"] = round((ty - cy0) / (cy1 - cy0) * 100, 1)
             out["rule_bot_y_pct"] = round((by - cy0) / (cy1 - cy0) * 100, 1)
             out["rule_thickness_px"] = (len(top), len(bot))
             out["rule_len_pct"] = round((xs_r.max() - xs_r.min()) / cw * 100, 1)
             out["rule_colour"] = [int(a[ty, int(np.median(xs_r)), i]) for i in range(3)]
-            band = dark[top[-1] + 4:bot[0] - 4]
-            wy, wx = np.where(band)
-            if len(wy):
-                out["word_h_px"] = int(wy.max() - wy.min())
-                out["word_w_pct"] = round((wx.max() - wx.min()) / cw * 100, 1)
-                px = a[wy + top[-1] + 4, wx]
-                out["ink_rgb"] = [int(np.median(px[:, i])) for i in range(3)]
+    # word: measure independently of rule detection
+    y0b = int(cy0 + (cy1 - cy0) * 0.40); y1b = int(cy0 + (cy1 - cy0) * 0.60)
+    band = (lum < 120)[y0b:y1b] & interior[y0b:y1b]
+    wy, wx = np.where(band)
+    if len(wy):
+        out["word_h_px"] = int(wy.max() - wy.min() + 1)
+        out["word_w_pct"] = round((wx.max() - wx.min() + 1) / cw * 100, 1)
+        out["word_cy_pct"] = round((float(wy.mean()) + y0b - cy0) / (cy1 - cy0) * 100, 1)
+        px = a[wy + y0b, wx]
+        out["ink_rgb"] = [int(np.percentile(px[:, k], 20)) for k in range(3)]
     devs = []
     for y in range(int(cy0 + (cy1 - cy0) * .25), int(cy1 - (cy1 - cy0) * .25)):
         xr = np.where(paper[y])[0]
@@ -121,7 +136,15 @@ def main():
         font = ImageFont.load_default()
     for i, (im, name) in enumerate([(h1, "H1  (target)"), (ours, "ours")]):
         x = pad + i * (W + gap)
-        out.paste(im.convert("RGB"), (x, pad))
+        if im.mode == "RGBA":
+            sil = Image.new("L", im.size, 0)
+            sil.paste(im.split()[3], (0, 0))
+            sh = sil.filter(ImageFilter.GaussianBlur(26))
+            dark = Image.new("RGB", im.size, (12, 10, 8))
+            out.paste(dark, (x, pad + 3), sh)
+            out.paste(im.convert("RGB"), (x, pad), im.split()[3])
+        else:
+            out.paste(im.convert("RGB"), (x, pad))
         d.text((x, pad + H + 14), name, fill=(232, 223, 204), font=font)
     out.save(OUT)
     print("wrote", OUT, out.size)
