@@ -18,8 +18,11 @@ try:
     # pack + lang chips drive the hidden selects
     pg.click(".chips[data-for=pack-select] .chip-opt:nth-child(3)"); time.sleep(.2)
     chk("pack chip -> select", pg.eval_on_selector("#pack-select","e=>e.value")=="night", pg.eval_on_selector("#pack-select","e=>e.value"))
+    # 2026-12-06: the word language defaults to Arabic (first chip) and the English chip still switches it
+    chk("word language defaults to Arabic", pg.eval_on_selector("#lang-select","e=>e.value")=="ar", pg.eval_on_selector("#lang-select","e=>e.value"))
     pg.click(".chips[data-for=lang-select] .chip-opt:nth-child(2)"); time.sleep(.2)
-    chk("lang chip -> select", pg.eval_on_selector("#lang-select","e=>e.value")=="ar")
+    chk("lang chip -> select", pg.eval_on_selector("#lang-select","e=>e.value")=="en", pg.eval_on_selector("#lang-select","e=>e.value"))
+    pg.click(".chips[data-for=lang-select] .chip-opt:nth-child(1)"); time.sleep(.2)
     pg.fill("#nick","Rania"); pg.click("#create-btn")
     pg.wait_for_function("window.ninocod&&window.ninocod.state&&window.ninocod.state.code",timeout=6000); time.sleep(.5)
     # timer chips drive the hidden select and the game state

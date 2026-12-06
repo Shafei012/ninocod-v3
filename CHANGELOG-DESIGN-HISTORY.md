@@ -429,6 +429,12 @@ is 0.004 mean absolute difference over RGBA, max 3 on one pixel out of 295,800 -
   154,62,63, cream frame 240,230,207, neutral field 232,220,192; `#8b1f28` = 139,31,40 retired, the SVG token
   `#7b1f27` is documented as a separate surface value. This changelog was also re-ordered oldest-first under its header.
 
+## 2026-12-06 evening: Arabic UI round (not committed, awaiting his approval after screenshots)
+- Card words default to Arabic; the "English" badge is removed; Arabic front-face word has letter-spacing 0.
+- STR.ar wording fixed (no Latin commas, English digits, "قائد الفريق" / "المخمِّن" kept).
+- Medallion = the player's own choice (24 symbols), stored on the player record (msg "sym") and in localStorage "ninocod-sym", so it stays after leave/rejoin.
+- Lobby panels and clue strip: same grain + two hairlines as the card.
+
 ## 2026-12-06 21:00-21:30: repository cleanup (branch cleanup/2026-12-06, NOT committed, awaiting his approval)
 Backup before anything: /downloads/ninocod-backups/ninocod-v3-before-cleanup-2026-12-06.tgz (whole repo incl. .git and shots). Rollback: `git checkout main` plus restore from that file for the untracked shots.
 - G1 screenshots: deleted `shots/` (261 files) and `ui-v2/shots/` (336 files), about 339 MB, not in git, all png/jpg, nothing in ui-v2 reads them. Capture scripts kept. GATES.md / DESIGN.md / this file still name some of them as past evidence; those names are history now.

@@ -34,26 +34,26 @@ const STR = {
     nickname:"اسم اللاعب", create:"أنشئ غرفة", join:"ادخل", code_ph:"رمز الغرفة",
     lang:"اللغة", lobby:"غرفة الانتظار", pick_seat:"اختر مقعدك", red:"الأحمر", blue:"الأزرق",
     spy:"قائد الفريق", ops:"المخمِّن", start:"ابدأ اللعبة", waiting_host:"بانتظار بدء المضيف…",
-    your_turn_spy:"دورك كقائد, قول تلميح", your_turn_ops:"دورك، خمّن حتى",
-    waiting_spy:"بانتظار قائد فريق {team}…", waiting_ops:"مخمّنو فريق {team} يلعبون…",
-    clue_word:"كلمة التلميح", give_clue:"أعطِ تلميحًا", clue_live:"التلميح", guesses_left:"محاولات متبقية",
-    end_guessing:"إنهاء التخمين", remaining:"متبقٍ", leave:"خروج",
+    your_turn_spy:"دورك: أعطِ تلميحًا", your_turn_ops:"دورك، خمّن حتى",
+    waiting_spy:"بانتظار قائد الفريق {team}…", waiting_ops:"مخمّنو الفريق {team} يلعبون…",
+    clue_word:"كلمة التلميح", give_clue:"أعطِ تلميحًا", clue_live:"التلميح", guesses_left:"المحاولات المتبقية",
+    end_guessing:"إنهاء التخمين", remaining:"المتبقي", leave:"خروج",
     wins:"فاز!", assassin_loss:"أصابوا القاتل", finished:"وجدوا كل كلماتهم",
-    new_game:"لعبة جديدة", log_start:"بدأت اللعبة، فريق {team} يبدأ",
-    log_clue:"تلميح {team}: {word} × {count}", log_own:"{word}, كلمة {team}، واصلوا",
-    log_opp:"{word}, كلمة الخصم، انتقل الدور", log_neutral:"{word}, محايدة، انتقل الدور",
-    log_assassin:"{word}, القاتل! انتهت اللعبة", log_end:"فريق {team} أوقف التخمين",
-    players:"اللاعبون", host_badge:"مضيف", err_clue:"اكتب كلمة واحدة ورقمًا",
+    new_game:"لعبة جديدة", log_start:"بدأت اللعبة، الفريق {team} يبدأ",
+    log_clue:"تلميح الفريق {team}: {word} × {count}", log_own:"{word}: كلمة {team}، واصلوا",
+    log_opp:"{word}: كلمة الخصم، انتقل الدور", log_neutral:"{word}: محايدة، انتقل الدور",
+    log_assassin:"{word}: القاتل! انتهت اللعبة", log_end:"أوقف الفريق {team} التخمين",
+    players:"اللاعبون", host_badge:"المضيف", err_clue:"اكتب كلمة واحدة ورقمًا",
     err_seat:"اختر فريقًا ودورًا أولًا", err_name:"اكتب اسمًا للاعب", err_code:"اكتب رمز الغرفة",
-    need_players:"كل فريق محتاج قائد ومخمّن", room:"غرفة", spectate:"مشاهد",
+    need_players:"يحتاج كل فريق إلى قائد ومخمِّن", room:"غرفة", spectate:"مشاهد",
     pack_classic:"كلاسيكي", pack_field:"ميدان", pack_all:"كل المجموعات", sound:"الصوت",
     log_hostmig:"خرج المضيف، وتولى مضيف جديد",
     timer:"المؤقّت", timer_note:"ثواني قائد الفريق / المخمِّن", timer_off:"بلا وقت",
     pack_night:"ليل", pack_custom:"كلمات مخصصة", custom_ph:"الصق كلمات مخصصة مفصولة بفواصل",
     gamelog:"سجل اللعب", copy:"نسخ", copied:"تم النسخ",
-    confirm_hint:"اضغط البطاقة مرة أخرى للتأكيد", err_custom:"محتاج 25 كلمة على الأقل للميدان",
-    log_timeout:"انتهى وقت {team}، وانتقل الدور", log_rejoin:"{name} عاد",
-    reconnected:"رجعت للغرفة"
+    confirm_hint:"اضغط البطاقة مرة أخرى للتأكيد", err_custom:"يلزم 25 كلمة على الأقل للميدان",
+    log_timeout:"انتهى وقت الفريق {team}، وانتقل الدور", log_rejoin:"{name} عاد",
+    reconnected:"عدتَ إلى الغرفة"
   }
 };
 
@@ -149,11 +149,23 @@ function sfxTransition(oldS, s){
 /* ---------- avatars: engraved symbol medallions (the cartoon avatars were removed 2026-12-06) ---------- */
 /* engraved symbol medallions (avatar direction C): stable per player, ring tinted by team */
 const MEDAL_SYMBOLS=["compass","key","book","hourglass","raven","locket","feather","candle","map","scroll","inkwell","pen","gem","coin","envelope","dividers","magnifier","spyglass","watch","satchel","bottle","box","glasses","lighter"];
-function medalIndexFor(id){
-  const ids = state ? Object.keys(state.players).sort() : [id];
-  const i = ids.indexOf(id);
-  return (i<0?0:i) % MEDAL_SYMBOLS.length;
+/* 2026-12-06 (his decision): the medallion is the player's own choice, not their join order, and it stays
+   with them after they leave and come back (kept in localStorage and carried on the join message). */
+const SYM_KEY = "ninocod-sym";
+function mySymChoice(){
+  const v = parseInt(localStorage.getItem(SYM_KEY), 10);
+  return (v >= 0 && v < MEDAL_SYMBOLS.length) ? v : null;
 }
+function symOf(id){
+  const p = state && state.players && state.players[id];
+  if(p && typeof p.sym === "number" && p.sym >= 0 && p.sym < MEDAL_SYMBOLS.length) return p.sym;
+  const mine = mySymChoice();
+  if(id === playerId && mine !== null) return mine;
+  let h = 0; const n = (p && p.name) || id || "";
+  for(let i=0;i<n.length;i++) h = (h*31 + n.charCodeAt(i)) >>> 0;
+  return h % MEDAL_SYMBOLS.length;
+}
+function medalIndexFor(id){ return symOf(id); }
 function medalHtml(id, team, cls){
   const sym = MEDAL_SYMBOLS[medalIndexFor(id)];
   return `<span class="medal ${team?("t-"+team):"t-none"} ${cls||""}"><img src="themes/engraver/symbols/${sym}.webp" alt=""></span>`;
@@ -390,7 +402,8 @@ function hostApply(msg){
   if(msg.type==="join"){
     const name=(msg.name||"").slice(0,20);
     const known = s.players[msg.id];
-    if(!known) s.players[msg.id] = { name, team:null, role:null };
+    const sym = (typeof msg.sym === "number" && msg.sym >= 0 && msg.sym < MEDAL_SYMBOLS.length) ? msg.sym : null;
+    if(!known) s.players[msg.id] = { name, team:null, role:null, sym };
     else { known.name = name; if(s.phase==="game" && known.team) pushLog(s, t("log_rejoin",{name}), msg.id); }
     /* a returning client asks for its old seat back; it gets it when the seat is still free */
     const seat=msg.seat;
@@ -414,6 +427,10 @@ function hostApply(msg){
     s.customWords=(msg.words||[]).slice(0,400);
   } else if(msg.type==="leave"){
     delete s.players[msg.id];
+  } else if(msg.type==="sym"){
+    const p=s.players[msg.id]; if(!p) return;
+    const i=msg.sym|0; if(i<0||i>=MEDAL_SYMBOLS.length) return;
+    p.sym=i;
   } else if(msg.type==="seat"){
     const p = s.players[msg.id]; if(!p || s.phase!=="lobby") return;
     for(const id in s.players){ const q=s.players[id]; if(id!==msg.id && q.team===msg.team && q.role===msg.role && msg.role!=="spec") return; }
@@ -548,7 +565,7 @@ function render(){
   $("#room-badge").innerHTML = `<small>${t("room")}</small><b>${state.code}</b>`;
   const lt=$("#lobby-title"); if(lt) lt.textContent = t("lobby");
   const lh=$("#lobby-hint"); if(lh) lh.textContent = t("pick_seat");
-  $("#lang-badge").textContent = ({en:"English",ar:"العربية",fr:"Français",es:"Español"})[state.lang] || "English";
+  const lb=$("#lang-badge"); if(lb) lb.textContent = "العربية";
   $("#home").classList.remove("on");
   $("#lobby").classList.toggle("on", state.phase==="lobby");
   $("#game").classList.toggle("on", state.phase!=="lobby");
@@ -582,6 +599,23 @@ function renderLobby(){
         + `<span class="seat-name">${occ?escapeHtml(occ.name):t("seat_empty")}</span>`;
     }
   }
+  const pick=$("#sympick"), grid=$("#symgrid");
+  if(pick && grid){
+    pick.style.display = "";
+    if(grid.childElementCount !== MEDAL_SYMBOLS.length){
+      grid.innerHTML = MEDAL_SYMBOLS.map((s,i)=>`<button type="button" class="symbtn" data-sym="${i}" aria-label="${s}"><img src="themes/engraver/symbols/${s}.webp" alt=""></button>`).join("");
+      grid.addEventListener("click", ev=>{
+        const b=ev.target.closest(".symbtn"); if(!b) return;
+        const i=parseInt(b.dataset.sym,10);
+        localStorage.setItem(SYM_KEY, String(i));
+        if(state && state.players[playerId]) state.players[playerId].sym=i;
+        send({type:"sym", id:playerId, sym:i});
+        play("select"); render();
+      });
+    }
+    const cur=symOf(playerId);
+    [...grid.children].forEach((b,i)=>b.classList.toggle("on", i===cur));
+  }
   $("#start-btn").style.display = isHost ? "" : "none";
   $("#waiting-host").style.display = isHost ? "none" : "";
   const ts=$("#timer-select");
@@ -612,7 +646,7 @@ function renderGame(){
   $("#clue-form").style.display = canClue ? "" : "none";
   const cl=$("#clue-live");
   if(state.clue){
-    cl.innerHTML = `${t("clue_live")}: <b>${escapeHtml(state.clue.word)} × ${state.clue.count}</b> · ${t("guesses_left")}: ${state.guessesLeft}`;
+    cl.innerHTML = `${t("clue_live")}: <b>${escapeHtml(state.clue.word)} × ${state.clue.count}</b>، ${t("guesses_left")}: ${state.guessesLeft}`;
     cl.style.display="";
   } else cl.style.display="none";
   const canEnd = state.phase==="game" && myTurn && p.role==="ops" && state.activeRole==="ops" && state.canEndGuessing;
@@ -666,7 +700,7 @@ function renderGame(){
   });
   $("#log").innerHTML = state.log.map(e=>{
     const msg=(e && typeof e==="object") ? e.m : e;
-    const tm=(e && typeof e==="object" && e.t) ? new Date(e.t).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "";
+    const tm=(e && typeof e==="object" && e.t) ? new Date(e.t).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "";
     const who = (e && typeof e==="object" && e.w && state.players && state.players[e.w]) ? medalHtml(e.w, state.players[e.w].team, "xs") : "";
     return `<div>${who}${tm?`<time>${tm}</time> `:""}${escapeHtml(msg)}</div>`;
   }).join("");
@@ -845,7 +879,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const code=genCode();
     isHost=true; state=newState(code,lang,pack); openChannel(code);
     if(custom.length) state.customWords=custom;
-    state.players[playerId]={name,team:null,role:null};
+    state.players[playerId]={name,team:null,role:null,sym:mySymChoice()};
     history.replaceState(null,"","?room="+code);
     play("click");
     broadcastState(); render();
@@ -856,7 +890,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     const code=$("#code-input").value.trim().toUpperCase(); if(!code) return toast("err_code");
     myName=name; localStorage.setItem("ninocod-nick",name);
     isHost=false; openChannel(code);
-    send({type:"join",id:playerId,name,seat:readSeat(code)});
+    send({type:"join",id:playerId,name,seat:readSeat(code),sym:mySymChoice()});
     chan.postMessage({type:"ping"});
     history.replaceState(null,"","?room="+code);
     play("click");
@@ -882,7 +916,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   $("#copy-log").addEventListener("click",()=>{
     const lines=((state&&state.log)||[]).map(e=>{
       const msg=(e && typeof e==="object") ? e.m : e;
-      const tm=(e && typeof e==="object" && e.t) ? new Date(e.t).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) : "";
+      const tm=(e && typeof e==="object" && e.t) ? new Date(e.t).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "";
       return (tm?tm+" ":"")+msg;
     }).join("\n");
     const done=()=>toast("copied");
@@ -904,13 +938,13 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(wasHost && savedState && savedNick){
       try{
         myName=savedNick; isHost=true; state=JSON.parse(savedState); openChannel(urlCode);
-        if(!state.players[playerId]) state.players[playerId]={name:myName,team:null,role:null};
+        if(!state.players[playerId]) state.players[playerId]={name:myName,team:null,role:null,sym:mySymChoice()};
         history.replaceState(null,"","?room="+urlCode);
         broadcastState(); render();
       }catch(e){ state=null; isHost=false; }
     } else if(savedNick){
       myName=savedNick; isHost=false; openChannel(urlCode);
-      send({type:"join",id:playerId,name:myName,seat:readSeat(urlCode)});
+      send({type:"join",id:playerId,name:myName,seat:readSeat(urlCode),sym:mySymChoice()});
       chan.postMessage({type:"ping"});
       setTimeout(()=>{ if(!state) toast("err_code"); },1500);
     }

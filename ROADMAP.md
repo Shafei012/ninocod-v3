@@ -79,6 +79,7 @@ Current theme: `engraver` ("The Old Engraver").
 - [ ] decide the word tracking (.11em vs .07em) - asked, no answer yet
 - [ ] old red-field card family: delete? asked 05:27, no answer yet
 
+- Open: real devices need a server that sends operatives a state without card colours (state is broadcast whole today).
 
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.

@@ -338,3 +338,26 @@ body.flash-assassin::after{content:"";position:fixed;inset:0;z-index:60;pointer-
 #clue-form{display:flex;align-items:center;justify-content:center;gap:var(--s-100);flex-wrap:wrap;width:100%}
 #clue-form input[type=text]{flex:0 1 220px}
 #clue-form .nchips{flex:0 0 auto}
+
+/* ===== 2026-12-06 (his decisions): the lobby panels and the clue strip sit on the card's own sheet =====
+   Same three things the card carries: the parchment paper, one fine grain over it, and the two hairlines. */
+:root{ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)' opacity='.18'/%3E%3C/svg%3E"); }
+.panel.parch::before{background:var(--grain) 0 0/120px 120px repeat, url('themes/engraver/paper/parchment.webp') center/cover, var(--parch)}
+.team-panel{background-image:var(--grain);background-size:120px 120px;background-repeat:repeat}
+.clue-panel{background:var(--grain) 0 0/120px 120px repeat, linear-gradient(rgba(255,250,236,.09),rgba(255,250,236,.09)), var(--bar)}
+/* the card's two rules, as a divider */
+.hairpair{position:relative;height:16px;margin:8px 0 6px;pointer-events:none}
+.hairpair::before,.hairpair::after{content:"";position:absolute;inset-inline:6%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(138,112,72,.6) 10%,rgba(138,112,72,.6) 90%,transparent)}
+.hairpair::before{top:4px}
+.hairpair::after{bottom:4px}
+/* the player's own medallion */
+.sympick{display:flex;flex-direction:column;gap:7px;margin:10px 0 6px}
+.symgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;max-width:480px}
+.symbtn{display:grid;place-items:center;width:100%;min-width:0;padding:0;cursor:pointer;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,var(--parch-glow),var(--parch-mid) 60%,var(--parch-deep2));
+  border:2px solid transparent;box-shadow:inset 0 0 0 1.5px rgba(138,112,72,.35);transition:transform .12s,border-color .12s}
+.symbtn img{width:64%;height:64%;object-fit:contain;filter:sepia(.5) saturate(1.15) contrast(1.2)}
+.symbtn:hover{transform:translateY(-1px);border-color:rgba(138,112,72,.55)}
+.symbtn.on{border-color:var(--wax);box-shadow:0 0 0 2px rgba(139,31,40,.28),inset 0 0 0 1.5px rgba(138,112,72,.35)}
+@media (max-width:640px){.symgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}

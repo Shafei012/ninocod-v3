@@ -366,6 +366,8 @@ body.spy .card:not(.revealed)[data-color=red] .wp-red,body.spy .card:not(.reveal
      paper (Telegram 65655054, 2026-12-06). The word sits straight on the parchment; the two
      engraved hairlines stay clear of the glyphs by their own y positions (22 and 42 of 64). */}
 html.wf-ready .card .face.front .word{visibility:visible}
+/* 2026-12-06 (his decision): Arabic must not be tracked - .11em breaks the joins between the letters. */
+html[lang="ar"] .card .face.front .word{letter-spacing:0}
 /* only Arabic words drop the tracking + caps: html[lang=ar] matched every word, so a Latin word in the
    Arabic UI lost both (H1 look: uppercase, letterspaced caps) - fixed 2026-12-06 */
 .card .face.front .word:lang(ar){letter-spacing:0;text-transform:none}

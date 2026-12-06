@@ -12,7 +12,6 @@
   <div class="brand">nino<b>cod</b></div>
   <div class="topbar">
     <span class="chip" id="room-badge">—</span>
-    <span class="chip" id="lang-badge" dir="ltr">English</span>
     <button class="chip icon-btn" id="sound-btn" type="button" aria-label="الصوت"></button>
     <button class="chip" id="leave-btn" type="button">✕</button>
   </div>
@@ -44,7 +43,7 @@
         <button class="btn ghost" id="join-btn" type="button">ادخل</button>
       </div>
       <select id="lang-select" hidden>
-        <option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="es">Español</option>
+        <option value="ar" selected>العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
       </select>
       <select id="pack-select" hidden>
         <option value="classic" id="pack-classic">كلاسيكي</option><option value="field" id="pack-field">ميدان</option>
@@ -58,6 +57,7 @@
   <div id="lobby" class="screen">
     <div class="panel parch">
       <div class="panel-head"><h2 id="lobby-title"></h2><span class="hint" id="lobby-hint"></span></div>
+      <div class="hairpair" aria-hidden="true"></div>
       <div class="teams">
         <div class="team-panel red">
           <div class="team-title" id="title-red"></div>
@@ -86,6 +86,10 @@
         </select>
         <span class="hint" id="timer-note"></span>
       </div>
+      <div class="sympick" id="sympick">
+        <span class="flabel" id="lbl-sym">رمزك</span>
+        <div class="symgrid" id="symgrid"></div>
+      </div>
       <div class="log" id="players-list" style="max-height:none"></div>
       <button class="btn" id="start-btn" type="button" style="display:none">ابدأ اللعبة</button>
       <div class="hint" id="waiting-host" style="display:none"></div>
@@ -95,9 +99,9 @@
   <!-- game -->
   <div id="game" class="screen col">
     <div class="scorebar">
-      <div class="score red"><span id="score-red-num">9</span><small data-i18n="remaining">remaining</small></div>
+      <div class="score red"><span id="score-red-num">9</span><small data-i18n="remaining">المتبقي</small></div>
       <span class="timer-pill" id="timer-pill" style="display:none">--:--</span>
-      <div class="score blue"><span id="score-blue-num">8</span><small data-i18n="remaining">remaining</small></div>
+      <div class="score blue"><span id="score-blue-num">8</span><small data-i18n="remaining">المتبقي</small></div>
     </div>
     <div class="turn-banner red" id="turn-banner"></div>
     <div class="clue-panel">
@@ -112,6 +116,7 @@
       </div>
       <div class="clue-live" id="clue-live" style="display:none"></div>
       <button class="btn ghost" id="end-guess-btn" type="button" style="display:none">إنهاء التخمين</button>
+      <div class="hairpair" aria-hidden="true"></div>
     </div>
     <div class="hint" id="confirm-hint" style="display:none"></div>
     <div class="board" id="board"></div>
