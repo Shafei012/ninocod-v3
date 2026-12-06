@@ -192,5 +192,6 @@ back on tap (22:11). Note: the label is his; the numbers behind it are mine.
   render of the four empty cards: adopt it, upload it, and delete anything else that is another version
   of the same empty card. Asset: `cardfx/assets/card-face-empty.png` (680x460) + webp copy in
   `ui-v2/themes/engraver/cards/`. Treatment: colour subtle .35 + shadow, cream frame, no element.
-- Open: the approved render is 680x460 while his ratio decision (66364567) says 680x435. Not changed
-  without his word.
+- **Settled: the approved empty card is 680x435.** His message **66417958** (05:42): whatever is
+  correct is fine, and correct is the game's 100x64. The asset is re-rendered at 680x435 with the same
+  art and numbers; no 680x460 card asset is left in the repo.

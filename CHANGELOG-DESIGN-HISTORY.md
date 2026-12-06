@@ -245,3 +245,12 @@ hourglass), the generators and their sheets are untouched. Left alone and flagge
 `orig-paper-red.png`, `oneCard_big.png`, `oneCard_61x38.png`, `paperSym_big.png` (same card family but
 red field), `smoothBase.png` (the base the wordInk scripts read), and the live
 `ui-v2/themes/engraver/cards/face-*.webp` faces.
+
+## The approved empty card, now at 680x435
+
+He settled the ratio (**66417958**, 05:42): whatever is correct is fine, and the correct one is the
+game's 100x64, so 680x435. `cardfx/card_empty_435.py` renders the approved card again with the same
+`card_i("cream", 18, "#f0e6cf", "light")` art and the same numbers - the only change is the height,
+340x217.5 units instead of 340x230. Asset: `cardfx/assets/card-face-empty.png` (680x435) and
+`ui-v2/themes/engraver/cards/card-face-empty.webp`. The 680x460 asset and the 460 row reference are
+removed; the row he approved is still in the history at ccbf496.
