@@ -36,6 +36,23 @@ Status legend
 | 2026-12-06 00:19 | 65595444 | **H1 is his confirmed card word font** (re-confirmation of 61204789) | confirmed |
 | 2026-12-06 00:20 | 65598584 | keep one DECISIONS reference file, with message ids, updated on every decision | confirmed |
 | 2026-12-06 01:09 | **65782290** | **H1 (Cormorant Garamond + Noto Naskh) is the only one of the six style items he chose himself**; frame thickness, grain 0.28/0.135, creases 0.28/0.22, parchment 0.92 and removing the word box were my proposals, not his picks | confirmed |
+| 2026-12-06 03:08 | **not relayed** | **none of the three card images sent tonight is accepted** («ولا كارت منهم»); today's card, with the bottom strip, is rejected | confirmed |
+
+## State after the 03:08 rejection
+
+- The card the game shows **today** (baked `cards/face-*.webp` plate + bottom strip + muse-etch symbols) is **rejected** by Mohamed. Nothing in it is approved.
+- The last card look he did **approve** is the one the game had **before today's changes**, i.e. the 00:40 snapshot `/downloads/ninocod-snapshot-2026-12-06.zip`: the card drawn as SVG at runtime (wavy frame, flat role-colour field, my grain/crease/speck passes) with the app's own symbols (`themes/engraver/symbols/*.webp`, gold watch with a dial).
+- Do not treat any of today's numbers as his: the strip, the baked plate, the muse-etch symbol swap and the paper asset are all mine, filed here as proposals, not decisions.
+- Style work is paused until he comes back with a direction. Commit `44d5f68` is kept as-is.
+- When he says continue: the word sits centred in the area **above** the strip, the two hairlines move with it, the strip stays at the bottom. (Main's guidance 2026-12-06 03:08 - a plan for later, not his instruction.)
+
+### Difference list: today's card vs the 00:40 card (for showing him in one line)
+
+1. **Plate** - today the card face is a baked image (`cards/face-<colour>-<seed>.webp` from `card_i()`); at 00:40 it was drawn as SVG in the browser at runtime.
+2. **Bottom strip** - today there is a cream/gold band across the bottom of the field; at 00:40 there was none.
+3. **Paper** - today card_i's own softlight paper; at 00:40 a flat field with my grain/crease/speck passes on top.
+4. **Symbol art** - today the muse-etch silver watch with no dial; at 00:40 the app's gold watch with a dial and hands.
+5. **Symbol size and place** - today paperSym's box (left 15%, top 9.5%, 70% x 52%); at 00:40 centred at 66% x 66%.
 
 ## 2026-12-03 card base: the decisions the file was missing
 
