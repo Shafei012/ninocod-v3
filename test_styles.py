@@ -15,7 +15,7 @@ with sync_playwright() as p:
             # finish match via assassin to reach gameover, then new game
             first=pages["rs"].evaluate(S+".activeTeam")
             spy=pages["rs" if first=="red" else "bs"]; ops=pages["ro" if first=="red" else "bo"]
-            spy.fill("#clue-word","t"); spy.select_option("#clue-count","1"); spy.click("#clue-btn")
+            spy.fill("#clue-word","t"); sr.sel(spy, "#clue-count","1"); spy.click("#clue-btn")
             sr.wait_state(ops,S+".activeRole==='ops'")
             i=ops.evaluate(f"()=>{S}.colors.findIndex(c=>c==='assassin')"); ops.click(f".card[data-index='{i}']")
             sr.wait_state(pages["rs"],S+".phase==='gameover'")

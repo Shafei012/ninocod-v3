@@ -1,3 +1,4 @@
+import shots_round as sr
 import subprocess, sys, time, os, socket
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +20,7 @@ def wait_port(port, timeout=10):
     return False
 
 def start_server():
-    p = subprocess.Popen([sys.executable,"-m","http.server","4822","--directory","/downloads/ninocod-v3"],
+    p = subprocess.Popen([sys.executable,"-m","http.server","4822","--directory","/downloads/ninocod-v3/ui-v2"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     assert wait_port(4822), "server did not start"
     return p
@@ -37,7 +38,7 @@ def room(ctx, lang, errors, names=("Rania","Omar","Salma","Badr")):
         p.on("pageerror", lambda e: errors.append(str(e)))
     host = pages["rs"]
     host.goto(BASE); host.fill("#nick",names[0])
-    if lang=="ar": host.select_option("#lang-select","ar")
+    sr.sel(host, "#lang-select", "ar" if lang=="ar" else "en")
     host.click("#create-btn")
     host.wait_for_function("window.ninocod && window.ninocod.state && window.ninocod.state.code")
     code = host.evaluate("window.ninocod.state.code")
@@ -57,7 +58,7 @@ def room(ctx, lang, errors, names=("Rania","Omar","Salma","Badr")):
 def clue(pages, team, word="hint", count=2):
     spy = pages["rs" if team=="red" else "bs"]
     wait_state(spy, f"window.ninocod.state.activeTeam==='{team}' && window.ninocod.state.activeRole==='spy'")
-    spy.fill("#clue-word", word); spy.select_option("#clue-count", str(count)); spy.click("#clue-btn")
+    spy.fill("#clue-word", word); sr.sel(spy, "#clue-count", str(count)); spy.click("#clue-btn")
 
 def guess_own(pages, team, n=1):
     ops = pages["ro" if team=="red" else "bo"]
@@ -212,7 +213,7 @@ def m9_invalid_inputs(ctx, errors):
     first = S(pages["rs"])["activeTeam"]
     spy = pages["rs" if first=="red" else "bs"]
     wait_state(spy, "window.ninocod.state.activeRole==='spy'")
-    spy.fill("#clue-word", "two words"); spy.select_option("#clue-count","2"); spy.click("#clue-btn")
+    spy.fill("#clue-word", "two words"); sr.sel(spy, "#clue-count","2"); spy.click("#clue-btn")
     spy.wait_for_selector("#err", state="visible", timeout=3000)
     st = S(pages["rs"]); note(st["clue"] is None, "M9: two-word clue accepted")
     spy.fill("#clue-word", "   "); spy.click("#clue-btn")

@@ -8,6 +8,19 @@ number. Code wins if the two ever disagree.
   Card word font is H1 Cormorant Garamond + Noto Naskh Arabic (61204789, re-confirmed 65595444); it is
   applied in ui-v2 and was already logged here at line 149 - the missing piece was the message id.
 
+## Project layout and how to run (after the 2026-12-06 cleanup; this is the current truth)
+
+- **Live game: `ui-v2/`** (`index.html`, `game.js`, `ui.js`, `style.css`, `ui.css`, `words.js`, `themes/engraver/`, `sfx/`, `fonts/`).
+  Serve that folder: `python3 -m http.server 4823 --directory ui-v2`, open `http://localhost:4823`.
+  The old build that sat in the repo root (game.js, index.html, style.css, words.js, sfx, fonts, avatars) is gone.
+- Theme assets live only in `ui-v2/themes/engraver/`. `themes/` in the root holds the parked relic family (`relic*`), kept whole on purpose.
+- Gates (from `ui-v2/`): `python3 check_card.py` and `python3 check_ui.py`.
+- Tests (from the repo root, they serve `ui-v2/`): `test_v4.py`, `test_round.py`, `test_scenarios.py`, `test_game_v3.py`, `test_norepeat.py`, `test_styles.py`.
+  `shots_round.py` is the shared harness (`build_game`, `start_server`, `sel`). The real `<select>`s are hidden behind chips in ui-v2, so tests set them with `sr.sel(page, selector, value)`.
+- Screenshots are regenerated, not stored: `shots/` and `ui-v2/shots/` were deleted and stay out of git. Scripts that write them: `arshots.py`, `fullboard.py`, `fxshots.py`, `revshots.py`, `spyshots.py`, `three.py`, `sheet.py`, `scen_shots.py`, `shots_*.py`, `tools/shot_*.py`, `ui-v2/shot_*.py`.
+- Card art generators: `cardfx/` (see the generators section below). Word list generator: `tools/mkwords.py` (writes `ui-v2/words.js`).
+- Avatars: the engraved medallions only. The player picks one of 24 symbols in the lobby; it is kept in localStorage (`ninocod-sym`) and on the player record.
+
 ## Current card values (one value per fact, 2026-12-06 08:50)
 
 | fact | value | where it lives |
@@ -113,7 +126,7 @@ All in `cardfx/`, in the order they run:
   travels with the shared state. The reveal handler no longer overwrites a card that already has an icon.
   Assets: `ink/assassin-<name>.webp` (cut from `cardfx/assassin2/`, max 380px).
   `symbolFace()` accepts an assassin name only for the assassin colour, so these never leak into normal cards.
-  Tests: `python3 test_v4.py` -> V4 SMOKE PASSED (no fails). Screenshots: `shots/as-card-desktop.png`,
+  Tests: `python3 test_v4.py` -> V4 SMOKE PASSED (no fails). Screenshots (deleted 2026-12-06, regenerate with the scripts above): `shots/as-card-desktop.png`,
   `shots/as-board-3.png`, `shots/as-mobile.png` (win overlay hidden in the after-shot so the card is visible).
 
 ## Word card (unrevealed face) - style directions
@@ -171,10 +184,10 @@ Status: awaiting the user's pick.
 3. `cut_obj()` -> transparent RGBA with holes.
 4. `colorize()` -> role tint; `place()` -> card composite; `card_i(colour, seed, "#f0e6cf", 'light')` for the frame.
 5. Sheet at desktop size plus a real 61x38 phone row. Show the sheet before wiring anything into the game.
-6. Game wiring: `symbolFace()` in `game.js` -> run `tools/mksymlib.py` -> `node --check game.js`.
+6. Game wiring: `symbolFace()` in `ui-v2/game.js` -> `node --check ui-v2/game.js`. (`tools/mksymlib.py` reads the removed root game.js; see ROADMAP, needs review.)
 
 ## Tests
-`node verify-content.mjs`, `test_v4.py` (21 checks), `test_round.py` (full round), `test_game_v3.py`, `test_scenarios.py`.
+`node verify-content.mjs`, `test_v4.py`, `test_round.py` (full round), `test_game_v3.py`, `test_scenarios.py`, `test_norepeat.py`, `test_styles.py`. All now run against `ui-v2/`. Results after the cleanup are in CHANGELOG-DESIGN-HISTORY.md.
 
 ## Font round 2 (2026-12-05 00:12, Telegram 60919211)
 Sheet /downloads/word-cards-6.png (cardfx/wordCards5.html + wordCards5.py). All Google Fonts, SIL OFL 1.1

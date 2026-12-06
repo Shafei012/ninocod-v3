@@ -217,3 +217,6 @@ Every entry here is his words or his marked image. The numbers behind them are m
 - **One value per fact where the files disagreed** (08:50): card canvas 680x435, card art red 154,62,63, cream frame
   240,230,207, neutral field 232,220,192. The SVG tint token `#7b1f27` is a separate value for surfaces the SVG draws;
   `#8b1f28` is retired.
+
+
+- 2026-12-06 21:00 (his cleanup brief, Telegram 69551720/69551724): five groups approved for removal after checking (screenshots, old root build, old engraver copy, cartoon avatars, cardfx leftovers). `themes/relic` and its family are explicitly protected. The change sits on branch cleanup/2026-12-06 and is not committed until he approves the report.

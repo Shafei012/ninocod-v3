@@ -131,7 +131,7 @@ def main():
     out = Image.new("RGB", (sheet_w, sheet_h), (38, 34, 29))
     d = ImageDraw.Draw(out)
     try:
-        font = ImageFont.truetype("/downloads/ninocod-v3/fonts/inter-latin-400-normal.woff2", 26)
+        font = ImageFont.truetype("/downloads/ninocod-v3/ui-v2/fonts/inter-latin-400-normal.woff2", 26)
     except Exception:
         font = ImageFont.load_default()
     for i, (im, name) in enumerate([(h1, "H1  (target)"), (ours, "ours")]):

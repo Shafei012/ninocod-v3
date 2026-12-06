@@ -13,7 +13,7 @@ def wait_port(port, timeout=10):
             time.sleep(.2)
     return False
 
-srv = subprocess.Popen([sys.executable, "-m", "http.server", "4823", "--directory", "/downloads/ninocod-v3"],
+srv = subprocess.Popen([sys.executable, "-m", "http.server", "4823", "--directory", "/downloads/ninocod-v3/ui-v2"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 assert wait_port(4823)
 

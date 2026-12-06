@@ -1,7 +1,7 @@
 import subprocess, sys, time, socket, os, json
 from playwright.sync_api import sync_playwright
 BASE="http://localhost:4835"; OUT="/tmp/scen"; os.makedirs(OUT,exist_ok=True)
-srv=subprocess.Popen([sys.executable,"-m","http.server","4835","--directory","/downloads/ninocod-v3"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+srv=subprocess.Popen([sys.executable,"-m","http.server","4835","--directory","/downloads/ninocod-v3/ui-v2"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 t0=time.time()
 while time.time()-t0<10:
     try: socket.create_connection(("127.0.0.1",4835),.3).close(); break

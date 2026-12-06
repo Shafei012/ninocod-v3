@@ -78,3 +78,13 @@ Current theme: `engraver` ("The Old Engraver").
 - [x] answer face carries no rules and no tip dots (measured, 08:38)
 - [ ] decide the word tracking (.11em vs .07em) - asked, no answer yet
 - [ ] old red-field card family: delete? asked 05:27, no answer yet
+
+
+## Needs review after the 2026-12-06 cleanup
+- BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
+- `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
+- `symlib.js`, `sympreview.html`, `symsheet.html`, `symfilter.html`, `tools/mksymlib.py`, `tools/patch_game.py`, `tools/shot_sheet.py`: REVIEWED 2026-12-06, kept as legacy reference, nothing deleted. Evidence: symlib.js is a frozen extract (ART_SETS, wavyRect, symbolFace) of the old root game.js; its only callers are the three preview pages and tools/shot_sheet.py; nothing in ui-v2 loads it; mksymlib.py regenerates it from the removed root game.js and ui-v2/game.js lacks the end marker, so it cannot run on ui-v2; patch_game.py patched the removed file. Status: useful as a reference of the retired SVG symbols, no longer executable. Each file carries a LEGACY REFERENCE banner. Old source: `git show main:game.js`.
+- `shots_relic*.py` need the old root build to show relic themes; they no longer run. Kept (relic family).
+- Retargeted but not executed: rec_reveal, scen_shots, shots_assassin, shots_cmp, shots_cmp2, shots_reveal, shots_wf, tools/debug_v4.py.
+- Experiment scripts whose inputs were deleted (wordArt*, wordInk*, overview.py, oneCard.py, mk_orig_paper.py, mkbaker_h1.py reads wordCards6 only): they regenerate their own inputs or are dead; left for his review.
+- Old cartoon-avatar CSS (`.ava`, `.seat-ava`) is still in style.css/ui.css; left alone (design).

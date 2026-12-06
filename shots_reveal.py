@@ -1,7 +1,7 @@
 import subprocess, sys, time, socket
 from playwright.sync_api import sync_playwright
 BASE="http://localhost:4833"; SHOTS="/downloads/ninocod-v3/shots"
-srv=subprocess.Popen([sys.executable,"-m","http.server","4833","--directory","/downloads/ninocod-v3"],
+srv=subprocess.Popen([sys.executable,"-m","http.server","4833","--directory","/downloads/ninocod-v3/ui-v2"],
                      stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 t0=time.time()
 while time.time()-t0<10:

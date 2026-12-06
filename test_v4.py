@@ -1,3 +1,4 @@
+import shots_round as sr
 import subprocess, sys, time, os, socket
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +20,7 @@ def wait_port(port, timeout=10):
             time.sleep(.2)
     return False
 
-srv = subprocess.Popen([sys.executable, "-m", "http.server", "4822", "--directory", "/downloads/ninocod-v3"],
+srv = subprocess.Popen([sys.executable, "-m", "http.server", "4822", "--directory", "/downloads/ninocod-v3/ui-v2"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 assert wait_port(4822), "server did not start"
 
@@ -59,7 +60,7 @@ try:
             wait(pg, "Object.values(window.ninocod.state.players).filter(x=>x.team&&x.role).length===4")
 
         # timer: host sets 60/30 in the lobby
-        host.select_option("#timer-select", "60/30")
+        sr.sel(host, "#timer-select", "60/30")
         wait(host, "window.ninocod.state.timer && window.ninocod.state.timer.on===true")
         check("timer setting reaches state", st(host)["timer"]["spy"] == 60 and st(host)["timer"]["ops"] == 30, st(host)["timer"])
         pages["ro"].screenshot(path=f"{SHOTS}/v4-lobby-timer.png")
@@ -80,7 +81,7 @@ try:
         ops = pages["ro"] if st(host)["activeTeam"] == "red" else pages["bo"]
         wait(spy, "window.ninocod.state.activeRole==='spy'")
         spy.wait_for_selector("#clue-word", state="visible")
-        spy.fill("#clue-word", "TEST"); spy.select_option("#clue-count", "2"); spy.click("#clue-btn")
+        spy.fill("#clue-word", "TEST"); sr.sel(spy, "#clue-count", "2"); spy.click("#clue-btn")
         wait(ops, "window.ninocod.state.activeRole==='ops'")
         check("clue stored", (st(ops).get("clue") or {}).get("word") == "TEST", st(ops).get("clue"))
 
@@ -96,9 +97,10 @@ try:
         time.sleep(.8)
         rev = st(ops)["revealed"]
         check("second tap reveals", rev[0] is True, rev[:5])
-        has_sym = ops.evaluate("!!document.querySelector('.card.revealed .symwrap svg.symframe')")
-        dlen = ops.evaluate("(()=>{const p=document.querySelector('.card.revealed .symframe path'); return p?p.getAttribute('d').length:0})()")
-        check("symbol card rendered", has_sym and dlen > 200, f"d_len={dlen}")
+        # ui-v2: the symbol face is two webp layers (frame + engraved symbol), not an SVG path
+        has_sym = ops.evaluate("!!document.querySelector('.card.revealed .symwrap img.symframe') && !!document.querySelector('.card.revealed .symwrap img.symink')")
+        loaded = ops.evaluate("(()=>{const i=document.querySelector('.card.revealed .symwrap img.symink'); return !!i && i.complete && i.naturalWidth>0})()")
+        check("symbol card rendered", has_sym and loaded, f"layers={has_sym} loaded={loaded}")
         ops.screenshot(path=f"{SHOTS}/v4-symbol-card.png")
 
         # log with timestamps
@@ -131,14 +133,14 @@ try:
         cur2 = st(host)
         check("expired clock passes the turn", (cur2["activeTeam"], cur2["activeRole"]) != (team_before, role_before) or cur2["phase"] == "gameover",
               f"{team_before}/{role_before} -> {cur2['activeTeam']}/{cur2['activeRole']} phase={cur2['phase']}")
-        check("timeout logged", "time up" in host.inner_text("#log").lower() or "الوقت" in host.inner_text("#log"), host.inner_text("#log")[:120])
+        check("timeout logged", "time up" in host.inner_text("#log").lower() or "انتهى وقت" in host.inner_text("#log"), host.inner_text("#log")[:120])
 
         # custom pack: 25 words accepted, fewer rejected
         host.click("#leave-btn") if False else None
         pg2 = ctx.new_page()
         pg2.goto(BASE)
         pg2.fill("#nick", "Packer")
-        pg2.select_option("#pack-select", "custom")
+        sr.sel(pg2, "#pack-select", "custom")
         check("custom box appears", pg2.is_visible("#custom-words"))
         pg2.fill("#custom-words", "alpha, beta, gamma")
         pg2.click("#create-btn")

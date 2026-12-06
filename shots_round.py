@@ -2,6 +2,11 @@ import os
 import subprocess, sys, time, os, socket
 from playwright.sync_api import sync_playwright
 
+
+def sel(page, selector, value):
+    """ui-v2 hides the real <select>s behind chips, so set the value and fire change like the chips do."""
+    page.eval_on_selector(selector, "(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}", str(value))
+
 PORT = 4823
 BASE = f"http://localhost:{PORT}"
 SHOTS = "/downloads/ninocod-v3/shots"
@@ -17,7 +22,7 @@ def wait_port(port, timeout=10):
     return False
 
 def start_server():
-    p = subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--directory","/downloads/ninocod-v3"],
+    p = subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--directory","/downloads/ninocod-v3/ui-v2"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     assert wait_port(PORT), "server did not start"
     return p
@@ -31,7 +36,7 @@ def build_game(ctx, errors):
         p.on("console", lambda m: errors.append(m.text) if m.type=="error" else None)
         p.on("pageerror", lambda e: errors.append(str(e)))
     host = pages["rs"]
-    host.goto(BASE); host.select_option("#lang-select", os.environ.get("NINOCOD_LANG","en")); host.fill("#nick","Rania"); host.click("#create-btn")
+    host.goto(BASE); sel(host, "#lang-select", os.environ.get("NINOCOD_LANG","en")); host.fill("#nick","Rania"); host.click("#create-btn")
     host.wait_for_function("window.ninocod && window.ninocod.state && window.ninocod.state.code")
     code = host.evaluate("window.ninocod.state.code")
     for k,name in [("ro","Omar"),("bs","Salma"),("bo","Badr")]:
@@ -56,7 +61,7 @@ def snap(ctx, pages, tag, errors):
     ops.screenshot(path=f"{SHOTS}/{PREFIX}-{tag}-opsboard.png")
     # play one clue + one correct guess so a revealed card shows
     spy.wait_for_selector("#clue-word", state="visible", timeout=5000)
-    spy.fill("#clue-word", "test"); spy.select_option("#clue-count", "1"); spy.click("#clue-btn")
+    spy.fill("#clue-word", "test"); sel(spy, "#clue-count", "1"); spy.click("#clue-btn")
     wait_state(ops, "window.ninocod.state.activeRole==='ops'")
     own = ops.evaluate("""() => {
       const s = window.ninocod.state;

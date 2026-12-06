@@ -146,8 +146,7 @@ function sfxTransition(oldS, s){
   if(oldS.activeTeam!==s.activeTeam && s.phase==="game") play("nextRound");
 }
 
-/* ---------- avatars (DiceBear personas, generated locally) ---------- */
-const AVATARS = ["badr","omar","rania","salma"];
+/* ---------- avatars: engraved symbol medallions (the cartoon avatars were removed 2026-12-06) ---------- */
 /* engraved symbol medallions (avatar direction C): stable per player, ring tinted by team */
 const MEDAL_SYMBOLS=["compass","key","book","hourglass","raven","locket","feather","candle","map","scroll","inkwell","pen","gem","coin","envelope","dividers","magnifier","spyglass","watch","satchel","bottle","box","glasses","lighter"];
 function medalIndexFor(id){
@@ -158,10 +157,6 @@ function medalIndexFor(id){
 function medalHtml(id, team, cls){
   const sym = MEDAL_SYMBOLS[medalIndexFor(id)];
   return `<span class="medal ${team?("t-"+team):"t-none"} ${cls||""}"><img src="themes/engraver/symbols/${sym}.webp" alt=""></span>`;
-}
-function avatarFor(id){
-  let h = 0; for(let i=0;i<id.length;i++) h = (h*31 + id.charCodeAt(i)) >>> 0;
-  return AVATARS[h % AVATARS.length];
 }
 
 /* ---------- reveal icons (own inline SVG artwork) ---------- */

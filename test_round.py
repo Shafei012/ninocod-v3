@@ -1,3 +1,4 @@
+import shots_round as sr
 import subprocess, sys, time, os, socket
 from playwright.sync_api import sync_playwright
 
@@ -19,7 +20,7 @@ def wait_port(port, timeout=10):
             time.sleep(.2)
     return False
 
-srv = subprocess.Popen([sys.executable, "-m", "http.server", "4824", "--directory", "/downloads/ninocod-v3"],
+srv = subprocess.Popen([sys.executable, "-m", "http.server", "4824", "--directory", "/downloads/ninocod-v3/ui-v2"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 assert wait_port(4824)
 
@@ -37,8 +38,7 @@ def make_room(ctx, lang="en", timer="300/120"):
         pg.on("pageerror", lambda e: errors.append(str(e)))
     host = pages["rs"]
     host.goto(BASE); host.fill("#nick", "Rania")
-    if lang != "en":
-        host.select_option("#lang-select", lang)
+    sr.sel(host, "#lang-select", lang)
     host.click("#create-btn")
     wait(host, "window.ninocod.state.code")
     code = host.evaluate("window.ninocod.state.code")
@@ -53,7 +53,7 @@ def make_room(ctx, lang="en", timer="300/120"):
     for pg in pages.values():
         wait(pg, "Object.values(window.ninocod.state.players).filter(x=>x.team&&x.role).length===4")
     if timer:
-        host.select_option("#timer-select", timer)
+        sr.sel(host, "#timer-select", timer)
         wait(host, "window.ninocod.state.timer && window.ninocod.state.timer.on===true")
     host.click("#start-btn")
     for pg in pages.values():
@@ -74,7 +74,7 @@ def play_round(pages, host, max_steps=90, tag="en"):
             wait(spy, "window.ninocod.state.activeRole==='spy'", 8000)
             spy.wait_for_selector("#clue-word", state="visible", timeout=8000)
             spy.fill("#clue-word", f"C{steps}")
-            spy.select_option("#clue-count", "2")
+            sr.sel(spy, "#clue-count", "2")
             spy.click("#clue-btn")
             wait(host, "window.ninocod.state.activeRole==='ops'", 8000)
         else:
@@ -110,7 +110,7 @@ try:
         check("winner overlay visible", winner_page.is_visible("#winner-overlay .winner-card") or winner_page.is_visible("#winner-overlay"))
         winner_page.screenshot(path=f"{SHOTS}/v4-en-winner.png")
         log_txt = winner_page.inner_text("#log")
-        check("log records the round", log_txt.count("clue") >= 3, log_txt[:200].replace("\n", " | "))
+        check("log records the round", (log_txt.count("clue") + log_txt.count("تلميح")) >= 3, log_txt[:200].replace("\n", " | "))
         sym_count = winner_page.evaluate("document.querySelectorAll('.card.revealed .symwrap').length")
         check("revealed cards keep one symbol card each", sym_count == sum(s["revealed"]), f"{sym_count} vs {sum(s['revealed'])}")
         endw = winner_page.evaluate("document.querySelectorAll('.card.endword').length")
@@ -132,7 +132,7 @@ try:
         steps2 = play_round(pages2, host2, max_steps=8, tag="ar")
         pages2["rs"].screenshot(path=f"{SHOTS}/v4-ar-spymaster.png")
         check("arabic board is RTL", pages2["rs"].evaluate("document.documentElement.dir") == "rtl")
-        check("arabic ui strings", "الأحمر" in pages2["rs"].inner_text("#board") or "فاضل" in pages2["rs"].inner_text("body"))
+        check("arabic ui strings", "الأحمر" in pages2["rs"].inner_text("body") or "المتبقي" in pages2["rs"].inner_text("body"))
         check("arabic timer label", "الوقت" in pages2["rs"].inner_text("#timer-select") or pages2["rs"].is_visible("#timer-pill"))
         check("no console errors (ar)", len(errors2) == 0, errors2[:3])
 

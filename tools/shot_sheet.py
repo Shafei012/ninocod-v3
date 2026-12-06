@@ -1,3 +1,5 @@
+# LEGACY REFERENCE (2026-12-06 review, not executable as is): screenshots symsheet.html, which loads symlib.js (old SVG symbols) and the removed root style.css.
+# Evidence and status: ROADMAP.md, "Needs review after the 2026-12-06 cleanup". Kept on purpose; nothing deleted.
 import json
 from playwright.sync_api import sync_playwright
 D='/downloads/ninocod-v3/shots/'

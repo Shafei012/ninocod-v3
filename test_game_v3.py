@@ -1,3 +1,4 @@
+import shots_round as sr
 import subprocess, sys, time, os, socket
 from playwright.sync_api import sync_playwright
 
@@ -14,7 +15,7 @@ def wait_port(port, timeout=10):
     return False
 
 def start_server():
-    p = subprocess.Popen([sys.executable,"-m","http.server","4821","--directory","/downloads/ninocod-v3"],
+    p = subprocess.Popen([sys.executable,"-m","http.server","4821","--directory","/downloads/ninocod-v3/ui-v2"],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     assert wait_port(4821), "server did not start"
     return p
@@ -32,7 +33,7 @@ def setup_room(ctx, lang, errors):
         p.on("pageerror", lambda e: errors.append(str(e)))
     host = pages["rs"]
     host.goto(BASE); host.fill("#nick","Rania"); 
-    if lang=="ar": host.select_option("#lang-select","ar")
+    sr.sel(host, "#lang-select", "ar" if lang=="ar" else "en")
     host.click("#create-btn")
     host.wait_for_function("window.ninocod && window.ninocod.state && window.ninocod.state.code")
     code = host.evaluate("window.ninocod.state.code")
@@ -54,7 +55,7 @@ def play_turn(pages, team, clue_word, count, target="own", stop_after=None):
     spy = pages["rs" if team=="red" else "bs"]; ops = pages["ro" if team=="red" else "bo"]
     wait_state(spy, f"window.ninocod.state.phase==='game' && window.ninocod.state.activeTeam==='{team}' && window.ninocod.state.activeRole==='spy'")
     spy.wait_for_selector("#clue-word", state="visible", timeout=5000)
-    spy.fill("#clue-word", clue_word); spy.select_option("#clue-count", str(count)); spy.click("#clue-btn")
+    spy.fill("#clue-word", clue_word); sr.sel(spy, "#clue-count", str(count)); spy.click("#clue-btn")
     wait_state(ops, "window.ninocod.state.activeRole==='ops'")
     clicked = 0
     while True:
@@ -128,7 +129,7 @@ def assassin_ar_test():
             wait_state(pages["rs"], f"window.ninocod.state.activeTeam==='{second}'")
             # second team hits the assassin -> first team wins
             spy2 = pages["rs" if second=="red" else "bs"]; ops2 = pages["ro" if second=="red" else "bo"]
-            spy2.fill("#clue-word","تلميح"); spy2.select_option("#clue-count","1"); spy2.click("#clue-btn")
+            spy2.fill("#clue-word","تلميح"); sr.sel(spy2, "#clue-count","1"); spy2.click("#clue-btn")
             wait_state(ops2, "window.ninocod.state.activeRole==='ops'")
             st = S(ops2); assassin = st["colors"].index("assassin")
             ops2.click(f'.card[data-index="{assassin}"]')
@@ -161,9 +162,7 @@ def assets_test():
                       "sendClue","revealCard","wrongGuess","assasin","win","goodGuess","error","loss"]:
                 r = p.evaluate(f"fetch('sfx/{f}.mp3').then(r=>r.status)")
                 assert r==200, f"sfx {f}.mp3 -> {r}"
-            for a in ["badr","omar","rania","salma"]:
-                r = p.evaluate(f"fetch('avatars/{a}.png').then(r=>r.status)")
-                assert r==200, f"avatar {a}.png -> {r}"
+            # (cartoon avatars/ removed 2026-12-06: the engraved medallions are the avatars)
             assert p.evaluate("typeof wordSetFor")== "function"
             classic = p.evaluate("wordSetFor('en','classic')")
             field = p.evaluate("wordSetFor('en','field')")
@@ -179,7 +178,7 @@ def assets_test():
             p.click("#sound-btn")
             assert p.evaluate("localStorage.getItem('ninocod-sound')")=="on"
             # room with "all" pack starts and avatars render in lobby
-            p.fill("#nick","Rania"); p.select_option("#pack-select","all"); p.click("#create-btn")
+            p.fill("#nick","Rania"); sr.sel(p, "#pack-select","all"); p.click("#create-btn")
             p.wait_for_function("window.ninocod && window.ninocod.state")
             assert p.evaluate("window.ninocod.state.pack")=="all"
             w = p.evaluate("window.ninocod.state.words.length")

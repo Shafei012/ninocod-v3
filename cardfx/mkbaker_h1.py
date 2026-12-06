@@ -143,7 +143,7 @@ def main():
     out = Image.new("RGB", (gw * 2 + gap, gh + cap), (38, 34, 29))
     d = ImageDraw.Draw(out)
     try:
-        f = ImageFont.truetype("/downloads/ninocod-v3/fonts/inter-latin-400-normal.woff2", 24)
+        f = ImageFont.truetype("/downloads/ninocod-v3/ui-v2/fonts/inter-latin-400-normal.woff2", 24)
     except Exception:
         f = ImageFont.load_default()
     out.paste(g1, (0, 0))

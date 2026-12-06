@@ -14,7 +14,7 @@ CSS='''
 .flip{display:flex;gap:10px;align-items:center}
 .flip .c{width:150px}
 *{box-sizing:border-box}body{margin:0;background:#1a1a1d;color:#ddd;font:600 20px Cairo,sans-serif;padding:20px;direction:ltr}
-@font-face{font-family:Cairo;src:url(file:///downloads/ninocod-v3/fonts/cairo-arabic.woff2);font-weight:200 1000}
+@font-face{font-family:Cairo;src:url(file:///downloads/ninocod-v3/ui-v2/fonts/cairo-arabic.woff2);font-weight:200 1000}
 .sec{display:flex;gap:26px;align-items:flex-start;margin-bottom:34px}.lab{width:170px;font-size:22px}.lab small{display:block;font-weight:400;font-size:13px;color:#9a9a9f;margin-top:6px}
 .phone{width:360px;background:#23232a;border-radius:18px;padding:12px;direction:rtl}
 .board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}

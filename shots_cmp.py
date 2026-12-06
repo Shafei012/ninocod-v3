@@ -2,7 +2,7 @@ import json, subprocess, sys, time, socket
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw
 BASE="http://localhost:4851"; SHOTS="/downloads/ninocod-v3/shots"
-srv=subprocess.Popen([sys.executable,"-m","http.server","4851","--directory","/downloads/ninocod-v3"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+srv=subprocess.Popen([sys.executable,"-m","http.server","4851","--directory","/downloads/ninocod-v3/ui-v2"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 t0=time.time()
 while time.time()-t0<10:
     try: socket.create_connection(("127.0.0.1",4851),.3).close(); break

@@ -1,3 +1,5 @@
+# LEGACY REFERENCE (2026-12-06 review, not executable as is): one-off patch for the old root game.js, already applied in history. Target file removed.
+# Evidence and status: ROADMAP.md, "Needs review after the 2026-12-06 cleanup". Kept on purpose; nothing deleted.
 import io, sys
 P = "/downloads/ninocod-v3/game.js"
 s = open(P, encoding="utf-8").read()

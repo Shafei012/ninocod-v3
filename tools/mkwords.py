@@ -1,6 +1,6 @@
 import re, json
 
-src = open('/downloads/ninocod-v3/words.js', encoding='utf-8').read()
+src = open('/downloads/ninocod-v3/ui-v2/words.js', encoding='utf-8').read()
 blocks = {}
 for m in re.finditer(r'\n(en|ar): \{', src):
     lang = m.group(1); i = m.end(); depth = 1
@@ -70,5 +70,5 @@ head = ('// ninocod word lists, written from scratch for this project (not copie
         '// Packs: en/ar have "classic", "field" and "night"; fr/es have "classic".\n'
         '// A custom pack (words the host types) is merged on top when packId === "custom".\n\n'
         'const PACKS = {\n' + ",\n".join(parts) + "\n};\n\n")
-open('/downloads/ninocod-v3/words.js', 'w', encoding='utf-8').write(head + tail)
+open('/downloads/ninocod-v3/ui-v2/words.js', 'w', encoding='utf-8').write(head + tail)
 print("written")

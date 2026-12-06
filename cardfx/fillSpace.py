@@ -33,7 +33,7 @@ opts=[("1 الرمز المنقوش في الفراغ",o1,"أكبر تكلفة: 
 ("5 اقتراحي: هلال بارز (ختم أعمى) في النص",ov(emb),"على 61×38: يبان كملمس خفيف بس، مش كعنصر. مفيش تلوث بصري ولا لون، ومش بيلخبط الأدوار.")]
 def card(o,extra=''):
     return f'<div class="cd" style="background-image:url(faceNoScratch.png)">{o}<div style="position:absolute;left:{x/W*100:.2f}%;top:{y/H*100:.2f}%;width:{w/W*100:.2f}%;height:{h/H*100:.2f}%">{STRIP}</div></div>'
-css='''@font-face{font-family:Cairo;src:url(file:///downloads/ninocod-v3/fonts/cairo-arabic.woff2);font-weight:200 1000}
+css='''@font-face{font-family:Cairo;src:url(file:///downloads/ninocod-v3/ui-v2/fonts/cairo-arabic.woff2);font-weight:200 1000}
 body{margin:0;background:#1a1a1d;color:#ddd;font:600 16px Cairo,sans-serif;padding:24px;direction:rtl}
 .g{display:grid;grid-template-columns:repeat(3,440px);gap:26px}.cd{position:relative;width:440px;aspect-ratio:372/230;background-size:100% 100%}
 .l{font-size:17px;margin-bottom:6px;color:#eee}.s{font-size:13px;color:#a9a9b0;margin-top:6px;font-weight:400;line-height:1.5}
