@@ -53,10 +53,26 @@ Both are type on a flat field with the two rules and dots. **No Muse art is need
 - **4 posters**, **45 botanical drawings**, **23 white-on-black icons**, **8 antique-key style studies** (comic ink, copperplate, crosshatch, linocut, scratchboard, stencil, sumi-e, woodcut).
 - These stay in `/downloads/muse-library/` untouched. They are not card art until he says so.
 
+## C2. Settled after this file was first written (message 66326566, 04:48)
+
+He confirmed **row 4 of the six-row comparison sheet** — "colour subtle + shadow" — as the
+chosen card shape **and** the chosen element treatment, naming three things to look at: the card
+edges, the pattern, and the retouching. Read off that row:
+
+- **Edge:** cream deckled/torn border around the colour field, wavy and irregular, card casting a
+  shadow off a dark ground. The cream border is part of the card; the field sits inside it.
+- **Pattern:** faint scratch hairlines and specks on the field, subtle, not a printed texture.
+- **Retouching:** the element cut out cleanly and dropped on the field with its own soft shadow,
+  subtle colour tint rather than flat silver.
+
+This settles two items that were open in section D: the deckled edge is decided (it is in his
+chosen reference), and answer cards use subtle colour plus shadow rather than plain white-on-black.
+It supersedes the earlier full-bleed BAKER sample, which had no deckled edge.
+
 ## D. Undecided — not to be filled in by me
 
 1. **Which paper file** to use (cold-press / laid / parchment). He never picked one.
 2. **Which symbol for which word.** The word list mapping does not exist yet.
-3. **The wavy cream edge.** The reference shows it; the Muse library has no edge asset. Whether it gets drawn or found is not decided.
-4. **Chroma renders or white-on-black engravings** for the answer card. The reference shows silver engraved metal; both sets can be read that way.
+3. ~~**The wavy cream edge.**~~ **Settled 04:48** (66326566): the deckled edge is in his chosen row-4 reference. Still undecided: whether the edge is generated or scanned from real paper, and how deep/coarse it should be.
+4. ~~**Chroma renders or white-on-black engravings** for the answer card.~~ **Settled 04:48**: subtle colour plus shadow, not plain white-on-black.
 5. **The Arabic word card** beyond H1 (Cormorant + Noto Naskh is confirmed for H1 only).
