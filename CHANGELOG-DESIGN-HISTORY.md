@@ -218,3 +218,14 @@ standard and 680x460 is retired (it came from `cardfx/mkcardpkg.py`, my offline 
 the card 5.5% when placed in a 100x64 frame). `cardfx/mkbaker_h1.py` now renders at 4x and downscales
 to exactly 680x435. The by-eye card scripts (`mkbaker_deckle.py`, `match_h1.py`, `mkcard_muse.py`,
 `mkpaper_sheet.py`) moved to `cardfx/archive/` - off the live path, kept as history.
+
+## Row-4 card strip (colour field + element)
+
+`cardfx/mkcards4.py` renders the row-4 card - cream deckled border, colour field, Muse element with
+the subtle tint and its soft shadow - through the wordCards6 pipeline (`card()`, `wavyRect`, the
+parchment paper), at the game ratio 680x435. Fields are the game's own palette from `CARD_CFG` in
+`ui-v2/game.js`: red #7b1f27, blue #34506f, black #141416, neutral #e8dcc0. Elements from the Muse
+set (`/downloads/ninocod-v3-muse/ink`): watch, key, raven, hourglass. Tint follows the reference
+strip at 66285215: sepia(.26) saturate(1.22) contrast(1.06) plus the drop shadow on colour fields,
+and the darker bronze pass for the neutral field where silver would vanish on cream.
+Output: `/downloads/ninocod-cards4-row4.png` (four cards, labelled, one row).
