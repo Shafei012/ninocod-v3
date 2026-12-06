@@ -210,3 +210,11 @@ native 680px render.
 Aspect, worth settling: the sheet's card is the live card's 100x64 viewBox (1.5625), and the game
 card is the same viewBox, so the correct asset is 680x435, not 680x460 (1.478). The 680x460 figure
 comes from the earlier offline package (`mkcardpkg.py`), not from the game.
+
+## Card output size: 680x435
+
+His call (**66364567**, 05:09): the card ratio is the one the game uses, 100x64, so 680x435 is the
+standard and 680x460 is retired (it came from `cardfx/mkcardpkg.py`, my offline package, and squashes
+the card 5.5% when placed in a 100x64 frame). `cardfx/mkbaker_h1.py` now renders at 4x and downscales
+to exactly 680x435. The by-eye card scripts (`mkbaker_deckle.py`, `match_h1.py`, `mkcard_muse.py`,
+`mkpaper_sheet.py`) moved to `cardfx/archive/` - off the live path, kept as history.

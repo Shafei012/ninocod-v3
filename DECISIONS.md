@@ -174,3 +174,14 @@ back on tap (22:11). Note: the label is his; the numbers behind it are mine.
 - Checks: `check_card.py` CARD STYLE OK, `check_font.py` FONT OK, `check_ui.py` PASS with no fails.
 - Sheets: `/downloads/ninocod-cards-reference.png`, `/downloads/ninocod-styles-sheet.png`.
 - **Frozen**: no further visual change until his answer arrives.
+
+## Card output size - confirmed
+
+- **680x435, the game's 100x64 card viewBox, is the only card output size.** His message **66364567**
+  (05:09): the ratio is the one the game uses, 100x64, so 680x435 is the standard. He also asked that
+  the code and the git be saved now.
+- **680x460 is retired.** It came from my own offline card package (`cardfx/mkcardpkg.py`), not from
+  the game, and it squashes the card 5.5% horizontally when placed in a 100x64 frame. Not to be used
+  again for card output.
+- H1 is reproducible, not matched: the sheet he sent is `cardfx/wordCards6.py` -> `word-cards-7.png`,
+  and `cardfx/mkbaker_h1.py` renders any word card through that same pipeline.
