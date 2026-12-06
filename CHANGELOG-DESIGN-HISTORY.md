@@ -160,3 +160,31 @@ Order of work in this block:
 - Nothing in the game changed in this step: `ui-v2/game.js` and the card assets are untouched.
 - Output: /downloads/ninocod-cards-pkg (flat/, layers/, assets/, sheet.png, MANIFEST.txt, checks.json)
   and /downloads/ninocod-cards.zip.
+
+## Card face: matching the H1 reference column (measure-first iteration)
+
+The client's reference sheet (`/downloads/image-c2119a25.jpg`) left column, H1, is the governing
+target for the word card. `cardfx/match_h1.py` crops that card to 680x460, renders ours the same
+size, prints a numeric comparison and writes `/downloads/ninocod-h1-vs-ours.png` (H1 left, ours
+right, dark ground, shadowed composite).
+
+Measurements now come from the script, not the eye. Keys: `paper_mean`, `paper_sd`,
+`rule_top_y_pct`, `rule_bot_y_pct`, `rule_thickness_px`, `rule_len_pct`, `rule_colour`, `word_h_px`,
+`word_w_pct`, `word_cy_pct`, `ink_rgb`, `left_edge_sd_px`, `left_edge_range_px`. Two bugs fixed
+along the way: the content mask was built from the paper mask, so ink and rules could never be
+detected; and rule length was read from every dark pixel in the row, so grain inflated it. The mask
+is now a bbox inset of 18px and rule length is the longest contiguous run.
+
+What changed in `cardfx/mkbaker_deckle.py` to close the gap:
+- rules moved to 33.8% / 66.2% of card height, 49.9% long, colour #b4a382 (H1 core colour
+  179,163,129), 2px
+- word set at 86px Cormorant Garamond 700, tracking .025em, ink #342518 (H1 ink 48,37,20);
+  measured 54px tall, 42.0% wide, centre 50.2% against H1's 55px / 41.5% / 50.5%
+- paper: warm blend retuned, channel means locked to H1's [230,215,184], fine grain plus 64 flecks
+- deckle: radius 46, depth up to 20px, chunkier noise, plus a cream rim drawn as an SVG stroke on
+  the same polygon so the light follows the torn contour (an inset box-shadow cannot: it hugs the
+  border box, not the clip path)
+- shadow in the comparison composite is two blurred layers (52px and 22px)
+
+Open: stroke weight (700 kept by instruction; soften with blur/opacity if needed), the exact paper
+file, and whether the deckle is generated or scanned.
