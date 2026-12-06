@@ -188,3 +188,25 @@ What changed in `cardfx/mkbaker_deckle.py` to close the gap:
 
 Open: stroke weight (700 kept by instruction; soften with blur/opacity if needed), the exact paper
 file, and whether the deckle is generated or scanned.
+
+## H1 is our own output, and it is reproducible exactly
+
+The style sheet the client sent back (`/downloads/image-c2119a25.jpg`, 2000x2244) is the output of
+`cardfx/wordCards6.html` screenshotted by `cardfx/wordCards6.py` to `/downloads/word-cards-7.png`.
+Regenerating that sheet reproduces it: same 2000x2244 page, mean absolute difference 1.17/255 over
+the whole sheet and 1.44/255 over the H1 BAKER card - JPEG noise, nothing structural. The generator
+has been in the repo since the baseline commit `5cb7097` and has not been modified since.
+
+So the H1 card is not something to match by eye. `cardfx/mkbaker_h1.py` loads that same page, calls
+its own `card()` / `HAIR` / `CREAM` / `parchment` code with the word set to BAKER, and screenshots
+the one card at 680px wide. Same code path, no re-derived numbers. `mkbaker_deckle.py` and its
+by-eye parameters are superseded and kept only as history.
+
+Measured on both, same size (680x436): word height 53 vs 51 px, word width 41.5% vs 40.4%, word
+centre 50.6% vs 50.4%, rules at 33.7/66.3% vs 34.2/65.4%, rule length 50.0% vs 47.9%, rule colour
+[183,167,133] vs [182,161,125]. The residual is the sheet being a 408px-wide JPEG upscale against a
+native 680px render.
+
+Aspect, worth settling: the sheet's card is the live card's 100x64 viewBox (1.5625), and the game
+card is the same viewBox, so the correct asset is 680x435, not 680x460 (1.478). The 680x460 figure
+comes from the earlier offline package (`mkcardpkg.py`), not from the game.
