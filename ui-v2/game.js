@@ -349,7 +349,7 @@ ${grainDefs("wg",i)}</defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${i})"/>
 <path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
 <path class="wfield" d="${inner}"/>
-<g clip-path="url(#wk${i})"><image class="wpaper" href="${THEME.base+THEME.paper}" x="0" y="0" width="100" height="64" preserveAspectRatio="xMidYMid slice"/>${grainLayer("wg",i,true,"wgl")}${creaseLines(i*13+7,CARD_GRAIN.creases,"#000","#fff")}<g class="wspecks">${symSpecks(i*17+3,true)}</g></g>
+<g clip-path="url(#wk${i})"><image class="wpaper" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="xMidYMid slice"/></g>
 ${hl(22)}${hl(42)}
 <path d="${inner} ${edge}" fill="${SYM_EDGE}" fill-rule="evenodd"/>
 </svg>`;

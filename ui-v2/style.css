@@ -341,7 +341,7 @@ html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
 .face.front{background:none;border:0;box-shadow:none;padding:0;overflow:visible}
 .wordframe{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .wfield{fill:var(--card-field,var(--rv-paper-field,#f2e2c4))}
-.wpaper{opacity:.92}
+.wpaper{opacity:1}
 .wrule{fill:none;stroke:var(--rv-rule,#8a7048);stroke-width:.32;opacity:.55}
 .wdot{fill:var(--rv-rule,#8a7048);opacity:.6}
 .card .face.front .word{position:relative;z-index:2;display:block;width:auto;max-width:none;padding:0;background:transparent;box-shadow:none;border-radius:0;
