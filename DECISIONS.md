@@ -23,6 +23,29 @@ moving part.
 
 | when | msg id | decision | status |
 |---|---|---|---|
+## Approved card looks: the three references (2026-12-06, 04:2x)
+
+Mohamed sent three reference images of his own card art and named what each one is. **These are the
+governing references now**: they outrank my earlier proposals, the numbers in the tables below, and
+the card look he rejected at 03:08. Where they disagree with anything I built, the reference wins.
+
+| when | msg id | reference | status |
+|---|---|---|---|
+| 2026-12-06 04:23 | **66283679** | **client (operative) word card**: cream paper, fine grain and a few small specks, dark word centred between two thin rules each ending in a small dot, wavy cream edge, soft shadow, **no bottom strip** | confirmed (his image + his words) |
+| 2026-12-06 04:25 | **66287570** | **spymaster word card**: team-colour field (red / blue / black), light word between the same two rules with dots, cream wavy edge, light texture, **no bottom strip** | confirmed |
+| 2026-12-06 04:26 | **66288237** | **neutral spymaster card** belongs to the same set: cream field with a dark word between the two rules, **no bottom strip** | confirmed |
+| 2026-12-06 04:24 | **66285215** | **answer card** ("colour subtle + shadow"): team-colour field with light texture, large silver symbol centred, relatively thin cream wavy edge, soft shadow, **no bottom strip**; it appears above the clue card after the answer | confirmed |
+
+What this settles, and where it contradicts what I built:
+
+- **No bottom strip anywhere.** The strip I added to the word card at 03:07 (65844203) is gone; the
+  reference has none. It is also gone from the answer card.
+- **The symbol is silver, not gold.** The answer-card reference shows the silver metal objects
+  (`cardfx` muse-etch set), which is what the build already uses since 01:43 (65881393). The gold
+  watch with a dial from the 00:40 snapshot is not what this reference shows.
+- **Word colour follows the field**: dark on cream (client + neutral), light on red/blue/black (spymaster).
+- Rules, dots and the wavy cream edge stay as they are: the references agree with what is drawn.
+
 | 2026-12-04 23:58 | 60864569 | the card word font should feel older / antique | confirmed |
 | 2026-12-05 00:10 | 60914774 | wants real font files in the game, not drawn graphics | confirmed |
 | 2026-12-05 00:11 | 60919211 | may source free-for-commercial fonts (Google Fonts, FontSpace) | confirmed |
