@@ -36,7 +36,7 @@ def b64(path):
         return base64.b64encode(fh.read()).decode()
 
 
-def deckle(seed=5, step=13, radius=40, depth=(2.2, 14.0)):
+def deckle(seed=5, step=13, radius=40, depth=(2.2, 14.0), k=3):
     """Torn paper edge: rounded-rect boundary pushed in by smoothed noise.
 
     The noise is a random walk averaged over a few neighbours, so the edge is
@@ -69,7 +69,6 @@ def deckle(seed=5, step=13, radius=40, depth=(2.2, 14.0)):
     arc(radius, radius, math.pi, 3 * math.pi / 2)
 
     raw = [rnd.uniform(0, 1) for _ in base]
-    k = 3
     n = len(raw)
     noise = []
     for i in range(n):
