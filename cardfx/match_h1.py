@@ -139,9 +139,11 @@ def main():
         if im.mode == "RGBA":
             sil = Image.new("L", im.size, 0)
             sil.paste(im.split()[3], (0, 0))
-            sh = sil.filter(ImageFilter.GaussianBlur(26))
             dark = Image.new("RGB", im.size, (12, 10, 8))
-            out.paste(dark, (x, pad + 3), sh)
+            wide = sil.filter(ImageFilter.GaussianBlur(52))
+            mid = sil.filter(ImageFilter.GaussianBlur(22))
+            out.paste(dark, (x, pad + 2), wide.point(lambda v: int(v * 0.55)))
+            out.paste(dark, (x, pad + 2), mid.point(lambda v: int(v * 0.30)))
             out.paste(im.convert("RGB"), (x, pad), im.split()[3])
         else:
             out.paste(im.convert("RGB"), (x, pad))

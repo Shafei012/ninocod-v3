@@ -36,7 +36,7 @@ def b64(path):
         return base64.b64encode(fh.read()).decode()
 
 
-def deckle(seed=5, step=16, radius=40, depth=(2.0, 20.0), k=2):
+def deckle(seed=5, step=16, radius=46, depth=(2.0, 20.0), k=2):
     """Torn paper edge: rounded-rect boundary pushed in by smoothed noise.
 
     The noise is a random walk averaged over a few neighbours, so the edge is
@@ -93,7 +93,7 @@ def soften_paper(path, out="/tmp/_paper_soft.png"):
     from PIL import Image, ImageFilter, ImageDraw
     im = Image.open(path).convert("RGB")
     im = im.filter(ImageFilter.GaussianBlur(1.9))
-    warm = Image.new("RGB", im.size, (231, 210, 170))
+    warm = Image.new("RGB", im.size, (236, 223, 199))
     im = Image.blend(im, warm, 0.46)
 
     import random
@@ -102,29 +102,43 @@ def soften_paper(path, out="/tmp/_paper_soft.png"):
     small = Image.new("L", (44, 30))
     small.putdata([rnd.randint(0, 255) for _ in range(44 * 30)])
     mott = small.resize(im.size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(7))
-    light = Image.eval(im, lambda v: min(255, int(v * 1.016)))
-    dark = Image.eval(im, lambda v: int(v * 0.986))
+    light = Image.eval(im, lambda v: min(255, int(v * 1.010)))
+    dark = Image.eval(im, lambda v: int(v * 0.991))
     im = Image.composite(light, dark, mott.point(lambda v: 255 if v > 128 else 0))
 
     import numpy as _np
-    arr = _np.asarray(im).astype(_np.int16)
-    g = _np.random.default_rng(7).normal(0, 13.0, arr.shape[:2])[..., None]
+    arr = _np.asarray(im).astype(_np.float32)
+    _lum = arr.mean(axis=2, keepdims=True)
+    arr = arr * 0.90 + _lum * 0.10
+    # match H1 paper mean exactly (230,215,184)
+    arr = arr + (_np.array([235.0, 218.0, 184.0]) - arr.reshape(-1, 3).mean(axis=0))
+    arr = _np.clip(arr, 0, 255).astype(_np.int16)
+    g = _np.random.default_rng(7).normal(0, 6.5, arr.shape[:2])[..., None]
     im = Image.fromarray(_np.clip(arr + g, 0, 255).astype(_np.uint8))
 
     d = ImageDraw.Draw(im)
-    for _ in range(55):
+    for _ in range(64):
         x = rnd.uniform(8, im.size[0] - 8)
         y = rnd.uniform(8, im.size[1] - 8)
-        r = rnd.uniform(0.8, 2.6)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(176, 150, 114))
+        r = rnd.uniform(0.4, 0.9)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(199, 176, 143))
 
     w, h = im.size
-    pts = [(int(w * 0.24), int(h * 0.10)), (int(w * 0.46), int(h * 0.16)), (int(w * 0.74), int(h * 0.21))]
-    d.line([(p[0], p[1] + 2) for p in pts], fill=(198, 174, 138), width=2)
-    d.line(pts, fill=(251, 243, 224), width=1)
+    pts = [(int(w * 0.32), int(h * 0.11)), (int(w * 0.42), int(h * 0.128)), (int(w * 0.53), int(h * 0.145))]
+    d.line([(p[0], p[1] + 2) for p in pts], fill=(226, 210, 184), width=2)
+    d.line(pts, fill=(250, 246, 234), width=1)
 
     im.save(out)
     return out
+
+
+def deckle_points(clip):
+    body = clip[len("polygon("):-1]
+    pts = []
+    for chunk in body.split(","):
+        x, y = chunk.strip().replace("px", "").split()
+        pts.append(f"{float(x):.1f},{float(y):.1f}")
+    return " ".join(pts)
 
 
 def card_html(paper_file, word):
@@ -138,8 +152,9 @@ html,body{{width:{CARD_W}px;height:{CARD_H}px;background:transparent}}
 .card{{position:relative;width:{CARD_W}px;height:{CARD_H}px;overflow:hidden;
   background-image:url(data:image/png;base64,{paper});background-size:cover;background-position:center;
   clip-path:{clip};}}
+.rim{{position:absolute;inset:0;pointer-events:none}}
 .glow{{position:absolute;inset:0;background:radial-gradient(ellipse 72% 68% at 50% 48%, rgba(255,249,232,.30) 0%, rgba(255,249,232,.12) 55%, rgba(255,249,232,0) 82%)}}
-.vign{{position:absolute;inset:0;box-shadow:inset 0 0 13px rgba(255,251,238,.62), inset 0 0 30px rgba(118,88,52,.10)}}
+.vign{{position:absolute;inset:0;box-shadow:inset 0 0 6px rgba(255,255,250,.95), inset 0 0 22px rgba(255,250,232,.50), inset 0 0 34px rgba(120,92,56,.07)}}
 .rule{{position:absolute;left:50%;transform:translateX(-50%);height:0;border-top:2px solid #b4a382}}
 .rule.top{{top:156px;width:335px}}
 .rule.bot{{top:301px;width:335px}}
@@ -149,6 +164,7 @@ html,body{{width:{CARD_W}px;height:{CARD_H}px;background:transparent}}
   font-weight:700;font-size:86px;letter-spacing:.025em;color:#342518;text-align:center;text-indent:.025em}}
 </style></head><body>
 <div class="card">
+  <svg class="rim" width="{CARD_W}" height="{CARD_H}" viewBox="0 0 {CARD_W} {CARD_H}"><polygon points="{deckle_points(clip)}" fill="none" stroke="rgba(255,252,240,.52)" stroke-width="10" stroke-linejoin="round"/></svg>
   <div class="glow"></div>
   <div class="vign"></div>
   <div class="rule top"></div>
