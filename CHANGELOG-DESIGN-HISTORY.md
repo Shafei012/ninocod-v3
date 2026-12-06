@@ -229,3 +229,19 @@ set (`/downloads/ninocod-v3-muse/ink`): watch, key, raven, hourglass. Tint follo
 strip at 66285215: sepia(.26) saturate(1.22) contrast(1.06) plus the drop shadow on colour fields,
 and the darker bronze pass for the neutral field where silver would vanish on cream.
 Output: `/downloads/ninocod-cards4-row4.png` (four cards, labelled, one row).
+
+## Approved: the empty card (row 4, colour subtle .35 + shadow, no element)
+
+He approved the empty cream card from the row-4 render (**66392661**, 05:26) and asked that every other
+version of that same empty card be removed. Canonical asset: `cardfx/assets/card-face-empty.png`
+(680x460, cropped from the approved row) with the full approved row kept beside it as
+`cardfx/assets/card-face-empty-row.png`, and a webp copy at
+`ui-v2/themes/engraver/cards/card-face-empty.webp`. The card is `card_i("cream", seed, "#f0e6cf",
+"light")` from `cardfx/sat.py` - the same art the colour-subtle row uses, with no element on it.
+
+Removed as other versions of the same empty card: `cardfx/faces/cream2.png` and the face variants
+`faceV1..faceV6`, `faceV4fix`, `faceClean`, `faceNoScratch`, `facePaper`. Elements (watch, key, raven,
+hourglass), the generators and their sheets are untouched. Left alone and flagged: `pcard.png`,
+`orig-paper-red.png`, `oneCard_big.png`, `oneCard_61x38.png`, `paperSym_big.png` (same card family but
+red field), `smoothBase.png` (the base the wordInk scripts read), and the live
+`ui-v2/themes/engraver/cards/face-*.webp` faces.

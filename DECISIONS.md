@@ -185,3 +185,12 @@ back on tap (22:11). Note: the label is his; the numbers behind it are mine.
   again for card output.
 - H1 is reproducible, not matched: the sheet he sent is `cardfx/wordCards6.py` -> `word-cards-7.png`,
   and `cardfx/mkbaker_h1.py` renders any word card through that same pipeline.
+
+## The empty card - confirmed
+
+- **The row-4 empty card is the approved empty card.** His message **66392661** (05:26), replying to the
+  render of the four empty cards: adopt it, upload it, and delete anything else that is another version
+  of the same empty card. Asset: `cardfx/assets/card-face-empty.png` (680x460) + webp copy in
+  `ui-v2/themes/engraver/cards/`. Treatment: colour subtle .35 + shadow, cream frame, no element.
+- Open: the approved render is 680x460 while his ratio decision (66364567) says 680x435. Not changed
+  without his word.
