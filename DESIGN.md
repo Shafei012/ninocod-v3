@@ -13,15 +13,55 @@ Single source of truth for sizes, colours and the symbol pipeline. Keep this fil
 updated when a value changes; it is what stops a later session from re-inventing a
 number. Code wins if the two ever disagree.
 
+## Current card values (one value per fact, 2026-12-06 08:50)
+
+| fact | value | where it lives |
+| --- | --- | --- |
+| card canvas | **680x435** | every `ui-v2/themes/engraver/cards/*.webp` |
+| red field (art) | **154,62,63** | `card-red.webp`, `face-red-*`, `paper-red.webp` |
+| neutral field (art) | **232,220,192** target, art measures 232,221,193 | `card-neutral.webp`, `face-cream-*`, `paper-cream.webp` |
+| cream frame | **240,230,207** (`#f0e6cf`) | art + `--rv-frame` |
+| SVG red token | `#7b1f27` = 123,31,39 (not the art; `#8b1f28` retired) | `style.css`, `game.js` |
+| frame thickness | 12-15px at card height 435 (row 4); ours 13-14 | `row4.silhouette()` |
+| seam | light ridge +15, then a 1px dark line at 0.10 of the field (0.35 on cream) | `crease()` |
+| rules | word face only (334px at 0.33H / 0.65H); **none** on the answer face (0px) | `game.js` SVG + art |
+| pressed crease | **both roles** | art |
+| symbol metal | silver: R-B 3-30 (row 4), ours 9-11 on all four | `style.css` `saturate(.3)` |
+
+## Generators: what builds what (2026-12-06)
+
+All in `cardfx/`, in the order they run:
+
+1. `mkred_from_sheet.py` - cuts the red card out of his TORCH card, `row4.silhouette()` redraws the frame at row 4's
+   thickness and wave, `row4.retouch()` lifts the hairlines and shrinks the specks, `crease()` presses the seam. Writes
+   `assets/face-red-creased.png` (the answer face's source), `assets/face-red-from-sheet.png` (uncreased record) and
+   the red `cards/*.webp`.
+2. `mkcolours_from_red.py` - blue, black and the cream recolour from the red card's own pixels, same `crease()`.
+3. `mkneutral_plain.py` - the neutral card on H1's tones, one grain across frame and field; writes
+   `assets/card-neutral.png`, `face-neutral-creased.png` and the cream `cards/*.webp`.
+4. `mkfaces_norules.py` - takes the creased art and removes the two rules **and their tip dots** across the rule's own
+   extent plus 32px, then writes `assets/face-<colour>-norules.png` and the six `cards/face-<face>-*` per colour. The
+   word face keeps its rules: those are drawn as SVG in `game.js`, not baked into the art.
+5. `mkmanifest.py` - `cards/MANIFEST.txt` (size + md5 per file).
+
+`row4.py` holds the measured row-4 recipes (frame silhouette, retouch gains). Parked looks and their generators live in
+`cardfx/experiments/` (README there; nothing in it is read by the game).
+
 ## Cards
 - Desktop board: 5 columns, `.card{aspect-ratio:5/3.1}` in `style.css` (max-width 900px board).
 - Phone: `.card{aspect-ratio:4/3}` under the mobile media query.
 - Real phone render of one card: **61x38 px** (measured, used for every mobile check).
-- Offline render canvas (`cardfx/sat.py`): `W,H=340,230` CSS px, `S=2` -> card image **680x460**.
+- Card art canvas: **680x435** everywhere (the game's 100x64 box). `cardfx/sat.py` still renders sheets at
+  `W,H=340,230` x2, but no card output is 680x460 any more - that size squashes the card 5.5% in a 100x64 frame.
 - Card corners: 14px radius; cream frame is drawn as a wobbly ink outline, not a CSS border.
 
 ## Colours
-- Role fields (`SYM_FIELD` in `game.js`): red `#8b1f28`, blue `#31557b`, neutral `#e8dcc0`, assassin `#14161a`.
+- Card art (the pixels the game shows, cut from his own card): red field **154,62,63**, neutral field **232,220,192**,
+  cream frame **240,230,207** (`#f0e6cf`). Measured on the shipped webp: red 154,62,63, neutral 232,221,193 (grain +1),
+  frame 240-242 / 230 / 207-209 on all four cards.
+- SVG tint tokens (`CARD_CFG.fields` in `game.js`, `--rv-red` and friends in `style.css`): red `#7b1f27` = 123,31,39,
+  blue `#34506f`, neutral `#e8dcc0`, assassin `#141416`. These tint surfaces the SVG draws; they are **not** the card
+  art and must not be quoted as its colour. `#8b1f28` = 139,31,40 is **retired**.
 - Revealed-card frame (`SYM_FRAME`): cream `#f0e6cf`. Black frame was tried and reverted 2026-12-04 21:09 on the user's instruction.
 - Card field specks + scratch lines are drawn per card (`symSpecks()`), not part of the symbol image.
 
@@ -207,8 +247,8 @@ He marked two cards on the sheet - the cream H1 card and the red H1 card - then 
   Rendered: word-card field 154,62,63, revealed field 154,62,63. Sheet: 153,61,62. `cbase.py` and the CSS tokens are untouched.
 - No dark line between the cream frame and the field: `card_i()`'s `edge` ring (`fill #17120f`) is stripped in
   `mkfaces_ui.py`, the same correction the word face already carries.
-- Frame lifted to the sheet's **240,229,206** (`card_i()`'s `pp` grain lands it at 233,223,199). The word face already
-  painted `--rv-frame #f0e6cf` = 240,230,207, so the two faces now show the same frame.
+- Frame lifted to the sheet's cream, **240,230,207** (`#f0e6cf`, the value the word face already painted; the sheet
+  reads 240,230,207 within a level). `card_i()`'s `pp` grain lands it at 233,223,199.
 - The symbol is centred and sized to the sheet: `.symink` box `left:11.84%;top:14.67%;width:76.33%;height:70.67%`
   (after the revealed `scale(.9)` = a 0.66 x 0.61 box at the card's centre). Ink measured on the rendered card:
   centre 0.500,0.495 of the card, height 0.615. Sheet rook: centre 0.502,0.506, height 0.609. It was 0.360 high and
@@ -246,14 +286,14 @@ instead of being drawn by `card_i()`:
 
 - (superseded 08:03 - the field is back on H1's 232,220,192; see the section below)
 - The neutral card's field is 216,205,179 (a shade darker than the theme token, which stays `#e8dcc0`) with the frame
-  at 240,229,206. Its weathering is drawn dark (`(L/Lf)**-1.2` against the source), because a cream speck on a cream field
+  at 240,230,207. Its weathering is drawn dark (`(L/Lf)**-1.2` against the source), because a cream speck on a cream field
   is invisible; the density matches the red card's, not less. The marks and the overlay stop 3px short of the frame so no
   hairline sits on the frame->field boundary.
 
 ## Neutral card = one sheet of paper on H1's own tones (2026-12-06 08:03 brief)
 His words: the neutral should be exactly like the plain H1 card - calm cream, no dark specks, no inner line, no
 darkening - but the material had to be fixed, frame and field together, so the whole card reads as one sheet.
-- Tones back to H1: field 232,220,192, frame 240,229,206 (`cardfx/mkneutral_plain.py`). Measured on the built card:
+- Tones back to H1: field 232,220,192, frame 240,230,207 (`cardfx/mkneutral_plain.py`). Measured on the built card:
   field 232.1,220.1,192.1 / frame 238,227,204.
 - No dark weathering at all. The only marks left are the two rules and their end dots in `#8a7048`, plus the few light
   flecks the source paper already had.
@@ -286,7 +326,9 @@ Of the four ways to separate the field from the frame he chose C, the pressed cr
   `crease()` in `cardfx/mkcolours_from_red.py` (blue, black, and the red card in `mkred_from_sheet.py`).
 - The answer (symbol) faces carry the same crease, because they are the same card art with the rules removed.
 
-## The crease belongs to the word card only (2026-12-06 08:21, his correction)
+## The crease belongs to the word card only (2026-12-06 08:21, his correction) - SUPERSEDED at 08:25
+> Superseded: at 08:25 he said the crease is on **both** roles. The answer faces are built from the creased art
+> (`face-<colour>-creased.png`), see "Row-4 match" below. Kept here because it records the revert that went wrong.
 The pressed crease (option C) is the word card's seam treatment. The answer (symbol) face was approved before it and
 carries no crease: `mkfaces_norules.py` now builds the faces from `cardfx/assets/face-<colour>-from-sheet.png`, the
 uncreased art each generator writes beside the creased `card-<colour>-from-sheet.png`. Everything else on the answer

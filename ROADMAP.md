@@ -22,7 +22,7 @@ Current theme: `engraver` ("The Old Engraver").
 
 ## Decision 2026-12-06 (card art)
 - The card art follows the sheet he marked: red field 154,62,63 on both the word paper and the revealed faces; cream frame
-  240,229,206; no dark line between frame and field; the symbol centred at ~0.61 of the card height. The theme tokens
+  240,230,207; no dark line between frame and field; the symbol centred at ~0.61 of the card height. The theme tokens
   (`cbase.py`, `--rv-red` and friends) stay as they are - the sheet numbers are card art only.
 
 ## Decision 2026-12-06 (card art source)
@@ -35,12 +35,12 @@ Current theme: `engraver` ("The Old Engraver").
   ornament and word dark. The revealed face carries no horizontal rules on any colour.
 - The card word follows the H1 spec (Cormorant Garamond 700, tracking `.11em`, ink height 0.1278 of the card, centred,
   ink `#352b1a` on light and `#ffe7d9` on colour) - the card material stays his own image.
-## Decision 2026-12-06 (neutral card field)
-- The neutral card carries a darker field than the theme token (216,205,179 against 240,229,206 frame) and its specks,
+## Decision 2026-12-06 (neutral card field) - SUPERSEDED by the H1-tones block below
+- The neutral card carries a darker field than the theme token (216,205,179 against the cream frame) and its specks,
   scratches and stains are painted dark, at the red card's density. The token stays as it is; this is card art only.
 
 ## Decision 2026-12-06 (neutral card = H1's tones)
-- The neutral card sits on H1's own tones: field 232,220,192, frame 240,229,206, no dark specks, no inner line, no
+- The neutral card sits on H1's own tones: field 232,220,192, frame 240,230,207, no dark specks, no inner line, no
   darkening. Frame and field share one grain and one mottle so the card reads as a single sheet; the only ornament is
   the two rules and their end dots in `#8a7048`. This replaces the darker-field decision above.
 
@@ -49,9 +49,19 @@ Current theme: `engraver` ("The Old Engraver").
   On light fields the groove is inside the field; on dark fields the fold is turned over so it still reads. Every
   colour and both faces (word and answer) carry it.
 
-## Correction 2026-12-06 (crease scope)
-- The pressed crease is on the word cards only. The answer (symbol) cards stay as approved, with no crease.
+## Correction 2026-12-06 (crease scope) - SUPERSEDED at 08:25
+- ~~The pressed crease is on the word cards only.~~ He reversed this at 08:25: the crease is on **both** roles, and
+  the answer faces are built from the creased art. Kept here so the reversal is on record.
 
+
+## Done 2026-12-06 08:35-08:50
+- [x] row-4 pass on both roles (frame 12-15px, wave, pattern, retouch, seam) - numbers in DESIGN.md
+- [x] silver symbol on all four colours
+- [x] the two rules and their tip dots off the answer face, in the art and in the code (0px run on red/blue/black,
+      11px = one dot on cream; word face keeps them at 334px)
+- [x] parked experiments organised under `cardfx/experiments/` with a README row each
+- [x] one value per fact across DESIGN / DECISIONS / ROADMAP (canvas 680x435, art red 154,62,63, frame 240,230,207)
+- [x] pushed: 840e631 (row-4 pass) and 1c8bbc8 (experiments), plus this docs commit
 
 ## Row-4 match
 - [x] frame 13-14px, outline wave at the sheet's amplitude and wavelength

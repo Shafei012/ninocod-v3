@@ -190,8 +190,28 @@ back on tap (22:11). Note: the label is his; the numbers behind it are mine.
 
 - **The row-4 empty card is the approved empty card.** His message **66392661** (05:26), replying to the
   render of the four empty cards: adopt it, upload it, and delete anything else that is another version
-  of the same empty card. Asset: `cardfx/assets/card-face-empty.png` (680x460) + webp copy in
+  of the same empty card. Asset: `cardfx/assets/card-face-empty.png` (re-rendered at 680x435, see the next bullet) + webp copy in
   `ui-v2/themes/engraver/cards/`. Treatment: colour subtle .35 + shadow, cream frame, no element.
 - **Settled: the approved empty card is 680x435.** His message **66417958** (05:42): whatever is
   correct is fine, and correct is the game's 100x64. The asset is re-rendered at 680x435 with the same
   art and numbers; no 680x460 card asset is left in the repo.
+
+## 2026-12-06 08:25-08:50: row 4, silver, no rules on the answer face
+
+Every entry here is his words or his marked image. The numbers behind them are my measurements of his image, not his.
+
+- **Row 4 of the six-row sheet is the reference for the card's edges, pattern and retouching**, both roles
+  (66723262 / 66733839, 08:27-08:28). The numbers (frame 12-15px, outer wave 2.4-3.3 at wavelength 100-210, hairlines
+  76/95 contrast, dots ~20px2 at 116, the seam's ridge + dark line) are mine.
+- **The symbol is silver, not gold or brass, on all four colours** (66733839: "الرمز فضي، مش ذهبي ولا نحاسي - ده أهم فرق").
+- **The two horizontal rules and the dots on their tips come off the answer cards only** (66736333 at 08:29, scoped at
+  08:30: "الخطين الأفقيين اللي الكلمة/التلميح بيتوسطهم، بالنقط اللي على أطرافهم ... يتشالوا من كروت الإجابة بس.
+  كروت الكلمات تفضل زي ما هي").
+- **They must go from the code, not be covered** (66755319 at 08:38), proved by a pixel check at the two rule heights.
+- **The pressed crease is on both roles** (08:25). This supersedes the 08:21 correction that put it on the word card
+  only; the answer faces are built from the creased art.
+- **The parked experiment looks stay, organised** (08:47): `cardfx/experiments/`, one folder per group, its generator
+  and a README row each. Nothing there is read by the game, nothing is deleted.
+- **One value per fact where the files disagreed** (08:50): card canvas 680x435, card art red 154,62,63, cream frame
+  240,230,207, neutral field 232,220,192. The SVG tint token `#7b1f27` is a separate value for surfaces the SVG draws;
+  `#8b1f28` is retired.
