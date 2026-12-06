@@ -15,7 +15,8 @@ SIDE = "/downloads/ninocod-h1-vs-ours.png"
 SHEET = "/downloads/image-c2119a25.jpg"
 BOX = (52, 575, 460, 836)          # H1 BAKER card in the sheet, tight crop
 CW, CH = 212, 136                  # .c in wordCards6.html
-K = 680 / CW
+OUT_W, OUT_H = 680, 435            # the game card is a 100x64 viewBox -> 680x435
+K = 4.0                            # render 4x, then downscale to OUT
 
 def render():
     with sync_playwright() as p:
@@ -49,6 +50,14 @@ def tight(im):
     a = np.asarray(im.convert("RGB")).astype(int)
     lum = a.sum(axis=2) / 3.0
     ys, xs = np.where(lum > 80)
+    return im.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+
+
+def tight_alpha(im):
+    """crop the render to the drawn card (the element box keeps a small transparent margin)."""
+    import numpy as np
+    a = np.asarray(im.split()[3])
+    ys, xs = np.where(a > 200)   # the card itself, not the drop shadow
     return im.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
 
 
@@ -106,12 +115,16 @@ def main():
     fonts = render()
     print("fonts:", fonts["cormorant"], fonts["naskh"])
     card = Image.open(CARD).convert("RGBA")
-    print("card:", card.size)
+    print("render:", card.size, "-> output:", (OUT_W, OUT_H))
+    card = card.resize((OUT_W, OUT_H), Image.LANCZOS)
+    card.save(CARD)
     h1 = tight(Image.open(SHEET).crop(BOX)).convert("RGB")
     print("h1 tight:", h1.size)
     h1 = h1.resize(card.size, Image.LANCZOS)
+    ours = tight_alpha(card)
+    print("ours tight:", ours.size)
     measure(h1, "H1")
-    measure(card, "ours")
+    measure(ours, "ours")
     ours_rgb = card.convert("RGB")
     import numpy as np
     alpha = np.asarray(card.split()[3]) > 200
@@ -124,7 +137,7 @@ def main():
     print("H1    mean", [int(px[:, i].mean()) for i in range(3)],
           "sd", round(float((px.sum(axis=1) / 3).std()), 2))
     # side by side, both at the card's own size
-    g1, g2 = ground(h1), ground(card)
+    g1, g2 = ground(h1), ground(ours)
     gw, gh = g1.size
     gap, cap = 26, 46
     out = Image.new("RGB", (gw * 2 + gap, gh + cap), (38, 34, 29))
