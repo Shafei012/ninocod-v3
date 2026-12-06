@@ -36,7 +36,7 @@ def b64(path):
         return base64.b64encode(fh.read()).decode()
 
 
-def deckle(seed=5, step=13, radius=26, depth=(2.2, 14.0)):
+def deckle(seed=5, step=13, radius=40, depth=(2.2, 14.0)):
     """Torn paper edge: rounded-rect boundary pushed in by smoothed noise.
 
     The noise is a random walk averaged over a few neighbours, so the edge is
@@ -93,9 +93,9 @@ def soften_paper(path, out="/tmp/_paper_soft.png"):
     """Soften the fibres so they do not read as scratches at 680x460, and warm it."""
     from PIL import Image, ImageFilter
     im = Image.open(path).convert("RGB")
-    im = im.filter(ImageFilter.GaussianBlur(1.1))
-    warm = Image.new("RGB", im.size, (246, 236, 214))
-    im = Image.blend(im, warm, 0.26)
+    im = im.filter(ImageFilter.GaussianBlur(1.9))
+    warm = Image.new("RGB", im.size, (247, 235, 210))
+    im = Image.blend(im, warm, 0.34)
     im.save(out)
     return out
 
@@ -112,14 +112,14 @@ html,body{{width:{CARD_W}px;height:{CARD_H}px;background:transparent}}
   background-image:url(data:image/png;base64,{paper});background-size:cover;background-position:center;
   clip-path:{clip};}}
 .glow{{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%, rgba(255,250,236,.28) 0%, rgba(255,250,236,0) 62%)}}
-.vign{{position:absolute;inset:0;box-shadow:inset 0 0 44px rgba(118,88,52,.17), inset 0 0 2px rgba(90,66,38,.30)}}
+.vign{{position:absolute;inset:0;box-shadow:inset 0 0 3.5px rgba(255,251,238,.75), inset 0 0 30px rgba(118,88,52,.10)}}
 .rule{{position:absolute;left:50%;transform:translateX(-50%);height:0;border-top:1.4px solid #6b5334}}
 .rule.top{{top:132px;width:520px}}
 .rule.bot{{top:322px;width:520px}}
 .dot{{position:absolute;width:5px;height:5px;border-radius:50%;background:#6b5334;transform:translate(-50%,-50%)}}
 .dot.mid{{opacity:.75;width:4px;height:4px}}
 .word{{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-family:'Cormorant',serif;text-shadow:0 0 .4px rgba(63,47,30,.30);
-  font-weight:700;font-size:104px;letter-spacing:.12em;color:#3f2f1e;text-align:center;text-indent:.12em}}
+  font-weight:700;font-size:88px;letter-spacing:.17em;color:#4a3728;text-align:center;text-indent:.17em}}
 </style></head><body>
 <div class="card">
   <div class="glow"></div>
