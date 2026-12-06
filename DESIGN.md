@@ -1,3 +1,9 @@
+# ninocod - canonical design facts
+
+Single source of truth for sizes, colours and the symbol pipeline. Keep this file
+updated when a value changes; it is what stops a later session from re-inventing a
+number. Code wins if the two ever disagree.
+
 - 2026-12-06 00:20: the single reference for every user choice is `DECISIONS.md` (message ids + dates).
   Card word font is H1 Cormorant Garamond + Noto Naskh Arabic (61204789, re-confirmed 65595444); it is
   applied in ui-v2 and was already logged here at line 149 - the missing piece was the message id.
@@ -7,11 +13,6 @@
 - Fixed: `themes/engraver/theme.js` gained a `card` block holding the sheet's numbers; `game.js` publishes them as `--rv-*` and draws the full plate (grain, creases, specks, dark inner edge); the spymaster tint and the end-of-match tint switch `--card-field` so every state paints the same colour; the legacy `body[data-style]` palettes were removed.
 - Weak points kept on record: the symbol objects are the Muse ink set with a metal tint filter (the sheet used the metal `cardfx` objects); the frame wobble is generated per card so it is not pixel-identical to the sheet; `ui.css` still has a few rgba() ramps outside the token block.
 
-# ninocod - canonical design facts
-
-Single source of truth for sizes, colours and the symbol pipeline. Keep this file
-updated when a value changes; it is what stops a later session from re-inventing a
-number. Code wins if the two ever disagree.
 
 ## Current card values (one value per fact, 2026-12-06 08:50)
 
