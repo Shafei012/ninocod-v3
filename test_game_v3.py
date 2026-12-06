@@ -183,9 +183,11 @@ def assets_test():
             assert p.evaluate("window.ninocod.state.pack")=="all"
             w = p.evaluate("window.ninocod.state.words.length")
             assert w==25
-            p.wait_for_selector(".ava", timeout=3000)
-            nat = p.eval_on_selector(".ava", "el=>el.complete && el.naturalWidth>0")
-            assert nat, "avatar image did not load"
+            # 2026-12-06: the cartoon avatars were removed (Shafei's decision); the lobby now
+            # renders an engraved symbol medallion per player. Check that instead.
+            p.wait_for_selector(".medal img", timeout=3000)
+            nat = p.eval_on_selector(".medal img", "el=>el.complete && el.naturalWidth>0")
+            assert nat, "medallion image did not load"
             p.screenshot(path=f"{SHOTS}/en-home-v3.png")
             ctx.close()
         if errors: print("CONSOLE ERRORS:", errors[:8])

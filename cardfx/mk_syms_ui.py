@@ -14,7 +14,9 @@ exec(s)
 NAMES = ["watch", "compass", "key", "magnifier", "hourglass", "raven",
          "book", "bottle", "box", "candle", "coin", "dividers",
          "envelope", "feather", "gem", "glasses", "inkwell", "lighter",
-         "locket", "map", "pen", "satchel", "scroll", "spyglass"]
+         "locket", "map", "pen", "satchel", "scroll", "spyglass",
+         "assassin-skull", "assassin-dagger", "assassin-vial",
+         "assassin-snake", "assassin-scorpion", "assassin-thorns"]
 SRC = "/downloads/ninocod-v3/ui-v2/themes/engraver/symbols/"
 OUT = "/downloads/ninocod-v3/ui-v2/themes/engraver/cards"
 RT = (214, 160, 70)          # elemSheetLight red tint
