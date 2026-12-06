@@ -1,4 +1,4 @@
-import math,random,io,sys
+import math,random,io,sys,os,base64
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter,ImageFont
 from scipy import ndimage as ndi
@@ -114,20 +114,36 @@ def crease_lines(seed,n,dark,light,x0,y0,x1,y1):
         d="M"+"L".join(f"{p[0]:.1f} {p[1]:.1f}" for p in pts)
         s+=f'<path d="{d}" stroke="{dark}" stroke-width="1.1" fill="none" opacity=".28" filter="url(#sf)"/><path d="{d}" transform="translate(1.1 1.1)" stroke="{light}" stroke-width=".9" fill="none" opacity=".22" filter="url(#sf)"/>'
     return s
-def card_i(color,seed,rimc=None,mode='full'):
+MARKS_LIGHT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"assets","card-weathering-light.png")
+MARKS_DARK=os.path.join(os.path.dirname(os.path.abspath(__file__)),"assets","card-weathering-dark.png")
+_B64={}
+def b64png(p):
+    if p not in _B64:
+        with open(p,"rb") as fh: _B64[p]=base64.b64encode(fh.read()).decode()
+    return _B64[p]
+
+def card_i(color,seed,rimc=None,mode='full',marks='asset',only_marks=False):
+    """The card face. The weathering - grain, creases, dots - comes from
+    assets/card-weathering-{light,dark}.png, baked by mkweathering.py. marks='code' draws it inline
+    instead; only_marks=True returns just that layer on transparency, which is how it is baked."""
     rimc=rimc or PAPER
     c=FILL[color];f=hexc(c);amp=3.4
     rim=5   # thinner cream frame
     o=rrect(3,3,W-6,H-6,13,amp*.8,seed)
     oa,ob=outline(3+rim+2,3+rim+2,W-2*(3+rim+2),H-2*(3+rim+2),8,amp*.6,seed+2,.7,1.9)
-    kc="#e8dcc0" if color!="cream" else "#4a3f2c"
-    dots_=dots(seed,"#efe3c8" if color!="cream" else "#6a5a3a",9)
     lc="#17120f" if rimc not in ("#2a2623",) else "#e8dcc0"
+    dots_=dots(seed,"#efe3c8" if color!="cream" else "#6a5a3a",9)
     if mode=='none': wrk=''
     else:
         k=1 if mode=='full' else .45;nl=6 if mode=='full' else 3
         wrk=f'<rect width="{W}" height="{H}" fill="#000" filter="url(#wr)" opacity="{.62*k:.2f}"/><rect width="{W}" height="{H}" fill="#fff" filter="url(#wl)" opacity="{(.3 if color!="cream" else .45)*k:.2f}"/>'+crease_lines(seed+1,nl,"#000" if color!="black" else "#000","#fff" if color!="black" else "#bbb",10,10,W-10,H-10)
-    sh_=("#000","#fff") if color!="black" else ("#000","#bbb")
+    code=wrk+dots_
+    if marks=='asset' and not only_marks:
+        layer=f'<image href="data:image/png;base64,{b64png(MARKS_LIGHT if color=="cream" else MARKS_DARK)}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="none"/>'
+    else:
+        layer=code
+    frame='' if only_marks else f'<path d="{o}" fill="{rimc}" filter="url(#sh)"/><path d="{o}" fill="#fff" filter="url(#pp)"/><path d="{o}" fill="none" stroke="#b9a984" stroke-width=".8"/><path d="{oa}" fill="{f}"/>'
+    edge='' if only_marks else f'<path d="{oa} {ob}" fill="{lc}" fill-rule="evenodd"/>'
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><defs>
 <filter id="sh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#000" flood-opacity=".5"/></filter>
 <filter id="sf"><feGaussianBlur stdDeviation=".5"/></filter>
@@ -135,10 +151,7 @@ def card_i(color,seed,rimc=None,mode='full'):
 <filter id="wr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .018" numOctaves="2" seed="{seed+4}" result="n"/><feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 1.85"/></filter>
 <filter id="wl" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .018" numOctaves="2" seed="{seed+4}" result="n"/><feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4"><feDistantLight azimuth="45" elevation="50"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  -2.2 0 0 0 1.5"/></filter>
 <clipPath id="cl"><path d="{oa}"/></clipPath></defs>
-<path d="{o}" fill="{rimc}" filter="url(#sh)"/><path d="{o}" fill="#fff" filter="url(#pp)"/><path d="{o}" fill="none" stroke="#b9a984" stroke-width=".8"/>
-<path d="{oa}" fill="{f}"/>
-<g clip-path="url(#cl)">{wrk}{dots_}</g>
-<path d="{oa} {ob}" fill="{lc}" fill-rule="evenodd"/></svg>'''
+{frame}<g clip-path="url(#cl)">{layer}</g>{edge}</svg>'''
 
 
 TINT={"watch":(214,160,70),"key":(205,150,60),"raven":(90,120,170),"hourglass":(225,170,80)}

@@ -254,3 +254,20 @@ game's 100x64, so 680x435. `cardfx/card_empty_435.py` renders the approved card 
 340x217.5 units instead of 340x230. Asset: `cardfx/assets/card-face-empty.png` (680x435) and
 `ui-v2/themes/engraver/cards/card-face-empty.webp`. The 680x460 asset and the 460 row reference are
 removed; the row he approved is still in the history at ccbf496.
+
+## The weathering is now an asset, not code
+
+His call (**66421413**, 05:44): the scratches and spots become a separate asset. `cardfx/mkweathering.py`
+bakes the layer that `card_i()` used to draw inline - grain (the two lighting passes), the six crease
+lines and the nine dots - into two transparent PNGs at the card's output size:
+`cardfx/assets/card-weathering-light.png` (dark ink, for the cream field) and
+`cardfx/assets/card-weathering-dark.png` (light ink, for the red / blue / black fields). Both are baked
+from the approved cream card's seed, so every field now carries the same weathering pattern - the same
+physical card.
+
+`card_i()` takes `marks='asset'` by default and composites the matching file inside the card clip;
+`marks='code'` still draws it inline, which is how the assets are baked, and `only_marks=True` returns
+just the layer on transparency. Sheet scripts get the same asset, so there is one source of truth.
+
+Unchanged, measured: the empty card re-rendered at 680x435 against the previous `card-face-empty.png`
+is 0.004 mean absolute difference over RGBA, max 3 on one pixel out of 295,800 - PNG alpha rounding.
