@@ -15,9 +15,13 @@ for name,hexv in (("red","#7b1f27"),("blue","#34506f"),("neutral","#e8dcc0"),("a
 if '"frame": "#f0e6cf"' not in theme: fails.append("theme card.frame != #f0e6cf")
 # 2. the runtime reads the theme, not its own palette
 if "CARD_CFG.fields" not in game: fails.append("game.js does not read CARD_CFG.fields")
-for fn in ("grainDefs","grainLayer","creaseLines"):
-    if "function %s("%fn not in game: fails.append("missing %s()"%fn)
-if 'fill="${SYM_EDGE}" fill-rule="evenodd"' not in game: fails.append("missing engraved inner edge")
+# the word face material is the baked paper per colour (card_i()'s field + grain + weathering at 680x435),
+# not a vector pass of my own (2026-12-06)
+for c in ("cream","red","blue","black"):
+    if "cards/paper-%s.webp"%c not in game: fails.append("word face lost paper-%s"%c)
+# the inner dark edge line was deleted from the word face on Mohamed's instruction (2026-12-06): the card
+# has the sheet's soft cut frame now, so the gate checks it is gone rather than present
+if 'fill="${SYM_EDGE}"' in game: fails.append("word face still draws the inner edge line")
 # 3. every card surface tints through the token, never a raw fill
 for col in ("red","blue","assassin"):
     if "--card-field:var(--rv-%s"%col not in style: fails.append("spy/endword tint for %s is not a token"%col)

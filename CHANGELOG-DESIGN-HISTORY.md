@@ -1,3 +1,8 @@
+- 12-06 06:14 word face to the sheet's paper and edge (Telegram 66464356 + the 06:13 brief). `mkpaper_ui.py` now warms the paper with a gain (239/231, 222/220, 190/192) so the rendered field reads 240,222,189 against the sheet's 239,222,190 (it was 231,220,192); the gain is on the paper asset only - the frame is drawn by the SVG. `wordFaceSvg()` lost the inner dark edge (`<path d="${inner} ${edge}" fill="${SYM_EDGE}">`) and the `edge` wavy rect with it, so the card now has the sheet's soft cut frame instead of a thin black line inside it. Creases, specks, the hairlines and the dots and the new ink are untouched. Open question reported: the sheet's red field measures 154,62,63 while the game's token red #7b1f27 reads 128,31,38 after the warm pass - not changed.
+- 12-06 06:12 word face set to the H1 column of Mohamed's comparison sheet (Telegram 66464356 "استخدم خامة h1 والفونت ولون الفونت"). Measured off the sheet's H1 cards (pixel core of the glyphs, JPEG caveat): ink on cream 51,41,22 / ink on the red field 255,233,219 / word height 0.115 of card height, width 0.394 for BAKER. Three changes: (a) `theme.js` `ink_word` #332a20 -> #352b1a and the three coloured-field inks #f4eddb -> #ffe7d9 (also `--rv-ink` in style.css); (b) `style.css` letter-spacing .06em -> .11em on the word face; (c) the rule `html[lang="ar"] .card .face.front .word` set `letter-spacing:0;text-transform:none` on EVERY word whenever the UI was Arabic, so Latin words in the Arabic UI lost both the caps and the tracking the sheet shows - it is now `.card .face.front .word:lang(ar)`. `fitWord()` Latin size factor .118 -> .120 of the card width. Result against the sheet: ink 53,43,26 vs 51,41,22 (cream) and 255,232,218 vs 255,233,219 (red), word height 0.116 vs 0.115, width 0.41 vs 0.394. Open: the sheet's paper reads 239,222,190 while the game and `card-face-empty.png` read 231/232,220,192 - the sheet was built by `mkcardpkg.py`, which adds a warm pass on top of card_i(); not changed, asked Mohamed which of the two is the reference.
+- 12-06 06:07 role colour back to the spymaster only (Telegram 66457069 "ايه اللي حصل في ألوان الكلمات"). The per-colour paper introduced one entry earlier was scoped `.card[data-color=red] .wp-red` etc., so it applied in EVERY view: the player board started showing the red/blue/black fields, i.e. the answer key. `style.css` now shows `paper-cream.webp` by default and swaps to the role colour only under `body.spy .card:not(.revealed)` and `.card.endword`, as before. Measured on the player board: field 231,220,192 on every card, word ink 61-63 (HEAD: 230,218,189 / 61-70). The word ink hex itself never changed - spy neutral rgb(51,42,32), spy red/blue/black rgb(244,237,219), player all rgb(51,42,32), same as 2ff85b2.
+- 12-06 06:04 card material = the approved card, exactly (Telegram 66450585 "مش دي خامة الكارت"). Two faults, both mine: (a) `mkfaces_ui.py` and `mkpaper_ui.py` ran their own paper bump + softlight(.9) on top of card_i()'s, which darkened the card and doubled its grain, and (b) the faces were rendered at 680x460 while the approved card is 680x435. Both generators now use the approved recipe verbatim - `card_i(colour, 18, "#f0e6cf", "light")` at W,H = 340x217.5 scaled 2x, the same as `cardfx/card_empty_435.py`, with no pass of mine - and write 680x435. `mkpaper_ui.py` now writes one paper per field colour (`paper-cream/red/blue/black.webp`) so the word face shows the approved material in every view; `game.js` wordFaceSvg() carries the four paper layers and CSS shows only the card's own colour. Deleted with it: the vector grain pass, `grainDefs()`, `grainLayer()`, `CARD_GRAIN` and the `.wx`/`.wgr`/`.wcf-*` layers - the symbol cards never used them, they read the baked faces, so their look is unchanged. Measured on the rendered board against `cardfx/assets/card-face-empty.png`, text-free patch: neutral mean 220.09 vs 220.40, field median 231,220,192 vs 232,220,192; red 59.41 vs 59.42, field 123,31,39 both; blue 52,81,112; black 20,19,22; high-pass detail 0.04-0.19 vs 0.00 (the coarseness is gone). `cards/MANIFEST.txt` regenerated, check_card PASS, check_ui PASS. Still not committed: Mohamed sees the screenshot first.
+- 12-06 05:58 kraft strip deleted from the card (Telegram 66441205 "انا قصدي تحذف اللي متعلم عليه بالاخضر"). The bottom kraft band is gone from every card art the game draws: `cardfx/mkfaces_ui.py` and `cardfx/mkpaper_ui.py` no longer inject `layoutsJ.py`'s `strip()` (that injection was its only live use) and the 24 faces + the paper were regenerated without it. Deleted with it: `cardfx/layoutsStrip.py`, `cardfx/layoutsStrip.png`, `cardfx/layoutsH.py` (strip-variant sheets, nothing else used them). Kept: `cardfx/paperSym.py/.png`, `paperSym_big.png` (the strip-era approved sheet, DECISIONS.md 105 - asked Mohamed whether to delete the record too) and `layoutsJ.py`'s `strip()` helper, which the older parked sheets call.
 - 12-06 03:07 word-card paper (Telegram 65844203, one change at a time). The word face used the app's `themes/engraver/paper/parchment.webp` photo (dark blotches, no bottom strip). New asset `ui-v2/themes/engraver/cards/paper-cream.webp` = card_i()'s own cream field + paperSym's softlight paper + the bottom strip, cropped inside the frame (`cardfx/mkpaper_ui.py`). `game.js` wordFaceSvg() now points `.wpaper` at it and no longer runs my own grain/crease/speck passes (grain .28/.135, creases .28/.22) on the word face. `style.css` `.wpaper` opacity .92 -> 1. Spymaster view unchanged: `body.spy .wpaper{opacity:0}` still drops the paper to the flat token colour. check_ui PASS (FAILS []), check_card CARD STYLE OK.
 - 12-06 02:16 project is now a git repo (Telegram 65993474). `git init` in /downloads/ninocod-v3, branch main, first commit 5cb7097d022385b30d76a100fd66abfb2c82d240 ("baseline before any rollback"), annotated tag `baseline-2026-12-06`. 1078 files, .git 253M. .gitignore leaves out node_modules, *.zip backups, every shots/ dir, *.mp4/*.mov/*.webm, __pycache__/.pyc, .unlazy, the 75M cardfx/styleSheet*.html base64 dumps, and secret-shaped names (.env*, *.key, *.pem, *secret*, *credential*, *vault*, *.token). Secret scan over all 1078 staged files (keys, tokens, private-key headers, password=) came back empty. No remote, no push - waiting on the user to link GitHub.
 - 12-06 01:43 symbol mask + paper, through graphify (Telegram 65844203 + 65881393 "خليه ماشي على جرفاي"). The gold-dial watch was `themes/engraver/symbols/watch.webp`; symbols now come from the muse-etch originals via `build_obj` + `colorize` + `paper_sym` (`cardfx/mk_syms_ui.py` -> `cards/sym-*.webp`, 20 of 24). New `build_clean()` step: `build_obj` kept the engraved cast shadow (a fan of long thin horizontal hatch lines, straight outer edge, behind the object). It detects those lines with a 60px horizontal opening on the 1600px original, drops them, and protects the body so the object's own horizontal engraving survives. Checked on all 24 (sheet: every symbol clean, chain and case intact). Paper: `face-*.webp` measured against `paperSym.py`'s own card at 680x460 - mean 65.5 vs 65.6, high-pass std 11.54 vs 11.63, corr 0.99, i.e. the field paper is the original's paper pixel for pixel; the only remaining difference is the 9.1% horizontal stretch from the 5/3.1 card box, untouched on instruction. Bottle/box/candle/feather still use the old app webp (no muse-etch art). Backup before touching: `/downloads/ninocod-v3-backup-2026-12-06-0139.zip`. `graphify update .` -> 674 nodes, 1566 edges, 45 communities (community names not re-labelled: `graphify label` needs an LLM key).
@@ -271,3 +276,142 @@ just the layer on transparency. Sheet scripts get the same asset, so there is on
 
 Unchanged, measured: the empty card re-rendered at 680x435 against the previous `card-face-empty.png`
 is 0.004 mean absolute difference over RGBA, max 3 on one pixel out of 295,800 - PNG alpha rounding.
+
+## 2026-12-06 06:31 - the sheet's red on both faces, and the symbol face matched to the sheet
+- `cardfx/mkfaces_ui.py`: `FILL["red"] = (154,62,63)`; `card_i()`'s dark frame->field `edge` ring stripped; cream frame
+  lifted to the sheet's 240,229,206 (`sheet_frame()`), and the 24 faces regenerated.
+- `cardfx/mkpaper_ui.py`: `paper-red.webp` already carried the sheet red through `FILL["red"]=(149,61,64)` + GAIN.
+- `ui-v2/style.css`: `.symink` re-sized and centred (was 70% x 52% at left 15% / top 9.5%, now 76.33% x 70.67% at
+  left 11.84% / top 14.67%, which after the revealed scale(.9) is a 0.66 x 0.61 box centred on the card);
+  the red/gradient panel behind the revealed face art set to transparent so no dark rim shows around the frame.
+- Measured on the rendered board: field 154,62,63 (sheet 153,61,62), frame 240,230,206 (sheet 240,229,206), no dark line
+  at the frame->field boundary, symbol ink centre 0.500,0.495 with height 0.615 (sheet rook 0.502,0.506 / 0.609).
+- Gates: `check_card.py` CARD STYLE OK, `check_ui.py` FAILS []. `cards/MANIFEST.txt` regenerated.
+- Not committed: waiting for his look (the standing gate is a screenshot before any commit or push).
+
+## 2026-12-06 06:43 - the card art is his image (red), and the same card in blue / neutral / black
+- `cardfx/mkred_from_sheet.py` (new): crop his TORCH card -> 680x435 -> inpaint the word -> `cards/card-red.webp`
+  + `face-red-0..5.webp` + `paper-red.webp`. Diff against his crop: outside the word max 0, 0% of pixels over 2.
+- `cardfx/mkcolours_from_red.py` (new): blue 52,80,111 / neutral 232,220,192 / black 20,20,22 from the same pixels,
+  white overlay for creases, `#8a7048` rules and dots on the neutral card.
+- `ui-v2/style.css`: the word face uses the card art (per role colour); the SVG `.wordframe` is hidden.
+- Font unchanged (Cormorant Garamond 700): his word 327px wide, ours 314px on the same card, same letterforms.
+- Gates: `check_card` CARD STYLE OK, `check_ui` FAILS []. `MANIFEST.txt` regenerated (57 files).
+- Not committed: the standing gate is a screenshot before any commit or push.
+
+## 2026-12-06 06:47 - the neutral card cleaned, plus the three fixes from his look at the sheet
+- `ui-v2/style.css`: the word takes the H1 spec - Cormorant Garamond 700, `letter-spacing:.11em` - and `.card` takes
+  `aspect-ratio:680/435` (was 5/3.1), so the art is never stretched horizontally. (For part of this round the tracking was
+  `.072em` to match the TORCH photo; Mohamed 06:55 put it back to the H1 `.11em`.)
+- `ui-v2/game.js` `fitWord`: a Latin word is now fitted to the H1 card's own word height, `0.1278` of the card's height,
+  and sits centred (the 4px nudge towards the TORCH photo is gone). Measured in the game: our word 314x56 against the H1
+  card's 298x56 - the height matches, the width runs 5.5% wider because the H1 tracking is looser than the sheet's own.
+- `ui-v2/game.js` `measureFont()` (new): the canvas measurement used one quoted family list and fell back to `serif`, so
+  the metrics described a different font than the one painted; it now passes the first family alone.
+- `cardfx/mkfaces_norules.py` (new): the two horizontal rules are removed from `face-<colour>-0..5.webp` only (rows
+  143-150 and 281-289, x 181-498, interpolated from above and below plus grain, stopping short of the end dots). The word
+  face `card-<colour>.webp` keeps its rules, as on his TORCH card.
+- `cardfx/mkcolours_from_red.py`: two defects on the neutral card fixed. (1) The ink mask now only reads the band
+  0.25h-0.75h of the card and only x 0.10-0.90 of each rule row - it had been taking the field's own top and bottom edges,
+  and the frame at the rules' height, for rules, and painting them `#8a7048`: that was the dark brown wavy line on the
+  frame and the dark ticks at the left and right edges. (2) `field_alpha` ramps across the antialiased frame->field
+  boundary, so there is no light line between the two; the frame (240,229,206) and the field (232,220,192) meet directly.
+- Checked at 2x on all four colours: no dark line on the frame, no light line at the boundary, rules and dots dark on the
+  neutral card, word in `#352b1a`. Blue and black had neither defect.
+- Gates: `check_card.py` CARD STYLE OK, `check_ui.py` FAILS []. `cards/MANIFEST.txt` regenerated (57 files).
+- Not committed: the standing gate is a screenshot before any commit or push.
+
+## 2026-12-06 07:34 - the neutral card: a darker field, and its weathering read as engraving
+- `cardfx/mkcolours_from_red.py`: the neutral field is 216,205,179 (was 232,220,192, ~7% darker) and the frame stays
+  240,229,206, so the step between them still reads. The CSS token `--rv-neutral` / `FILL["cream"]` are untouched: this
+  is card art only.
+- The source's weathering is BRIGHTER than its own field, and a cream speck on a cream field is invisible - which is why
+  the neutral card looked flat. On the light field the same marks are now painted by darkening the field where the source
+  is brighter (`shade = (L/Lf)**-1.2`, luminance smoothed 1px to lose the photo's jpeg blocking), so the specks, the thin
+  scratches and the stains keep their own shapes and antialiasing and read as engraving. Density on the neutral card
+  4.2% of the field against the red card's 2.8% - not less, as asked. Darkest speck 113 against the field's 205.
+- The two rules and their end dots keep their own ink (`#8a7048`) and their own antialiased thickness, coverage straight
+  from the luminance instead of a dilated mask (the dilated mask had made them thick bars).
+- `field_alpha` + a 3px `erode()` core: the overlay and the darkening stay off the frame->field boundary. A half-covered
+  edge pixel used to keep a trace of the red source - a 1px hairline, light on the colour cards and dark on the cream one.
+  Profiles now step cleanly: neutral 224->205, blue 198->76, black 186->20, and his own red card 230->149->82.
+- `cardfx/mkfaces_norules.py` re-run, so the six revealed faces carry the same field.
+- Gates: `check_card.py` CARD STYLE OK, `check_ui.py` FAILS []. `cards/MANIFEST.txt` regenerated (57 files).
+- Not committed: the standing gate is a screenshot before any commit or push.
+
+## 2026-12-06 08:03 - neutral card: one sheet of paper, H1's tones (brief: "المحايد يبقى زي h1 عادي بالظبط")
+- Field and frame back on H1's own values (232,220,192 / 240,229,206); the darker 216,205,179 field and the dark specks
+  are gone, and so is the hairline inset.
+- `cardfx/mkneutral_plain.py` rewritten around one sheet: tone map blurred 3.5px before quantising, then one seeded
+  grain (rng 20261206, GRAIN 4.2) plus mottle over both zones, source mottle at 0.25 inside `erode(inside,20)`, rules
+  and dots in `#8a7048`, whole card blurred 0.7px. Edge profile 230 -> 224 -> 220, no step.
+- Writes `cardfx/assets/card-neutral-from-sheet.png`, `cards/card-neutral.webp`, `face-cream-0..5.webp`,
+  `paper-cream.webp`. `cardfx/mkfaces_norules.py` re-run.
+- New `cardfx/mkmanifest.py` so `cards/MANIFEST.txt` is one command to refresh (57 files).
+- Gates: `check_card.py` CARD STYLE OK, `check_ui.py` FAILS [].
+- Not committed, not pushed - waiting on him seeing the screenshots.
+
+## 2026-12-06 08:09 - neutral card: a thin black seam (variant, waiting on him)
+- He asked for a thin black frame between the field and the frame so the two zones read as separate, with nothing else
+  changed. `cardfx/mkneutral_plain.py --line` draws it: a 2px ring on the boundary of the field mask (1px each side),
+  blurred 0.55px so it antialiases like a printed rule, in `30,26,20` at 92% - darkest pixel 42 against the 232 field.
+  The mask is blurred 1.2px and re-thresholded first, because its raw contour carries 1px stair-steps from the photo.
+- The line only exists between field and frame: it follows the hand-cut shape and never touches the card's outer edge.
+- The live card in `cards/` is still the plain one he approved; this variant is one command away and is not committed.
+
+## 2026-12-06 08:12 - four ways to separate the neutral field from its frame (variants, none active)
+- He called the black seam "لا بأس" and asked for four alternatives, same tones (232,220,192 / 240,229,206), same grain,
+  the separation coming from something other than a printed line. `cardfx/mkneutral_alts.py` builds them, each written
+  to `cardfx/assets/alt-<letter>.png`; nothing in `cards/`, nothing in the game.
+- a inner shadow: a 34% shadow on the field falling away from the seam over ~14px (232 -> 185 at the seam), plus a very
+  soft lift on the frame's inner edge. No line.
+- b tone tilt: the field alone 8 levels darker, and the seam graduated over ~6px instead of stepped.
+- c pressed crease: a 1px groove at 55% toward 52,44,33 with a light ridge on the frame side (a fold under pressure).
+- d deckled edge: the field's edge cut by hand and wandered 3..11px inward, the frame's paper showing under it (the paper
+  is shifted by the frame/field tone difference so the grain survives), with a tight contact shadow, a wide soft one and
+  a light lip on the cut face.
+- e (my own fifth): the field as a sheet lying on the frame, lit from the top left - drop shadow offset +3/+4 on the
+  frame, lit edge offset -2/-3.
+- Nothing activated, nothing committed.
+
+## 2026-12-06 08:17 - the pressed crease goes live on all four colours
+- He picked C (pressed crease). It is now the card's seam: `cardfx/mkneutral_plain.py` draws it by default (`--plain`
+  builds without), and `crease()` in `cardfx/mkcolours_from_red.py` draws it on blue and black; `mkred_from_sheet.py`
+  applies it to the red card on a copy, so its diff against his crop still proves the art is his image.
+- The neutral card the game now ships is pixel-identical to the `alt-c.png` he approved (verified: max diff 0).
+- On a dark field the dark groove is invisible, so the fold is turned over there: the groove lands on the cream frame
+  and the lit ridge on the field. Reported to him as a deliberate choice, with the literal version offered.
+- Sheet built for review: `cards-all-colours.png`, 4 word cards + 4 answer cards, same size, one crease, titles.
+- Gates: `check_card.py` CARD STYLE OK, `check_ui.py` FAILS []. `cards/MANIFEST.txt` regenerated (57 files).
+- Not committed, not pushed - the standing gate is his word after he sees the screenshots.
+
+## 2026-12-06 08:21 - the crease is the word card's only; the answer face goes back to no crease
+- His correction (Main 08:20): the crease (C) was asked for the word cards only; the answer cards were approved before it
+  and must come back exactly as they were, with no crease at all.
+- `mkfaces_norules.py` used to build the faces from `card-<colour>-from-sheet.png`, which by then carried the crease, so
+  every face inherited it. It now reads `cardfx/assets/face-<colour>-from-sheet.png`, the uncreased art that each generator
+  also writes. The word card and `paper-<colour>.webp` keep the crease.
+- Checked at the seam, mid height: answer face red 230 -> 214 -> 174 -> 125 -> 88 (one clean step); word card red keeps the
+  fold (213 -> 177 -> 204 -> 176 -> 123 -> 88). Same for blue, black and the neutral.
+- Sheet rebuilt: `cards-all-colours.png`, row 1 "WORD CARD - crease", row 2 "ANSWER CARD - no crease".
+- Gates: `check_card.py` CARD STYLE OK, `check_ui.py` FAILS []. `cards/MANIFEST.txt` regenerated (57 files).
+- Not committed, not pushed.
+
+
+- 12-06 08:35 row-4 match. (a) The cream frame is cut to 13-14px by `row4.silhouette()`, which redraws the card's
+  outline as the FIELD's own edge offset by 13.5px +- a 1.2px wave at 132/57px - so the frame is the same width
+  all the way round and the outline waves at the sheet's amplitude and wavelength instead of his card's coarser
+  one (2.4-3.3px/100-210px vs 4.2-6.3px/194-388px). (b) `row4.retouch()` lifts the field's hairlines by 135% of
+  their own contrast and shrinks each speck to 0.65 of its radius at 1.5x the peak. (c) `crease()` is rewritten to
+  the sheet's measured seam: a 1px light ridge +15 on the frame side, a 1px dark line at 0.10 of the field on the
+  dark colours and 0.35 on the cream one, and his art's own bright rim painted out first - no inversion on dark
+  fields any more, because row 4 does not invert it. (d) The symbol is neutral silver on every colour: the ink art
+  carries a warm cast (R-B ~30) and the cream card added sepia(.5) saturate(1.45); saturation is now .3 and the
+  sepia is gone, measured R-B 9-11 against the sheet's 3-30. Scale .96 (the sheet's symbol reads ~0.72 of the card
+  height, ours was 0.63-0.69 at .9). (e) The two rules and their end dots come off the answer face only; the word
+  face keeps them. (f) `wavyRect` in game.js is retuned but the visible outline is the art's, not the SVG's.
+  Open: our dots are still softer and larger than the sheet's, our corners are rounder, and the groove on blue and
+  black is 20-40% lighter than the sheet's.
+
+- 08:38 answer face: rules + tip dots removed across the rule's full extent (was left-half only), verified 0px run on
+  red/blue/black and 11px on cream; word face unchanged (334px); game.js drops the front face rule nodes on reveal.

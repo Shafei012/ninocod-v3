@@ -250,39 +250,12 @@ const SYM_FRAME_EDGE=CARD_CFG.frame_edge||"#b9a984";  /* thin line around the fr
 const SYM_EDGE=CARD_CFG.field_edge||"#17120f";        /* dark engraved line inside the field */
 const CARD_GRAIN=CARD_CFG.grain||{dark:.28, light:.135, light_neutral:.2, creases:3};
 
-/* paper grain: the two feDiffuseLighting passes of cardfx/sat.py card_i(), rescaled from the
-   340x230 native card to the 100x64 card viewBox */
-function grainDefs(pfx,i){
-  return `<filter id="${pfx}r${i}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".037 .062" numOctaves="2" seed="${i*7+3}" result="n"/><feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 1.85"/></filter>`+
-  `<filter id="${pfx}l${i}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".037 .062" numOctaves="2" seed="${i*7+3}" result="n"/><feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4"><feDistantLight azimuth="45" elevation="50"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  -2.2 0 0 0 1.5"/></filter>`;
-}
-function grainLayer(pfx,i,onLight,cls){
-  return `<rect width="100" height="64" fill="#000" filter="url(#${pfx}r${i})" opacity="${CARD_GRAIN.dark}"/>`+
-         `<rect class="${cls||""}" width="100" height="64" fill="#fff" filter="url(#${pfx}l${i})" opacity="${onLight?CARD_GRAIN.light_neutral:CARD_GRAIN.light}"/>`;
-}
-/* crease lines: same recipe as cardfx/sat.py crease_lines(), dark pass + light offset pass */
-function creaseLines(seed,n,dark,light){
-  let st=((seed*2654435761)^0x9e3779b9)>>>0;
-  const rnd=()=>{ st=(st*1664525+1013904223)>>>0; return st/4294967296; };
-  let s="";
-  for(let k=0;k<n;k++){
-    /* creases stay in the two paper margins: the word band (y 24-40) and the two engraved
-       hairlines (y 22 and 42) must stay clean, which is what Mohamed circled on 2026-12-06 */
-    const band=k%2?6+rnd()*11:46+rnd()*11;
-    const x=6+rnd()*88, y=band, L=6+rnd()*8, a=(rnd()<.5?0:Math.PI)+(rnd()-.5)*.5;
-    let d="";
-    for(let q=0;q<9;q++){
-      const t=q/8, px=x+Math.cos(a)*L*t+(rnd()*2-1)*.45+1.15*Math.sin(t*5+seed), py=y+Math.sin(a)*L*t+(rnd()*2-1)*.45;
-      d+=(q?"L":"M")+px.toFixed(1)+" "+py.toFixed(1);
-    }
-    s+=`<path d="${d}" stroke="${dark}" stroke-width=".32" fill="none" opacity=".28"/><path d="${d}" transform="translate(.32 .32)" stroke="${light}" stroke-width=".26" fill="none" opacity=".22"/>`;
-  }
-  return s;
-}
 function wavyRect(x,y,w,h,r,amp,seed){
   let st=(seed*2654435761)>>>0;
   const rnd=()=>{ st=(st*1664525+1013904223)>>>0; return st/4294967296; };
-  const fr=[rnd()*2+1, rnd()*4+2, rnd()*7+4, rnd()*9+7];
+  /* row-4 match (08:27): the sheet's card waves at ~half our wavelength - the frequencies are doubled
+     and the amplitude is scaled down by the caller (amp .33 outer / .19 inner instead of .55 / .32) */
+  const fr=[rnd()*4+2, rnd()*8+4, rnd()*14+8, rnd()*18+14];
   const ph=[rnd()*6.28, rnd()*6.28, rnd()*6.28, rnd()*6.28];
   const wt=[1,.55,.3,.18];
   const noise=q=>{ let v=0; for(let k=0;k<4;k++) v+=wt[k]*Math.sin(fr[k]*q+ph[k]); return v; };
@@ -338,20 +311,18 @@ function symbolFace(color, ref, i){
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
 function wordFaceSvg(i){
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.55,i*13+5);
-  const inner=wavyRect(4.1,4.0,91.8,56.0,4.2,.32,i*13+31);
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.33,i*13+5);
+  const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.19,i*13+31);   /* 1.9 units = 13px frame, was 17-18px */
   const hl=(y)=>`<path d="M26 ${y} h48" class="wrule"/><circle cx="23.2" cy="${y}" r=".55" class="wdot"/><circle cx="76.8" cy="${y}" r=".55" class="wdot"/>`;
-  const edge=wavyRect(4.42,4.32,91.16,55.36,4.0,.32,i*13+31);
   return `<svg class="wordframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
 <defs><clipPath id="wk${i}"><path d="${inner}"/></clipPath>
 <filter id="wsh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
-${grainDefs("wg",i)}</defs>
+</defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${i})"/>
 <path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
 <path class="wfield" d="${inner}"/>
-<g clip-path="url(#wk${i})"><image class="wpaper" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="xMidYMid slice"/></g>
+<g clip-path="url(#wk${i})"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
 ${hl(22)}${hl(42)}
-<path d="${inner} ${edge}" fill="${SYM_EDGE}" fill-rule="evenodd"/>
 </svg>`;
 }
 function setFrontWord(card, text){
@@ -368,22 +339,39 @@ function setFrontWord(card, text){
   fitWord(card);
 }
 let __measureCtx=null;
+/* canvas needs one concrete family: a quoted list ("Cormorant Garamond","Noto Naskh Arabic",serif) falls back to
+   serif and the metrics then describe a different font than the one painted */
+function measureFont(cs){
+  const fam=(cs.fontFamily||"").split(",")[0].trim();
+  return (cs.fontStyle||"normal")+" "+(cs.fontWeight||"700")+" "+cs.fontSize+" "+fam;
+}
 /* optical centring: shift the word so the centre of its real ink box (ascenders/descenders included) sits on
    the midpoint between the two rules; shrink it if it is wider than the rules area */
 function fitWord(card){
   const word=card.querySelector(".face.front .word"), wt=word&&word.querySelector(".wt"); if(!wt||!wt.__node) return;
   const face=card.querySelector(".face.front"), fw=face.clientWidth; if(!fw) return;
   const ar=/[\u0600-\u06FF]/.test(wt.__txt);
-  const small=fw<110; let fs=fw*(ar?(small?.125:.099):(small?.15:.118)); const minfs=ar?8:7.5;
+  const small=fw<110; const minfs=ar?8:7.5;
+  /* H1 spec (Mohamed 2026-12-06 06:55): the word follows the sheet's h1 card, not the TORCH photo - its ink is
+     0.1278 of the card's height and sits centred, tracking 0.11em. Latin is fitted to that height; Arabic keeps the
+     width-based fit it had. */
+  const targetH=fw*0.0865;
+  let fs=ar?fw*(small?.125:.099):targetH/0.625;
   word.style.fontSize=fs+"px"; word.style.transform=""; word.style.webkitTextStroke=small?".35px currentColor":"";
+  if(!__measureCtx) __measureCtx=document.createElement("canvas").getContext("2d");
+  let cs=getComputedStyle(word);
+  let txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
+  __measureCtx.font=measureFont(cs);
+  let m=__measureCtx.measureText(txt);
+  const inkH=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+  if(!ar && inkH>0){ fs=Math.max(minfs, fs*targetH/inkH); word.style.fontSize=fs+"px"; }
   const maxW=fw*.8;
   let w=wt.getBoundingClientRect().width;
   if(w>maxW){ fs=Math.max(minfs, fs*maxW/w); word.style.fontSize=fs+"px"; }
-  if(!__measureCtx) __measureCtx=document.createElement("canvas").getContext("2d");
-  const cs=getComputedStyle(word);
-  const txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
-  __measureCtx.font=cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
-  const m=__measureCtx.measureText(txt);
+  cs=getComputedStyle(word);
+  txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
+  __measureCtx.font=measureFont(cs);
+  m=__measureCtx.measureText(txt);
   const base=wt.querySelector(".bl").getBoundingClientRect().bottom;
   const r=word.getBoundingClientRect(), cardC=r.top+r.height/2;
   const inkC=base+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
@@ -672,6 +660,10 @@ function renderGame(){
     if(!rev){ const u=c.querySelector(".card-under"); if(u) u.remove(); c.removeAttribute("data-peek"); }
     if(rev){
       if(!back.querySelector(".symwrap")) back.insertAdjacentHTML("beforeend", symbolFace(state.colors[i], state.icons && state.icons[i], i));
+      /* 08:38 he asked for the two rules, their tips and the tip dots to be gone from the revealed face in the
+         code, not covered over: the front face's rule nodes are dropped here, so a revealed card has no rule
+         call left in its subtree at all (the word face keeps them). */
+      c.querySelectorAll(".face.front .wrule, .face.front .wdot").forEach(n=>n.remove());
     } else if(back.querySelector(".symwrap")){
       back.querySelector(".symwrap").remove();
     }

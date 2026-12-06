@@ -194,9 +194,6 @@ def render_layer(pg, card, layer):
 
 def build_paper():
     src = open(f"{ROOT}/cardfx/mkpaper_ui.py").read()
-    src = src.split('strip = ns')[0] + src.split('# paper bump exactly as paperSym.py')[1]
-    src = src.replace('svg = card_i("cream", 3, "#f0e6cf", \'light\').replace("</svg>", STRIP+"</svg>", 1)',
-                      'svg = card_i("cream", 3, "#f0e6cf", \'light\')')
     src = src.replace('out = "/downloads/ninocod-v3/ui-v2/themes/engraver/cards/paper-cream.webp"',
                       f'out = "{OUT}/assets/paper-cream.webp"')
     src = src.replace("im = softlight(im, .9)", "im = softlight(im, .35)")

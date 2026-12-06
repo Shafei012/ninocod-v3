@@ -16,7 +16,7 @@
   --red-hi:#e45a3e; --blue-hi:#3fa9ea;
   --gold:#e8b23a; --accent:#41b25f; --accent-ink:#0c2f18; --bar:#2b2620;
   --bg-glow:rgba(70,120,200,.16); --bg-vig:rgba(0,0,0,.5); --assassin-flash:rgba(120,20,10,.55);
-  --rv-red:#7b1f27; --rv-red-lo:#5c141b; --rv-blue:#34506f; --rv-blue-lo:#243a53; --rv-black:#0c0d10; --rv-black-lo:#000000; --rv-frame:#f0e6cf; --rv-assassin:#141416; --rv-neutral:#e8dcc0; --rv-ink:#f4eddb; --rv-neutral-ink:#6a5a3a; --rv-neu-a:#f8ecd6; --rv-neu-b:#ecdab6; --rv-radius:12px; --rv-bw:5px; --rv-bstyle:solid;
+  --rv-red:#7b1f27; --rv-red-lo:#5c141b; --rv-blue:#34506f; --rv-blue-lo:#243a53; --rv-black:#0c0d10; --rv-black-lo:#000000; --rv-frame:#f0e6cf; --rv-assassin:#141416; --rv-neutral:#e8dcc0; --rv-ink:#ffe7d9; --rv-neutral-ink:#6a5a3a; --rv-neu-a:#f8ecd6; --rv-neu-b:#ecdab6; --rv-radius:12px; --rv-bw:5px; --rv-bstyle:solid;
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -140,7 +140,7 @@ html[lang="ar"] .score small{letter-spacing:0}
 }
 .card{
   position:relative;
-  aspect-ratio:5/3.1; border-radius:14px;
+  aspect-ratio:680/435; border-radius:14px;
   cursor:pointer; user-select:none;
   perspective:700px;
   transition:translate 150ms var(--ease);
@@ -315,13 +315,20 @@ html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
 
 /* ---------- revealed symbol card (elemSheetLight look) ---------- */
 .card.revealed .face.back{display:block;background:transparent;border:0;padding:0;position:absolute;inset:0;overflow:visible}
+/* the face art is the card: no red/gradient panel behind it, or it shows through the art's shadow margin as a dark rim */
+.card.revealed.red .face.back,.card.revealed.blue .face.back,.card.revealed.assassin .face.back,.card.revealed.neutral .face.back{background:transparent;border:0}
 .symwrap{position:absolute;inset:0;z-index:1}
 .symframe{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* revealed symbol: Muse ink object, metal tinted, soft cast shadow */
-.symink{position:absolute;left:15%;top:9.5%;width:70%;height:52%;object-fit:contain;
-  filter:drop-shadow(1px 1.6px 1.5px rgba(0,0,0,.42));z-index:2;pointer-events:none}
-.symink.on-light{filter:sepia(.5) saturate(1.45) brightness(.98) contrast(1.05) drop-shadow(.9px 1.4px 1.3px rgba(0,0,0,.3))}
+.symink{position:absolute;left:11.84%;top:14.67%;width:76.33%;height:70.67%;object-fit:contain;
+  /* row-4 match (08:30): the ink art carries a warm cast (R-B ~30); the sheet's symbol is neutral silver (R-B ~3),
+     so the saturation is pulled down to ~.3 - the metal stays engraved, it just stops reading brass. */
+  filter:saturate(.3) contrast(1.05) drop-shadow(1px 1.6px 1.5px rgba(0,0,0,.42));z-index:2;pointer-events:none}
+/* row-4 match (08:29): the symbol is silver on every colour. The cream card used to carry sepia(.5)
+   saturate(1.45) here, which is what read gold/brass; the drop shadow is a touch stronger instead, so the
+   silver still separates from the cream field. */
+.symink.on-light{filter:saturate(.3) contrast(1.08) drop-shadow(1px 1.5px 1.6px rgba(0,0,0,.45))}
 .symart{position:absolute;left:50%;top:47%;translate:-50% -50%;width:68%;height:68%;display:block}
 .card.revealed .face.back .word{display:none}
 .card.revealed.neutral .face.back .word{color:var(--rv-neutral-ink)}
@@ -341,17 +348,27 @@ html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
 .face.front{background:none;border:0;box-shadow:none;padding:0;overflow:visible}
 .wordframe{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .wfield{fill:var(--card-field,var(--rv-paper-field,#f2e2c4))}
-.wpaper{opacity:1}
+.wp{opacity:0}
+.wp-cream{opacity:1}
+/* the role colour is only for the spymaster (and the end-of-match reveal); every other view shows the cream face */
+body.spy .card:not(.revealed)[data-color=red] .wp-cream,body.spy .card:not(.revealed)[data-color=blue] .wp-cream,body.spy .card:not(.revealed)[data-color=assassin] .wp-cream{opacity:0}
+body.spy .card:not(.revealed)[data-color=red] .wp-red,body.spy .card:not(.revealed)[data-color=blue] .wp-blue,body.spy .card:not(.revealed)[data-color=assassin] .wp-black{opacity:1}
+.card.endword[data-color=red] .wp-cream,.card.endword[data-color=blue] .wp-cream,.card.endword[data-color=assassin] .wp-cream{opacity:0}
+.card.endword[data-color=red] .wp-red,.card.endword[data-color=blue] .wp-blue,.card.endword[data-color=assassin] .wp-black{opacity:1}
+/* weathering on the word face: the paper photo carries its own creases, so the vector layers only
+   show where the photo is off (spymaster view + end of match). Same recipe/widths as card_i(). */
 .wrule{fill:none;stroke:var(--rv-rule,#8a7048);stroke-width:.32;opacity:.55}
 .wdot{fill:var(--rv-rule,#8a7048);opacity:.6}
 .card .face.front .word{position:relative;z-index:2;display:block;width:auto;max-width:none;padding:0;background:transparent;box-shadow:none;border-radius:0;
-  color:var(--rv-word-ink,#332a20);font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:700;line-height:1;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--rv-word-ink,#352b1a);font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:700;line-height:1;letter-spacing:.11em;text-transform:uppercase;
   white-space:nowrap;visibility:hidden;will-change:transform;
   /* No mask patch behind the word: Mohamed circled the flat field-coloured box it left on the
      paper (Telegram 65655054, 2026-12-06). The word sits straight on the parchment; the two
      engraved hairlines stay clear of the glyphs by their own y positions (22 and 42 of 64). */}
 html.wf-ready .card .face.front .word{visibility:visible}
-html[lang="ar"] .card .face.front .word,.card .face.front .word:lang(ar){letter-spacing:0;text-transform:none}
+/* only Arabic words drop the tracking + caps: html[lang=ar] matched every word, so a Latin word in the
+   Arabic UI lost both (H1 look: uppercase, letterspaced caps) - fixed 2026-12-06 */
+.card .face.front .word:lang(ar){letter-spacing:0;text-transform:none}
 .card .face.front .word .wt{display:inline-block}
 .card .face.front .word .bl{display:inline-block;width:0;height:0}
 .card .face.front .word:dir(rtl){font-family:'Noto Naskh Arabic','Cormorant Garamond',serif}
@@ -365,18 +382,30 @@ body.spy .card:not(.revealed)[data-color=assassin] .face.front{background:none}
 body.spy .card[data-color=red]:not(.revealed){--card-field:var(--rv-red,#7b1f27)}
 body.spy .card[data-color=blue]:not(.revealed){--card-field:var(--rv-blue,#34506f)}
 body.spy .card[data-color=assassin]:not(.revealed){--card-field:var(--rv-assassin,#141416)}
-/* spymaster tint: the field must read as the exact token colour, so the bright parchment photo
-   comes off and the light grain pass drops to the same strength the symbol card uses */
-body.spy .card[data-color=red]:not(.revealed) .wpaper,body.spy .card[data-color=blue]:not(.revealed) .wpaper,body.spy .card[data-color=assassin]:not(.revealed) .wpaper{opacity:0}
+/* every word card IS the sheet's own card art now (his TORCH card, word inpainted): frame, field colour,
+   rules, dots and creases all come from that photo. One asset per role colour; the word is text on top.
+   Full shorthand on purpose: a later `background:none` would otherwise reset background-size to auto. */
+.card .face.front{background:url('themes/engraver/cards/card-neutral.webp') center/100% 100% no-repeat}
+.card .wordframe{display:none}
+body.spy .card:not(.revealed)[data-color=neutral] .face.front,.card.endword[data-color=neutral] .face.front{background:url('themes/engraver/cards/card-neutral.webp') center/100% 100% no-repeat}
+body.spy .card:not(.revealed)[data-color=red] .face.front,.card.endword[data-color=red] .face.front{background:url('themes/engraver/cards/card-red.webp') center/100% 100% no-repeat}
+body.spy .card:not(.revealed)[data-color=blue] .face.front,.card.endword[data-color=blue] .face.front{background:url('themes/engraver/cards/card-blue.webp') center/100% 100% no-repeat}
+body.spy .card:not(.revealed)[data-color=assassin] .face.front,.card.endword[data-color=assassin] .face.front{background:url('themes/engraver/cards/card-black.webp') center/100% 100% no-repeat}
+/* the field material is baked per colour (paper-<colour>.webp = card_i()'s field + grain + the approved
+   weathering at 680x435), so the spymaster view needs no overlay: the card already is the approved card */
+/* spymaster: every coloured card he sees carries the approved weathering asset (cardfx/assets
+   card-weathering-dark.png, the same scratches as the approved card) over the exact token colour
+   (Mohamed 2026-12-06 05:49 + 66441205) */
+body.spy .card[data-color=neutral]:not(.revealed){--card-field:var(--rv-neutral,#e8dcc0)}
 body.spy .card:not(.revealed) .wgl{opacity:.135}
 body.spy .card[data-color=red]:not(.revealed) .wrule,body.spy .card[data-color=blue]:not(.revealed) .wrule,body.spy .card[data-color=assassin]:not(.revealed) .wrule{stroke:var(--rv-frame,#f0e6cf)}
 body.spy .card[data-color=red]:not(.revealed) .wdot,body.spy .card[data-color=blue]:not(.revealed) .wdot,body.spy .card[data-color=assassin]:not(.revealed) .wdot{fill:var(--rv-frame,#f0e6cf)}
-body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[data-color=blue]:not(.revealed) .face.front .word,body.spy .card[data-color=assassin]:not(.revealed) .face.front .word{color:var(--rv-ink,#f4eddb)}
+body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[data-color=blue]:not(.revealed) .face.front .word,body.spy .card[data-color=assassin]:not(.revealed) .face.front .word{color:var(--rv-ink,#ffe7d9)}
 /* revealed card: word caption under the symbol uses the theme word font (H1) */
 .card.revealed .face.back .word{font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(11px,1.4vw,14px);opacity:.95}
 .card.revealed .face.back .word:dir(rtl){font-family:'Noto Naskh Arabic','Cormorant Garamond',serif;letter-spacing:0;text-transform:none}
 /* post-reveal: word stays as a small parchment tag at the top, symbol shifts down */
-.card.revealed .face.back .word{display:none;position:absolute;z-index:4;top:7%;left:50%;transform:translateX(-50%);width:auto;max-width:84%;padding:.5px 7px 1px;background:var(--rv-frame,#f0e6cf) url('themes/engraver/paper/parchment.webp') center/cover;color:var(--rv-word-ink,#332a20);border:1px solid var(--rv-rule,#8a7048);border-radius:3px 4px 3px 4px;box-shadow:0 1px 2px rgba(0,0,0,.55);font-size:clamp(8px,1.05vw,11px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1}
+.card.revealed .face.back .word{display:none;position:absolute;z-index:4;top:7%;left:50%;transform:translateX(-50%);width:auto;max-width:84%;padding:.5px 7px 1px;background:var(--rv-frame,#f0e6cf) url('themes/engraver/paper/parchment.webp') center/cover;color:var(--rv-word-ink,#352b1a);border:1px solid var(--rv-rule,#8a7048);border-radius:3px 4px 3px 4px;box-shadow:0 1px 2px rgba(0,0,0,.55);font-size:clamp(8px,1.05vw,11px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1}
 .card.revealed .face.back .word:dir(rtl){padding:0 7px 2px}
 .card.revealed .face.back .symink{transform:translateY(9%) scale(.84)}
 @media(max-width:600px){.card.revealed .face.back .word{font-size:7.5px;padding:0 4px 1px;top:6%}}
@@ -387,7 +416,7 @@ body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[d
 .card.pop .face.back .symink{animation:sym-in 900ms cubic-bezier(.22,.9,.3,1) 220ms backwards}
 .card.pop .face.back .symframe{animation:field-in 500ms ease-out 120ms backwards}
 .card.revealed{cursor:pointer}
-.card.revealed .face.back .symink{transform:translateY(0) scale(.9)}
+.card.revealed .face.back .symink{transform:translateY(0) scale(.96)}   /* row 4's symbol reads ~0.72 of the card height; ours measured 0.63-0.69 at .9 */
 .card.pop{animation-duration:620ms}
 @media(prefers-reduced-motion:reduce){.card.pop .face.back .symink,.card.pop .face.back .symframe{animation:none}}
 .card.revealed .face.back .symink{transition:transform 260ms cubic-bezier(.2,.8,.3,1)}
@@ -407,10 +436,9 @@ body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[d
 .card.endword[data-color=blue]{--card-field:var(--rv-blue,#34506f)}
 .card.endword[data-color=neutral]{--card-field:var(--rv-neutral,#e8dcc0)}
 .card.endword[data-color=assassin]{--card-field:var(--rv-assassin,#141416)}
-.card.endword .wpaper{opacity:0}
 .card.endword[data-color=red] .wrule,.card.endword[data-color=blue] .wrule,.card.endword[data-color=assassin] .wrule{stroke:var(--rv-frame,#f0e6cf)}
 .card.endword[data-color=red] .wdot,.card.endword[data-color=blue] .wdot,.card.endword[data-color=assassin] .wdot{fill:var(--rv-frame,#f0e6cf)}
-.card.endword[data-color=red] .face.front .word,.card.endword[data-color=blue] .face.front .word,.card.endword[data-color=assassin] .face.front .word{color:var(--rv-ink,#f4eddb)}
+.card.endword[data-color=red] .face.front .word,.card.endword[data-color=blue] .face.front .word,.card.endword[data-color=assassin] .face.front .word{color:var(--rv-ink,#ffe7d9)}
 .card.endword{cursor:default}
 
 /* relic-print: flat printed ink, no 3D shadow */
