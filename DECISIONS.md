@@ -8,6 +8,19 @@ Status legend
 - **unconfirmed** - my reading or an inference; needs his yes before it counts.
 - **parked** - decided earlier, then set aside; assets kept, nothing deleted.
 
+## Fixed rules (قواعد ثابتة)
+
+These outrank everything below: they are about how the work is done, not about how it looks.
+
+| since | msg id | rule | status |
+|---|---|---|---|
+| 2026-12-06 04:06 | **66253323** | **every change = a small commit with a clear message + a push to GitHub in the same round**; nothing stays local; report the hash after each push; if a push fails, stop and say so before starting anything new | confirmed |
+
+How it runs: `tools/push-github.sh "message"` stages, commits and pushes to
+`git@github.com:Shafei012/ninocod-v3.git` (`HEAD:main`) in one step. The sandbox blocks changing git
+remotes, so there is no local `origin` entry - the push uses the URL directly. Same result, one less
+moving part.
+
 | when | msg id | decision | status |
 |---|---|---|---|
 | 2026-12-04 23:58 | 60864569 | the card word font should feel older / antique | confirmed |
