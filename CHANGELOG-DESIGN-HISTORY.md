@@ -128,3 +128,17 @@ Order of work in this block:
 - New shots: v9-col-{red,blue,neutral,assassin}-{desk,mob}, v10-board-{desk,mob}, home-{desk,mob},
   blank-card-desk, font-{en,ar}-desk. Sheets: /downloads/ninocod-cards-reference.png,
   /downloads/ninocod-styles-sheet.png.
+
+## 2026-12-06 04:07 fixed rule: every change is committed and pushed (Telegram 66253323)
+
+- Mohamed's rule, now standing: every change = a small commit with a clear message + a push to GitHub
+  in the same round. Nothing stays local. The hash goes back to him after each push; if a push fails,
+  work stops and he hears about it before anything new starts.
+- Recorded at the top of DECISIONS.md under "Fixed rules (قواعد ثابتة)", and in graphify as node
+  `rule_commit_and_push` (source DECISIONS.md H2 Fixed rules) with `documents` edges to DECISIONS.md,
+  CHANGELOG-DESIGN-HISTORY.md and tools/push-github.sh.
+- New `tools/push-github.sh "message"`: stages, refuses secret-shaped filenames, commits and pushes
+  `HEAD:main` to git@github.com:Shafei012/ninocod-v3.git over SSH in one step. The sandbox blocks
+  changing git remotes, so there is no local `origin` entry; the push uses the URL directly.
+- graphify: 674 -> 682 nodes (5 from `graphify update`, 3 added by hand for the rule and the two doc
+  pages it points at), 1573 edges.
