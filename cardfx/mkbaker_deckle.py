@@ -36,7 +36,7 @@ def b64(path):
         return base64.b64encode(fh.read()).decode()
 
 
-def deckle(seed=11, step=6, radius=14, depth=(0.8, 6.5)):
+def deckle(seed=5, step=13, radius=26, depth=(2.2, 14.0)):
     """Torn paper edge: rounded-rect boundary pushed in by smoothed noise.
 
     The noise is a random walk averaged over a few neighbours, so the edge is
@@ -69,7 +69,7 @@ def deckle(seed=11, step=6, radius=14, depth=(0.8, 6.5)):
     arc(radius, radius, math.pi, 3 * math.pi / 2)
 
     raw = [rnd.uniform(0, 1) for _ in base]
-    k = 4
+    k = 3
     n = len(raw)
     noise = []
     for i in range(n):
@@ -87,6 +87,17 @@ def deckle(seed=11, step=6, radius=14, depth=(0.8, 6.5)):
         d = lo + (hi - lo) * noise[i]
         pts.append((x - nx * d, y - ny * d))
     return "polygon(" + ", ".join(f"{x:.1f}px {y:.1f}px" for x, y in pts) + ")"
+
+
+def soften_paper(path, out="/tmp/_paper_soft.png"):
+    """Soften the fibres so they do not read as scratches at 680x460, and warm it."""
+    from PIL import Image, ImageFilter
+    im = Image.open(path).convert("RGB")
+    im = im.filter(ImageFilter.GaussianBlur(1.1))
+    warm = Image.new("RGB", im.size, (246, 236, 214))
+    im = Image.blend(im, warm, 0.26)
+    im.save(out)
+    return out
 
 
 def card_html(paper_file, word):
@@ -107,8 +118,8 @@ html,body{{width:{CARD_W}px;height:{CARD_H}px;background:transparent}}
 .rule.bot{{top:322px;width:520px}}
 .dot{{position:absolute;width:5px;height:5px;border-radius:50%;background:#6b5334;transform:translate(-50%,-50%)}}
 .dot.mid{{opacity:.75;width:4px;height:4px}}
-.word{{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-family:'Cormorant',serif;
-  font-weight:700;font-size:104px;letter-spacing:.12em;color:#2b2119;text-align:center;text-indent:.12em}}
+.word{{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-family:'Cormorant',serif;text-shadow:0 0 .4px rgba(63,47,30,.30);
+  font-weight:700;font-size:104px;letter-spacing:.12em;color:#3f2f1e;text-align:center;text-indent:.12em}}
 </style></head><body>
 <div class="card">
   <div class="glow"></div>
@@ -135,6 +146,7 @@ def main():
     paper = find_paper(args.paper)
     if not paper:
         sys.exit(f"paper not found: {args.paper}")
+    paper = soften_paper(paper)
 
     tmp = "/tmp/_baker_card.html"
     with open(tmp, "w", encoding="utf-8") as fh:
@@ -156,7 +168,7 @@ html,body{{width:920px;height:700px;background:#26221d}}
 .stage{{position:relative;width:920px;height:700px;display:flex;align-items:center;justify-content:center}}
 .cardwrap{{position:relative;width:{CARD_W}px;height:{CARD_H}px}}
 .cardwrap img{{position:relative;width:100%;height:100%;display:block;
-  filter:drop-shadow(0 12px 30px rgba(0,0,0,.55)) drop-shadow(0 0 20px rgba(0,0,0,.45))}}
+  filter:drop-shadow(0 4px 18px rgba(0,0,0,.42)) drop-shadow(0 0 30px rgba(0,0,0,.38))}}
 </style></head><body><div class="stage"><div class="cardwrap">
   <img src="data:image/png;base64,{b64(args.card)}">
 </div></div></body></html>"""
