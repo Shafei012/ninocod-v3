@@ -102,7 +102,10 @@ try:
             time.sleep(0.4)
         time.sleep(0.5)
         shot(ops_pg, "08-board-revealed.png")
-        shot(ops_pg, "09-score-bar.png", clip={"x": 0, "y": 0, "width": 1280, "height": 170})
+        _sb = ops_pg.evaluate_handle("()=>document.querySelector('#score-red-num').closest('.panel,.scorebar,#scorebar,div').parentElement").as_element()
+        _b2 = _sb.bounding_box()
+        shot(ops_pg, "09-score-bar.png", clip={"x": max(0, _b2["x"] - 12), "y": max(0, _b2["y"] - 12),
+                                               "width": _b2["width"] + 24, "height": _b2["height"] + 24})
 
         # ---------- play it out to game over ----------
         def tap(i, page):
@@ -172,17 +175,24 @@ try:
         shot(ar_host, "15-board-ar.png")
 
         # ---------- the same board on a phone ----------
-        mctx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
-        m = mctx.new_page()
+        m = ctx.new_page(); m.set_viewport_size({"width": 390, "height": 844})
         m.goto(BASE); m.fill("#nick", "Mona"); time.sleep(0.7)
         shot(m, "12-home-mobile.png")
-        m.fill("#code-input", code); m.click("#join-btn"); time.sleep(1.2)
+        mhost = ctx.new_page(); mhost.goto(BASE); mhost.fill("#nick", "Host"); mhost.click("#create-btn")
+        mhost.wait_for_function("window.ninocod && window.ninocod.state && window.ninocod.state.code")
+        mcode = mhost.evaluate("window.ninocod.state.code")
+        m.fill("#code-input", mcode); m.click("#join-btn")
+        m.wait_for_function("window.ninocod && window.ninocod.state && window.ninocod.state.code", timeout=8000)
+        time.sleep(1.2)
         shot(m, "13-lobby-mobile.png")
 
         # ---------- sound toggle (the only settings control) ----------
         home.bring_to_front(); time.sleep(0.3)
         home.click("#sound-btn"); time.sleep(0.4)
-        shot(home, "14-sound-off.png", clip={"x": 880, "y": 0, "width": 400, "height": 120})
+        _tb = home.evaluate_handle("()=>document.querySelector('#sound-btn').parentElement").as_element()
+        _bb = _tb.bounding_box()
+        shot(home, "14-sound-off.png", clip={"x": max(0, _bb["x"] - 8), "y": max(0, _bb["y"] - 8),
+                                             "width": _bb["width"] + 16, "height": _bb["height"] + 16})
         home.click("#sound-btn"); time.sleep(0.3)
 
         print("console errors:", errors[:5], "count", len(errors))
