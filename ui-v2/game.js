@@ -346,6 +346,31 @@ function symSpecks(seed, light){
    cardfx/sat.py exactly as the paperSym_big sheet has it (cream frame, role-colour field,
    bottom strip, clean paper) rendered once per colour into themes/<name>/cards/face-*.webp.
    Nothing about the card geometry, the paper or the strip is computed here. Symbol alone. */
+function grainDefs(pfx,i){
+  return `<filter id="${pfx}r${i}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".037 .062" numOctaves="2" seed="${i*7+3}" result="n"/><feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 1.85"/></filter>`+
+  `<filter id="${pfx}l${i}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".037 .062" numOctaves="2" seed="${i*7+3}" result="n"/><feDiffuseLighting in="n" lighting-color="#fff" surfaceScale="4"><feDistantLight azimuth="45" elevation="50"/></feDiffuseLighting><feColorMatrix values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .88  -2.2 0 0 0 1.5"/></filter>`;
+}
+function grainLayer(pfx,i,onLight,cls){
+  return `<rect width="100" height="64" fill="#000" filter="url(#${pfx}r${i})" opacity="${CARD_GRAIN.dark}"/>`+
+         `<rect class="${cls||""}" width="100" height="64" fill="#fff" filter="url(#${pfx}l${i})" opacity="${onLight?CARD_GRAIN.light_neutral:CARD_GRAIN.light}"/>`;
+}
+/* crease lines: same recipe as cardfx/sat.py crease_lines(), dark pass + light offset pass */
+function creaseLines(seed,n,dark,light){
+  let st=((seed*2654435761)^0x9e3779b9)>>>0;
+  const rnd=()=>{ st=(st*1664525+1013904223)>>>0; return st/4294967296; };
+  let s="";
+  for(let k=0;k<n;k++){
+    const band=k%2?6+rnd()*11:46+rnd()*11;
+    const x=6+rnd()*88, y=band, L=6+rnd()*8, a=(rnd()<.5?0:Math.PI)+(rnd()-.5)*.5;
+    let d="";
+    for(let q=0;q<9;q++){
+      const t=q/8, px=x+Math.cos(a)*L*t+(rnd()*2-1)*.45+1.15*Math.sin(t*5+seed), py=y+Math.sin(a)*L*t+(rnd()*2-1)*.45;
+      d+=(q?"L":"M")+px.toFixed(1)+" "+py.toFixed(1);
+    }
+    s+=`<path d="${d}" stroke="${dark}" stroke-width=".32" fill="none" opacity=".28"/><path d="${d}" transform="translate(.32 .32)" stroke="${light}" stroke-width=".26" fill="none" opacity=".22"/>`;
+  }
+  return s;
+}
 function symbolFace(color, ref, i){
   const face=(color==="assassin")?"black":(color==="neutral")?"cream":color;
   const k=(i*7+3)%6;
@@ -356,8 +381,28 @@ function symbolFace(color, ref, i){
         :(color==="neutral")?NEUTRAL_SYMS[i%NEUTRAL_SYMS.length]
         :INK_ICONS[i%INK_ICONS.length];
   }
+  /* 2026-12-07: the answer card is built from elements, not one flat composite image: the torn paper outline, the
+     cream frame and the team-colour paper are separate layers in the card's own DOM (same recipe as the word face),
+     and the symbol is its own layer on top. The card therefore carries its edges and frame with it when it moves, and
+     nothing has to be cloned or snapshotted to show the word card underneath. */
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.33,i*13+5);
+  const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.19,i*13+31);
+  const edge=wavyRect(3.75,3.7,92.5,56.6,4.0,.19,i*13+31);
+  const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
-<img class="symframe" src="${THEME.base}cards/face-${face}-${k}.webp" alt="" draggable="false" decoding="async">
+<svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
+<radialGradient id="vig${i}" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
+<clipPath id="sk${i}"><path d="${inner}"/></clipPath>
+${grainDefs("sg",i)}
+</defs>
+<path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${i})"/>
+<path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
+<path d="${inner}" fill="${field}"/>
+<g clip-path="url(#sk${i})">${grainLayer("sg",i,color==="neutral")}${creaseLines(i*13+7,CARD_GRAIN.creases,"#000",color==="assassin"?"#bbb":"#fff")}${symSpecks(i*17+3, color==="neutral")}<path d="${inner}" fill="url(#vig${i})"/></g>
+<path d="${inner} ${edge}" fill="${SYM_EDGE}" fill-rule="evenodd"/>
+</svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
 </div>`;
 }
@@ -836,7 +881,7 @@ function renderGame(){
     if(rev && !wasRevealed){
       /* drive the flight from an inline animation on the card's inner element: rebuilding className on every render
          used to drop the class-driven animation, so the card flipped and snapped back without rising. */
-      const innerEl = c.querySelector(".card-inner");
+      const innerEl = c.querySelector(".face.back");
       if(innerEl){
         innerEl.style.animation = "none";
         void innerEl.offsetWidth;
@@ -852,9 +897,6 @@ function renderGame(){
     const back = c.querySelector(".face.back");
     if(!rev){ const u=c.querySelector(".card-under"); if(u) u.remove(); c.removeAttribute("data-peek"); }
     if(rev){
-      /* 2026-12-07: while the answer card is off its cell the word card shows underneath, so the guess can still be
-         read; the class that drives the flight also reveals it (`.card.pop .card-under`). */
-      if(!wasRevealed) ensureUnder(c);
       if(!back.querySelector(".symwrap")) back.insertAdjacentHTML("beforeend", symbolFace(state.colors[i], state.icons && state.icons[i], i));
       /* 08:38 he asked for the two rules, their tips and the tip dots to be gone from the revealed face in the
          code, not covered over: the front face's rule nodes are dropped here, so a revealed card has no rule
