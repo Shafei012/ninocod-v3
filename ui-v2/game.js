@@ -304,6 +304,77 @@ const K2_FIELD_STROKE="#25221b";
 const K2_INNER="M3.91 5.87 L4.91 4.66 L6.35 3.69 L8.94 3.07 L27.71 3.54 L34.74 4.24 L40.88 3.50 L54.08 3.78 L60.98 3.04 L71.15 3.19 L84.84 4.11 L92.08 3.69 L94.46 4.25 L95.83 5.51 L96.43 7.19 L97.20 19.00 L96.57 27.15 L96.78 36.04 L96.33 42.21 L96.33 55.50 L95.88 57.49 L94.73 58.84 L92.86 59.78 L86.03 60.58 L74.29 59.63 L67.55 60.04 L60.79 59.38 L54.27 59.80 L41.47 59.87 L35.52 60.39 L30.14 60.05 L16.95 59.92 L11.09 59.18 L6.89 59.13 L5.37 58.78 L4.38 58.08 L3.70 56.96 L3.14 52.52 L3.34 45.31 L2.89 39.00 L3.37 33.80 L3.20 25.08 L3.98 14.88 L3.45 7.64Z";
 /* K1: the field colours are his own reference pixels, nothing of ours - answer-card mock image-61659a5e.jpg
    measured 122,31,38 / 51,80,110 / 20,20,22 / 231,220,192 */
+/* ---------- per-card frame variation (Mohamed 2026-12-07 22:59 + 23:00) ----------------------------
+   Every card on the board is cut a little differently from the one next to it: its own lean, its own place
+   for the cut, its own band thickness and its own broken edge. The silhouette is still his traced K2
+   outline - only the cut edge and the lean move, by fractions of a percent of the card width. All of it
+   comes from ONE fixed seed, so the same board draws the same way on every render: VARIATION_SEED. */
+const VARIATION_SEED=20261207;
+function pathPoints(d){
+  const out=[], re=/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g; let m;
+  while((m=re.exec(d))) out.push([parseFloat(m[1]),parseFloat(m[2])]);
+  return out;
+}
+const K2_OUTER_PTS=pathPoints(K2_OUTER), K2_INNER_PTS=pathPoints(K2_INNER);
+function cardRnd(key){
+  let x=VARIATION_SEED>>>0;
+  const s=String(key);
+  for(let i=0;i<s.length;i++) x=Math.imul(x^s.charCodeAt(i),16777619)>>>0;
+  return function(){
+    x=(x+0x6D2B79F5)|0;
+    let t=Math.imul(x^(x>>>15),1|x);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+/* the traced outline, nudged along its own normal by a smooth two-harmonic wave: his shape, broken in a
+   different place on every card */
+function brokenPath(pts, amp, rnd){
+  const n=pts.length, p1=rnd()*6.2832, p2=rnd()*6.2832, p3=rnd()*6.2832;
+  const f1=2+Math.floor(rnd()*2), f2=5+Math.floor(rnd()*4), f3=9+Math.floor(rnd()*4);
+  let d="";
+  for(let i=0;i<n;i++){
+    const t=i/n;
+    const w=amp*(0.50*Math.sin(6.2832*f1*t+p1)+0.32*Math.sin(6.2832*f2*t+p2)+0.18*Math.sin(6.2832*f3*t+p3));
+    const a=pts[(i-1+n)%n], b=pts[(i+1)%n];
+    let nx=-(b[1]-a[1]), ny=(b[0]-a[0]);
+    const L=Math.hypot(nx,ny)||1; nx/=L; ny/=L;
+    const x=Math.min(99.98,Math.max(0.02,pts[i][0]+nx*w));
+    const y=Math.min(63.98,Math.max(0.02,pts[i][1]+ny*w));
+    d+=(i?" L":"M")+x.toFixed(2)+" "+y.toFixed(2);
+  }
+  return d+"Z";
+}
+const __cardVarCache=new Map();
+/* one set per card, keyed by the card's place on the board: the word face and the symbol face of the same
+   card share it, so the card keeps one shape when it turns over */
+function cardVars(key){
+  const k=String(key);
+  if(__cardVarCache.has(k)) return __cardVarCache.get(k);
+  const rnd=cardRnd("card:"+k);
+  const v={
+    tilt:  rnd()*5.6-2.8,          /* the whole card leans: +-2.8 degrees */
+    dx:    rnd()*1.7-0.85,         /* the cut sits well off-centre: +-0.85% of the card width */
+    dy:    rnd()*1.3-0.65,
+    /* k multiplies the field's 0.963 scale, so a SMALLER k means a WIDER cream band. The range sits on the
+       approved width (2026-12-07 23:10: he wants the frame thinner than the first pass, around the approved
+       4.11% or just under, and never as thin as the rim he rejected) */
+    k:     0.984+rnd()*0.010,
+    ampOut:0.35+rnd()*0.25,        /* how broken the outer silhouette is */
+    ampIn: 0.60+rnd()*0.40,        /* and the cut edge, which is where the break shows */
+    edge:  0.88+rnd()*0.24         /* the relief line heavier or lighter */
+  };
+  v.outer=brokenPath(K2_OUTER_PTS,v.ampOut,rnd);
+  v.inner=brokenPath(K2_INNER_PTS,v.ampIn,rnd);
+  v.tilt=+v.tilt.toFixed(2); v.dx=+v.dx.toFixed(2); v.dy=+v.dy.toFixed(2);
+  v.k=+v.k.toFixed(4); v.edge=+v.edge.toFixed(3);
+  __cardVarCache.set(k,v);
+  return v;
+}
+/* this card's cut, placed on the card: band thickness (k) about the centre, then the card's own offset */
+function innerXf(v, scale){
+  return "translate("+v.dx+" "+v.dy+") translate(50 32) scale("+(scale*v.k).toFixed(4)+") translate(-50 -32)";
+}
 const SYM_FIELD=CARD_CFG.fields||{red:"#7a1f26", blue:"#33506e", neutral:"#e7dcc0", assassin:"#141416"};
 const SYM_INK=CARD_CFG.ink||{red:"#f4eddb", blue:"#f4eddb", neutral:"#6a5a3a", assassin:"#f4eddb"};
 const SYM_TINT=CARD_CFG.tint||{red:"#d6a046", blue:"#cd963c", neutral:"#e1aa50", assassin:"#5a78aa"};
@@ -353,6 +424,47 @@ function creaseLines(seed,n,dark,light){
   }
   return s;
 }
+/* PAPER-7 (2026-12-07 23:54): Mohamed "ضيف texture الكروت والخربشة وخلافه، ويكون عشوائي من كارت للتاني".
+   Paper surface per card, generated from the card index so a card is identical on every render and its word face
+   and answer face carry the same marks: fine grain (feTurbulence composited with the card's own alpha, so it can
+   never paint a rectangle behind the torn edge), a few short scratches, specks and fibres, and a worn field edge.
+   Strength stays low so nothing fights the word or the K2 colour: grain 10% (6% on black), scratches 5-10%,
+   specks 5-11%. On the black field the marks are drawn light instead of dark, at half strength. */
+function texRnd(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function texLayers(i,color,uid,iT,outer,inner){
+  const r=texRnd((Math.imul(i+1,0x9e3779b1)^0x7f4a7c15)>>>0);
+  const onDark=color==="assassin";
+  const dark="#4a3520", light="#fff6e0";
+  const grain=onDark?".10":".20";
+  const bf=(0.78+r()*0.34).toFixed(2), tseed=Math.floor(r()*997);
+  let defs=`<defs><filter id="tg${uid}" x="-2%" y="-2%" width="104%" height="104%">`
+    +`<feTurbulence type="fractalNoise" baseFrequency="${bf}" numOctaves="3" seed="${tseed}"/>`
+    +`<feColorMatrix type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.28  0 0 0 0 0.19  0 0 0 ${onDark?"0.5":"0.9"} 0"/>`
+    +`<feComposite in2="SourceAlpha" operator="in"/></filter></defs>`;
+  let body=`<g pointer-events="none">`;
+  body+=`<path d="${outer}" fill="#000" filter="url(#tg${uid})" opacity="${grain}"/>`;
+  for(let k=0;k<6;k++){
+    const x=r()*92+4, y=r()*56+4, len=3+r()*7, a=(r()-.5)*1.0;
+    const x2=x+len*Math.cos(a), y2=y+len*Math.sin(a);
+    const op=((onDark?0.08:0.12)+r()*0.10).toFixed(3);
+    const w=(0.14+r()*0.14).toFixed(2);
+    body+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${onDark?light:dark}" stroke-width="${w}" opacity="${op}" stroke-linecap="round"/>`;
+  }
+  for(let k=0;k<4;k++){
+    const x=r()*90+5, y=r()*56+4, len=3+r()*5, a=r()*3.14;
+    const x2=x+len*Math.cos(a), y2=y+len*Math.sin(a), mx=(x+x2)/2+(r()-.5)*1.6, my=(y+y2)/2+(r()-.5)*1.6;
+    body+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${onDark?light:dark}" stroke-width="0.09" opacity="${(0.04+r()*0.03).toFixed(3)}"/>`;
+  }
+  const n=14+Math.floor(r()*9);
+  for(let k=0;k<n;k++){
+    const x=(r()*94+3).toFixed(1), y=(r()*58+3).toFixed(1), rad=(0.08+r()*0.14).toFixed(2);
+    body+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${onDark?light:dark}" opacity="${((onDark?0.06:0.10)+r()*(onDark?0.03:0.08)).toFixed(3)}"/>`;
+  }
+  const d1=(1.5+r()*2.5).toFixed(1), d2=(10+r()*24).toFixed(1), off=(r()*40).toFixed(1);
+  body+=`<g transform="${iT}"><path d="${inner}" fill="none" stroke="${onDark?light:dark}" stroke-width="0.30" opacity="${onDark?".06":".09"}" stroke-dasharray="${d1} ${d2}" stroke-dashoffset="${off}"/></g>`;
+  body+=`</g>`;
+  return defs+body;
+}
 function symbolFace(color, ref, i){
   const us="s"+(++__faceUid);
   const face=(color==="assassin")?"black":(color==="neutral")?"cream":color;
@@ -371,15 +483,18 @@ function symbolFace(color, ref, i){
   /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
      What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
      and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
-  const outer=K2_OUTER, inner=K2_INNER;   /* K2: traced, not generated */   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
+  /* K2: traced, not generated - then this card's own lean, cut and broken edge (cardVars) */
+  const v=cardVars("c"+i);
+  const outer=v.outer, inner=v.inner, iT=innerXf(v,K2_WORD_INNER_SCALE);
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-<defs><filter id="ssh${us}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".06"/></filter></defs>
+<defs><filter id="ssh${us}" x="-40%" y="-50%" width="180%" height="215%"><feDropShadow dx="0" dy="3.2" stdDeviation="2.2" flood-color="#5b4530" flood-opacity=".34"/></filter></defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${us})"/>
-<g transform="translate(50 32) scale(${K2_WORD_INNER_SCALE}) translate(-50 -32)">
+<g transform="${iT}">
 <path d="${inner}" fill="${field}"/>
 </g>
+${texLayers(i,color,us,iT,outer,inner)}
 </svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
 </div>`;
@@ -391,23 +506,31 @@ function symbolFace(color, ref, i){
    is therefore the traced K2 inner path scaled 0.963 about the card centre. */
 const K2_WORD_INNER_SCALE=0.963;
 let __faceUid=0;
-function wordFaceSvg(i){
+function wordFaceSvg(i,color){
+  color=color||"neutral";   /* the word face is drawn before CSS paints the field; the texture needs the colour */
   /* unique ids per render: the board draws a face more than once, and a duplicate clipPath id made Chrome resolve a
      detached one, so the paper image was not clipped and the whole card became a cream rectangle. */
   const u="w"+(++__faceUid);
-  const outer=K2_OUTER, inner=K2_INNER;   /* K2: traced, not generated */   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
+  /* K2: traced, not generated - then this card's own lean, cut and broken edge (cardVars) */
+  const v=cardVars("c"+i);
+  const outer=v.outer, inner=v.inner, iT=innerXf(v,K2_WORD_INNER_SCALE);
+  const rw=(a)=>+(a*v.edge).toFixed(3);   /* the relief follows the card's own edge weight */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
   return `<svg class="wordframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-<defs><clipPath id="wk${u}"><path d="${inner}"/></clipPath>
-<filter id="wsh${u}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
+<defs><clipPath id="wk${u}"><path d="${inner}" transform="${iT}"/></clipPath>
+<filter id="wsh${u}" x="-40%" y="-50%" width="180%" height="215%"><feDropShadow dx="0" dy="3.2" stdDeviation="2.2" flood-color="#5b4530" flood-opacity=".34"/></filter>
+<clipPath id="co${u}"><path d="${outer}"/></clipPath>
+<filter id="rb${u}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".32"/></filter>
 </defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${u})"/>
-<g transform="translate(50 32) scale(${K2_WORD_INNER_SCALE}) translate(-50 -32)">
+<g clip-path="url(#co${u})" pointer-events="none"><path d="${outer}" fill="none" stroke="#fffdf4" stroke-width="${rw(1.15)}" stroke-opacity=".70" transform="translate(.30 .30)" filter="url(#rb${u})"/><path d="${outer}" fill="none" stroke="#8a6a42" stroke-width="${rw(1.25)}" stroke-opacity=".20" transform="translate(-.38 -.38)" filter="url(#rb${u})"/></g>
+<g transform="${iT}">
 <path class="wfield" d="${inner}"/>
 </g>
-<g clip-path="url(#wk${u})" transform="translate(50 32) scale(${K2_WORD_INNER_SCALE}) translate(-50 -32)"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
+${texLayers(i,color,u,iT,outer,inner)}
+<g clip-path="url(#wk${u})" transform="${iT}"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
 ${hl(22)}${hl(42)}
 </svg>`;
 }
@@ -433,12 +556,13 @@ function layoutRules(card){
   const off=0.0286*fw*kx;
   const L=50.06;                           /* fixed: the reference's own line, 394 of its 787px card */
   const x1=50-L/2, x2=50+L/2, y1=21.57, y2=42.11;   /* 33.70% and 65.80% of the card height, re-measured off the mock */
+  svg.style.setProperty("--wrule-w",px.toFixed(3)+"px");   /* the coloured cards thin it from CSS (PAPER-8) */
   svg.querySelectorAll(".wrule,.wdot").forEach(n=>n.remove());
   const mk=(tag,attrs)=>{ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
     for(const k in attrs) n.setAttribute(k,attrs[k]); svg.appendChild(n); return n; };
   for(const y of [y1,y2]){
     mk("path",{d:"M"+x1.toFixed(2)+" "+y.toFixed(2)+" H"+x2.toFixed(2),"class":"wrule",
-               style:"stroke-width:"+px.toFixed(3)+";stroke-linecap:butt"});
+               style:"stroke-width:var(--wrule-w,"+px.toFixed(3)+");stroke-linecap:butt"});
     for(const x of [x1-off,x2+off]) mk("circle",{cx:x.toFixed(2),cy:y.toFixed(2),r:dotr.toFixed(3),"class":"wdot"});
   }
 }
@@ -485,6 +609,11 @@ function inkMetrics(word, text){
 /* Real ink above and below the baseline, in px. Canvas with the whole computed font stack (not just the first
    family) resolves the same font the card paints; if the numbers come back as an em box for a Latin word the cap
    height measured on the card is used instead. */
+/* CAP: the cap ink height as a fraction of the font size, taken from the rendered card (0.624 / 0.643 / 0.653 over
+   three words). The browser reports the em box from canvas measureText and from SVG getBBox here, not the ink, so
+   the ratio comes from the paint instead of being asked for. Declared at module scope: inkBox() uses it and used to
+   reference a CAP that only existed inside fitWord(), which threw on every Latin word when the canvas returned an em box. */
+const CAP=0.624;
 let __inkCtx=null;
 function inkBox(word, txt, fs, ar){
   const cs=getComputedStyle(word);
@@ -505,10 +634,6 @@ function fitWord(card){
      bigger there (14.72%), so Arabic keeps a width-based size of its own. Tracking stays 0.11em (H1 spec,
      Mohamed 2026-12-06 06:55). */
   const targetH=fw*0.0978;
-  /* CAP: the cap ink height as a fraction of the font size, taken from the rendered card (0.624 / 0.643 / 0.653 over
-     three words). The browser reports the em box from canvas measureText and from SVG getBBox here, not the ink, so
-     the ratio comes from the paint instead of being asked for. */
-  const CAP=0.624;
   let fs=ar?fw*(small?.125:.126):targetH/CAP;
   word.style.fontSize=fs+"px"; word.style.transform=""; word.style.webkitTextStroke=small?".35px currentColor":"";
   const maxW=fw*.86;   /* the word shrinks until it fits inside the card: his mock's longest word fills the field, it is
@@ -873,7 +998,9 @@ function renderGame(){
     for(let i=0;i<25;i++){
       const c=document.createElement("div");
       c.className="card"; c.dataset.index=i;
-      c.innerHTML='<div class="card-inner"><div class="face front">'+wordFaceSvg(i)+'<span class="word"><span class="wt"><i class="bl"></i></span></span></div><div class="face back"><span class="word"></span></div></div>';
+      /* the card's own lean from the same seed as its frame (Mohamed 2026-12-07: every card different) */
+      c.style.rotate=cardVars("c"+i).tilt+"deg";
+      c.innerHTML='<div class="card-inner"><div class="face front">'+wordFaceSvg(i,state.colors&&state.colors[i])+'<span class="word"><span class="wt"><i class="bl"></i></span></span></div><div class="face back"><span class="word"></span></div></div>';
       c.addEventListener("click",()=>pickCard(i));
       board.appendChild(c);
     }

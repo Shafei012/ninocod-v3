@@ -1,3 +1,4 @@
+@font-face{font-family:'Barlow Condensed';src:url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:'Barlow Condensed';src:url('fonts/barlow-condensed-latin-800-normal.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
 @font-face{font-family:'Inter';src:url('fonts/inter-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Inter';src:url('fonts/inter-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
@@ -39,7 +40,7 @@ body[data-turn=blue]::before{background:linear-gradient(90deg,transparent,var(--
 body[data-turn=red] .topbar, body[data-turn=blue] .topbar{border-bottom-color:transparent}
 
 .brand{
-  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:800;
+  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:600;
   font-size:clamp(34px,5vw,52px); letter-spacing:.06em; line-height:1;
 }
 html[lang="ar"] .brand{letter-spacing:0}
@@ -54,12 +55,12 @@ html[lang="ar"] .brand{letter-spacing:0}
 }
 .chip:hover{border-color:rgba(255,255,255,.4)}
 .chip.room{gap:10px;cursor:default}
-.chip.room small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
-.chip.room b{font-family:'Barlow Condensed','Cairo',sans-serif;font-weight:800;font-size:20px;letter-spacing:.14em;color:var(--gold)}
+.chip.room small{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
+.chip.room b{font-family:'Barlow Condensed','Cairo',sans-serif;font-weight:600;font-size:20px;letter-spacing:.14em;color:var(--gold)}
 html[lang="ar"] .chip.room small{letter-spacing:0}
 html[lang="ar"] .chip.room b{letter-spacing:.06em}
 .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.panel-head h2{font-family:'Barlow Condensed','Cairo',sans-serif;font-weight:800;font-size:24px;letter-spacing:.05em;text-transform:uppercase}
+.panel-head h2{font-family:'Barlow Condensed','Cairo',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;text-transform:uppercase}
 html[lang="ar"] .panel-head h2{font-family:'Cairo',sans-serif;letter-spacing:0;text-transform:none}
 .winner-card{box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .chip svg{vertical-align:-2px}
@@ -69,9 +70,9 @@ button{font:inherit}
 
 .turn-banner{
   width:100%; max-width:900px; text-align:center;
-  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:800;
+  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:600;
   font-size:clamp(22px,3.4vw,30px); text-transform:uppercase;
-  letter-spacing:.06em; color:var(--strip); text-shadow:0 2px 4px rgba(0,0,0,.45);
+  letter-spacing:.06em; color:var(--strip); text-shadow:0 2px 4px rgba(58,42,24,.45);
   padding:4px 12px;
 }
 html[lang="ar"] .turn-banner{font-family:'Cairo',sans-serif;letter-spacing:0;text-transform:none}
@@ -79,7 +80,7 @@ html[lang="ar"] .turn-banner{font-family:'Cairo',sans-serif;letter-spacing:0;tex
 .scorebar{display:flex;width:100%;max-width:900px;justify-content:space-between;align-items:center}
 .score{
   display:flex; align-items:baseline; gap:12px; padding:10px 22px; border-radius:14px;
-  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:800;
+  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:600;
   font-size:clamp(30px,4.5vw,44px); line-height:1; color:var(--strip);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 4px 10px rgba(0,0,0,.28);
 }
@@ -101,7 +102,7 @@ html[lang="ar"] .score small{letter-spacing:0}
 .panel input:focus{outline:2px solid var(--accent); outline-offset:1px}
 .panel select{
   background:var(--hairline); color:var(--ink); border:1px solid var(--hairline);
-  border-radius:10px; padding:12px 16px; font-weight:700;
+  border-radius:10px; padding:12px 16px; font-weight:500;
 }
 .panel select option{color:var(--word-ink)}
 
@@ -117,12 +118,12 @@ html[lang="ar"] .score small{letter-spacing:0}
 .clue-panel input:focus{outline:2px solid var(--accent); outline-offset:1px}
 .clue-panel select{
   background:var(--hairline); color:var(--ink); border:1px solid var(--hairline);
-  border-radius:10px; padding:12px 16px; font-weight:700;
+  border-radius:10px; padding:12px 16px; font-weight:500;
 }
 .clue-panel select option{color:var(--word-ink)}
 
 .btn{
-  border:0; border-radius:10px; padding:12px 20px; font-weight:700; cursor:pointer;
+  border:0; border-radius:10px; padding:12px 20px; font-weight:500; cursor:pointer;
   background:var(--accent); color:var(--accent-ink); font-size:15px;
   transition:transform 150ms var(--ease), background 150ms var(--ease);
 }
@@ -186,12 +187,12 @@ html[lang="ar"] .score small{letter-spacing:0}
 .card .word{
   display:block; width:88%; background:var(--strip); color:var(--word-ink);
   border-radius:4px; padding:4px 2px; text-align:center;
-  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:800;
+  font-family:'Barlow Condensed','Cairo',sans-serif; font-weight:600;
   font-size:clamp(13px,2.2vw,20px); letter-spacing:.04em; text-transform:uppercase;
   word-break:break-word; position:relative; z-index:1;
   box-shadow:0 1px 3px rgba(0,0,0,.22);
 }
-html[lang="ar"] .card .word{font-family:'Cairo',sans-serif;font-weight:800;letter-spacing:0;text-transform:none}
+html[lang="ar"] .card .word{font-family:'Cairo',sans-serif;font-weight:600;letter-spacing:0;text-transform:none}
 /* reveal motion, studied from Mohamed's reference video (2026-12-07) and his follow-up: the card turns over on its
    vertical axis (word face out, symbol face in at the halfway point), then lifts out of its cell, tips left, hangs for
    a beat and settles with a small overshoot. One animation drives the whole sequence so nothing can cut it short.
@@ -211,10 +212,10 @@ html[lang="ar"] .card .word{font-family:'Cairo',sans-serif;font-weight:800;lette
 }
 @keyframes sym-settle{0%,22%{opacity:0;scale:.5;translate:0 6%}38%{opacity:1;scale:1.18;translate:0 -2%}52%{scale:.97;translate:0 0}68%{scale:1.04}84%{scale:.99}100%{opacity:1;scale:1;translate:0 0}}
 @keyframes card-lift-shadow{
-  0%,18%{filter:drop-shadow(-3px 5px 6px rgba(0,0,0,.42))}
-  46%{filter:drop-shadow(-16px 24px 28px rgba(0,0,0,.55))}
-  76%{filter:drop-shadow(-13px 20px 24px rgba(0,0,0,.5))}
-  100%{filter:drop-shadow(-3px 5px 6px rgba(0,0,0,.42))}
+  0%,18%{filter:drop-shadow(-3px 5px 6px rgba(58,42,24,.42))}
+  46%{filter:drop-shadow(-16px 24px 28px rgba(58,42,24,.52))}
+  76%{filter:drop-shadow(-13px 20px 24px rgba(58,42,24,.48))}
+  100%{filter:drop-shadow(-3px 5px 6px rgba(58,42,24,.42))}
 }
 @keyframes assassin-shake{0%,100%{translate:0 0}20%{translate:-4px 0}40%{translate:4px 0}60%{translate:-3px 0}80%{translate:3px 0}}
 .card.pop{z-index:5}
@@ -254,7 +255,7 @@ body.spy .card:not(.revealed) .face-icon{display:none}
 .team-panel{flex:1;min-width:260px;background:rgba(0,0,0,.25);border:1px solid var(--hairline);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:12px}
 .team-panel.red{border-color:var(--red-text)}
 .team-panel.blue{border-color:var(--blue-text)}
-.team-title{font-family:'Barlow Condensed','Cairo',sans-serif;font-weight:800;font-size:20px;letter-spacing:.05em;text-transform:uppercase;text-align:center}
+.team-title{font-family:'Barlow Condensed','Cairo',sans-serif;font-weight:600;font-size:20px;letter-spacing:.05em;text-transform:uppercase;text-align:center}
 html[lang="ar"] .team-title{font-family:'Cairo',sans-serif;letter-spacing:0;text-transform:none}
 .team-panel.red .team-title{color:var(--red-on-dark)}
 .team-panel.blue .team-title{color:var(--blue-on-dark)}
@@ -267,7 +268,7 @@ html[lang="ar"] .team-title{font-family:'Cairo',sans-serif;letter-spacing:0;text
 .seat-ava{width:min(96px,24vw);height:min(96px,24vw);border-radius:50%;background:var(--hairline);box-shadow:0 4px 12px rgba(0,0,0,.35);border:2px solid var(--hairline)}
 .seat.active .seat-ava{border-color:var(--gold)}
 svg.seat-ava{fill:var(--ink-dim);padding:20px}
-.seat-role{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-dim)}
+.seat-role{font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-dim)}
 html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
 .seat-name{font-weight:600;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -380,15 +381,15 @@ html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
 .wp-cream{opacity:0}   /* no texture for now (Mohamed 2026-12-07): the field is the flat K2 colour */
 /* the role colour is only for the spymaster (and the end-of-match reveal); every other view shows the cream face */
 body.spy .card:not(.revealed)[data-color=red] .wp-cream,body.spy .card:not(.revealed)[data-color=blue] .wp-cream,body.spy .card:not(.revealed)[data-color=assassin] .wp-cream{opacity:0}
-body.spy .card:not(.revealed)[data-color=red] .wp-red,body.spy .card:not(.revealed)[data-color=blue] .wp-blue,body.spy .card:not(.revealed)[data-color=assassin] .wp-black{opacity:1}
+body.spy .card:not(.revealed)[data-color=red] .wp-red,body.spy .card:not(.revealed)[data-color=blue] .wp-blue,body.spy .card:not(.revealed)[data-color=assassin] .wp-black{opacity:0}   /* STYLE 1 (2026-12-07): the colour field is the flat K2 colour, no paper photo, no specks or creases */
 .card.endword[data-color=red] .wp-cream,.card.endword[data-color=blue] .wp-cream,.card.endword[data-color=assassin] .wp-cream{opacity:0}
-.card.endword[data-color=red] .wp-red,.card.endword[data-color=blue] .wp-blue,.card.endword[data-color=assassin] .wp-black{opacity:1}
+.card.endword[data-color=red] .wp-red,.card.endword[data-color=blue] .wp-blue,.card.endword[data-color=assassin] .wp-black{opacity:0}   /* STYLE 1: flat field here too */
 /* weathering on the word face: the paper photo carries its own creases, so the vector layers only
    show where the photo is off (spymaster view + end of match). Same recipe/widths as card_i(). */
 .wrule{fill:none;stroke:var(--rv-frame-edge,#b9a984);stroke-width:.3;opacity:1}
 .wdot{fill:var(--rv-frame-edge,#b9a984);opacity:1}
 .card .face.front .word{position:relative;z-index:2;display:block;width:auto;max-width:none;padding:0;background:transparent;box-shadow:none;border-radius:0;
-  color:var(--rv-word-ink,#352b1a);font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:700;line-height:1;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--rv-word-ink,#352b1a);font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:600;line-height:1;letter-spacing:.13em;text-transform:uppercase;
   white-space:nowrap;visibility:hidden;will-change:transform;
   /* No mask patch behind the word: Mohamed circled the flat field-coloured box it left on the
      paper (Telegram 65655054, 2026-12-06). The word sits straight on the parchment; the two
@@ -438,7 +439,7 @@ body.spy .card[data-color=red]:not(.revealed) .wrule,body.spy .card[data-color=b
 body.spy .card[data-color=red]:not(.revealed) .wdot,body.spy .card[data-color=blue]:not(.revealed) .wdot,body.spy .card[data-color=assassin]:not(.revealed) .wdot{fill:var(--rv-frame,#f0e6cf)}
 body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[data-color=blue]:not(.revealed) .face.front .word,body.spy .card[data-color=assassin]:not(.revealed) .face.front .word{color:var(--rv-ink,#ffe7d9)}
 /* revealed card: word caption under the symbol uses the theme word font (H1) */
-.card.revealed .face.back .word{font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:clamp(11px,1.4vw,14px);opacity:.95}
+.card.revealed .face.back .word{font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:600;letter-spacing:.10em;text-transform:uppercase;font-size:clamp(11px,1.4vw,14px);opacity:.95}
 .card.revealed .face.back .word:dir(rtl){font-family:'Noto Naskh Arabic','Cormorant Garamond',serif;letter-spacing:0;text-transform:none}
 /* post-reveal: word stays as a small parchment tag at the top, symbol shifts down */
 .card.revealed .face.back .word{display:none;position:absolute;z-index:4;top:7%;left:50%;transform:translateX(-50%);width:auto;max-width:84%;padding:.5px 7px 1px;background:var(--rv-frame,#f0e6cf) url('themes/engraver/paper/parchment.webp') center/cover;color:var(--rv-word-ink,#352b1a);border:1px solid var(--rv-rule,#8a7048);border-radius:3px 4px 3px 4px;box-shadow:0 1px 2px rgba(0,0,0,.55);font-size:clamp(8px,1.05vw,11px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1}
@@ -468,7 +469,7 @@ body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[d
 .card.revealed[data-peek] .card-under{opacity:1}
 .card.revealed .card-inner{transition:transform 500ms var(--ease),translate 420ms cubic-bezier(.2,.9,.25,1.15),rotate 420ms cubic-bezier(.2,.9,.25,1.15)}
 .card.revealed[data-peek] .face.back{translate:4% -92%;rotate:-4.5deg}
-.card.revealed[data-peek] .symwrap{filter:drop-shadow(0 8px 6px rgba(0,0,0,.4))}
+.card.revealed[data-peek] .symwrap{filter:drop-shadow(0 8px 6px rgba(58,42,24,.40))}
 
 /* end of match: unpicked cards stay on their WORD face, tinted with the exact same field colours as the symbol cards, for every role */
 .card.endword .face.front{border:0;background:none}
@@ -497,3 +498,179 @@ body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[d
 .card.k2 .wp,.card.k2 .word,.card.k2 .wt,.card.k2 .wrule,.card.k2 .wdot,.card.k2 .symink{display:none!important}
 .card.k2 .k2field{display:block!important}
 .k2field{display:none}
+
+/* ================= PAPER WORLD =================
+   Mohamed 2026-12-07 23:10: "البورد ياخد نفس الاتجاه والتصميم" - the board is not a flat dark panel
+   any more. It is a sheet of the same paper the cards are cut from: warm fill, a cut edge, a hairline
+   and the same grain. Every surface that shares the page (header chips, clue bar, game log, buttons,
+   score tabs, lobby panels) is made of that paper too, so nothing looks borrowed from another design.
+   The desk behind stays dark and warm, which is what keeps the paper reading as paper and keeps the
+   red / blue / black fields loud. All colours are the K2 ones already in the theme. */
+:root{
+  --bg:#181310;
+  --paper:#eadcbb; --paper-hi:#f4e8cc; --paper-lo:#dbc8a3;
+  --paper-line:#b9a984; --paper-ink:#2b2317; --paper-dim:#6a5a3a;
+  --ink:#f0e6cf; --ink-dim:#c3b498;
+  --hairline:rgba(240,230,207,.18);
+  --red:#7a1f26; --red-text:#7a1f26; --blue:#33506e; --blue-text:#33506e;
+  --strip:#fdf6e6; --bar:transparent;
+  --accent:#7a1f26; --accent-ink:#f4eddb;
+}
+/* the desk under the paper: warm dark wood, not the theme's navy. ui.css loads after this file, so the
+   design tokens are re-pointed here with html:root (higher specificity) and the page wash is set on
+   html body. Mohamed 2026-12-07 23:20: the black bands between the paper surfaces read as black edges. */
+html:root{
+  --desk:#3b2d1f; --desk-2:#463524; --desk-3:#54402b; --desk-4:#2a1f15;
+  --shade:#3a2a18; --shade-40:rgba(58,42,24,.40);
+}
+html body{
+  background:
+    radial-gradient(1100px 560px at 50% -140px, rgba(160,124,74,.26), transparent 64%),
+    radial-gradient(1200px 720px at 50% 120%, rgba(48,34,20,.30), transparent 62%),
+    linear-gradient(180deg,#5c4630,#4a3625) fixed;
+}
+/* ---- the board sheet: torn paper behind the grid, sized past the cards so the cut edge shows ---- */
+.board{position:relative}
+.board::before{
+  content:""; position:absolute; inset:-40px -20px -22px -20px; z-index:0; pointer-events:none;
+  background:linear-gradient(rgba(126,100,62,.30),rgba(126,100,62,.30)),
+             url('themes/engraver/cards/paper-cream.webp') center/cover,
+             linear-gradient(180deg,var(--paper-hi),var(--paper-lo));
+  -webkit-mask:url('assets/board-sheet.svg') center/100% 100% no-repeat;
+  mask:url('assets/board-sheet.svg') center/100% 100% no-repeat;
+  /* the sheet's shadow: wide and soft, offset down, and nothing tight against the cut edge - a 1px-offset
+     shadow was reading as a black line hugging the top and left of the paper (Mohamed 2026-12-07 23:31). */
+  filter:none;   /* no shadow on the silhouette: in the sliver above the torn edge it painted a dark
+                    band under the clue bar (Mohamed 2026-12-07 23:34). The lift is made by the soft
+                    shadow under the sheet's bottom edge only, below. */
+}
+.board::after{
+  content:""; position:absolute; left:-14px; right:-14px; bottom:-26px; height:30px; z-index:0; pointer-events:none;
+  background:radial-gradient(58% 100% at 50% 0%, rgba(58,42,24,.34), rgba(58,42,24,0) 72%);
+  filter:blur(9px);
+}
+.board .card{position:relative;z-index:1}
+
+/* ---- every other surface: the same paper, the same hairline, the same grain ---- */
+.panel,.clue-panel,.log,.team-panel,.seat,.winner-card{
+  background-color:var(--paper);
+  background-image:url('themes/engraver/cards/paper-cream.webp');
+  background-size:cover; background-position:center;
+  border:1px solid var(--paper-line); color:var(--paper-ink);
+  box-shadow:0 1px 0 rgba(96,74,46,.24), 0 8px 14px rgba(58,42,24,.20);
+}
+.panel-head h2,.panel .hint,.panel label,.log div b,.team-title,.seat b{color:var(--paper-ink)}
+.panel .hint,.log div,.seat small{color:var(--paper-dim)}
+.log{color:var(--paper-dim)}
+.log div b{color:var(--paper-ink)}
+.log div time{color:var(--paper-dim)}
+.log-head span{color:var(--ink)}
+.panel input[type=text],.clue-panel input[type=text]{
+  background:var(--paper-hi); color:var(--paper-ink); border:1px solid var(--paper-line);
+}
+.panel select,.clue-panel select{background:var(--paper-hi); color:var(--paper-ink); border:1px solid var(--paper-line)}
+.chip{
+  background-color:var(--paper-hi);
+  background-image:url('themes/engraver/cards/paper-cream.webp'); background-size:cover;
+  border:1px solid var(--paper-line); color:var(--paper-ink);
+  box-shadow:0 1px 0 rgba(96,74,46,.22), 0 6px 12px rgba(58,42,24,.26);
+}
+.chip:hover{border-color:#8a7048}
+.chip.room small{color:var(--paper-dim)}
+.chip.room b{color:#7a5a12}
+.chip.active{outline:2px solid var(--gold); outline-offset:1px}
+.btn{
+  background:var(--accent); color:var(--accent-ink);
+  border:1px solid #5c141b; box-shadow:0 1px 0 rgba(92,20,27,.45), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn.ghost{
+  background-color:var(--paper-hi);
+  background-image:url('themes/engraver/cards/paper-cream.webp'); background-size:cover;
+  color:var(--paper-ink); border:1px solid var(--paper-line);
+}
+.score{color:var(--strip); border:1px solid rgba(58,42,24,.35)}
+.score.red{background:var(--red)} .score.blue{background:var(--blue)}
+.turn-banner{color:var(--strip)}
+/* the home / lobby panels keep the same paper, so the game and the setup screens read as one set */
+#home-panel{color:var(--paper-ink)}   /* the logo itself sits on the dark desk, so it keeps the light ink */
+.panel.parch{background-color:var(--paper)}
+
+/* ================= CALMER TYPE =================
+   Mohamed 2026-12-07 23:20 (75724323): "الفونت لازم يبقى هادي شوية، وزنه ثقيل".
+   The theme ships one Cormorant Garamond cut (700) and one Naskh cut (700), so every heading, button,
+   chip and card word was the heaviest weight of the face. These two variable files add the lighter
+   cuts of the same faces - no typeface change, only less weight. Where the lighter cut thins a small
+   label, the tracking carries it instead of the weight. */
+@font-face{font-family:'Cormorant Garamond';src:url('fonts/cormorant-latin-var-normal.woff2') format('woff2');font-weight:300 600;font-style:normal;font-display:swap}
+@font-face{font-family:'Noto Naskh Arabic';src:url('fonts/naskh-arabic-var-normal.woff2') format('woff2');font-weight:300 600;font-style:normal;font-display:swap}
+.panel-head h2,.team-title,.winner-card h2,.btn,.btn.big,.btn.ghost{font-weight:500}
+.chip,.chip.room b{font-weight:600}
+.clue-live,.clue-live b{font-weight:600}
+.turn-banner{font-weight:600}
+.seat-name,.score b{font-weight:600}
+
+/* the small header buttons were still the theme's translucent navy chip: same paper as the rest */
+html body .chip.icon-btn,html body #leave-btn,html body #sound-btn,html body #copy-log,html body .topbar .chip,html body .chip.room{
+  background-color:var(--paper-hi);
+  background-image:url('themes/engraver/cards/paper-cream.webp'); background-size:cover;
+  border:1px solid var(--paper-line); color:var(--paper-ink);
+  box-shadow:0 1px 0 rgba(96,74,46,.22), 0 6px 12px rgba(58,42,24,.26);
+}
+html body .chip.icon-btn:hover,html body #leave-btn:hover,html body #sound-btn:hover,html body #copy-log:hover,html body .topbar .chip:hover{border-color:#8a7048}
+html body #room-badge.room{background-color:var(--paper-hi);background-image:url('themes/engraver/cards/paper-cream.webp');background-size:cover;border:1px solid var(--paper-line);color:var(--paper-ink);box-shadow:0 1px 0 rgba(96,74,46,.22), 0 6px 12px rgba(58,42,24,.26)}
+html body #room-badge.room small{color:var(--paper-dim)}
+html body #room-badge.room b{color:#7a5a12;font-weight:600}
+
+/* ================= CALMER INK =================
+   Mohamed 2026-12-07 23:31 (75777159): "الفونت خلي لونه اهدي شوية". The ink was near-black
+   (#2b2317 text, #352b1a card words, #2b2218 in ui.css) which reads hard on paper. These are
+   warm browns at the same value range: 8:1 or better on the card paper, and the cream ink on the
+   red field stays above 9:1, so nothing goes pale. Declared on body so it wins over the values
+   game.js writes on :root. */
+html body{
+  --rv-word-ink:#4a3a24;   /* word on the cream card face */
+  --rv-ink:#f2e6cd;        /* cream ink on the red / blue / black fields: 8.3 / 6.8 / 14.8 : 1 */
+  --paper-ink:#3d3020;     /* headings and text on every paper surface */
+  --paper-dim:#665738;   /* 5.2:1 on the paper, so secondary text stays readable */
+  --pink:#463723;          /* ui.css ink token: lobby headings, option labels */
+  --pink-dim:#6b5a3e;
+  --rv-neutral-ink:#5f5138;
+}
+
+/* ================= NO RIM BEHIND THE CARD =================
+   Mohamed 2026-12-07 23:38: the card carried a per-colour background image (themes/engraver/cards/
+   card-<colour>.webp) behind the SVG, and its edge painted a near-black hairline around every card -
+   on the cream cards too. The SVG draws the whole card (frame, field, rim), so the image is dropped. */
+html body .card .face.front,html body .card .face.back{background-image:none!important}
+
+/* ================= CARD LIFT (PAPER-6) =================
+   Mohamed 2026-12-07 23:53: "الكروت مفروض يبقى ليها ظل خفيف" - a shadow that is felt, not black.
+   The warm shadow was already inside the card SVG, but an svg root clips to its viewport (the card box), so
+   it never reached the sheet. overflow:visible lets it fall on the paper around every card, cream ones too.
+   The shadow itself (game.js, #ssh / #wsh) is #5b4530 at 30%, offset 2.3 down, blurred 3.1 - brown, not grey. */
+.symframe,.wordframe{overflow:visible}
+
+/* ================= SOFTER RULES (PAPER-8) =================
+   Mohamed 2026-12-08 00:49: "قلل حدة الخطين في الكروت الملونة". On a coloured field the two hairlines were the
+   card's own cream at full strength, so they read hard and bright. They are now a warm sand (#dcc39b) at 62%
+   with a stroke 16% thinner, so they sit back into the field without disappearing. The cream cards keep the
+   tone they already had - it was never the complaint - which also keeps the two kinds of card in the same family. */
+body.spy .card[data-color=red]:not(.revealed) .wrule,
+body.spy .card[data-color=blue]:not(.revealed) .wrule,
+body.spy .card[data-color=assassin]:not(.revealed) .wrule,
+.card.endword[data-color=red] .wrule,.card.endword[data-color=blue] .wrule,.card.endword[data-color=assassin] .wrule{
+  stroke:#dcc39b; stroke-opacity:.62;
+  /* PAPER-13 (2026-12-08 01:12): Mohamed looked at the last build and said the phone rule is the good one and PC
+     must match it, one visual identity at every size. PAPER-12's fixed 0.30 CSS px made the line 0.44% of a phone
+     card but only 0.17% of a PC card, so PC read thin and hard. The width is a share of the card again, set to the
+     phone's ratio: 0.30px on a 68px card = 0.441% of the card width = 0.441 viewBox units. --wrule-w is the 0.3
+     unit base, so the multiplier is 1.47 and the line keeps the phone's look on every card size. */
+  stroke-width:calc(var(--wrule-w,.3px) * 1.47);
+}
+body.spy .card[data-color=red]:not(.revealed) .wdot,
+body.spy .card[data-color=blue]:not(.revealed) .wdot,
+body.spy .card[data-color=assassin]:not(.revealed) .wdot,
+.card.endword[data-color=red] .wdot,.card.endword[data-color=blue] .wdot,.card.endword[data-color=assassin] .wdot{
+  fill:#dcc39b; fill-opacity:.62;
+}
+

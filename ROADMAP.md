@@ -609,3 +609,18 @@ carries the SYMBOL and the word stays on the cream card underneath.
 - Retargeted but not executed: rec_reveal, scen_shots, shots_assassin, shots_cmp, shots_cmp2, shots_reveal, shots_wf, tools/debug_v4.py.
 - Experiment scripts whose inputs were deleted (wordArt*, wordInk*, overview.py, oneCard.py, mk_orig_paper.py, mkbaker_h1.py reads wordCards6 only): they regenerate their own inputs or are dead; left for his review.
 - Old cartoon-avatar CSS (`.ava`, `.seat-ava`) is still in style.css/ui.css; left alone (design).
+
+## 2026-12-08 - paper world, card texture, one visual identity
+- PAPER-1..4: the board is a torn paper sheet on a warm desk (`assets/board-sheet.svg` mask), every panel, chip,
+  button, log and header shares that paper, the dark bands between surfaces are gone (the sheet's own 1px shadow was
+  the culprit) and the sheet now runs up under the clue bar. TYPE-1: variable Cormorant/Naskh at 500/600. INK-1:
+  warm brown ink (`#3d3020` text, `#4a3a24` card words, `#f2e6cd` cream on colour).
+- PAPER-5: the dark hairline around every card came from the per-colour `cards/card-<colour>.webp` background sitting
+  behind the SVG face; removed. PAPER-6: warm card shadow (`#5b4530` 34%, dy 3.2, blur 2.2) plus
+  `overflow:visible` on the card SVG, without which the shadow never left the card box.
+- PAPER-7/11: per-card paper texture - seeded grain, six short scratches, specks, fibres and a worn field edge, all
+  generated from the card index so a card is identical on every render and its two faces match.
+- PAPER-8: the two rules on coloured cards are sand `#dcc39b` at 62% instead of the cream frame colour.
+- PAPER-13: the rule width is a share of the card (0.441% of its width = 0.441 viewBox units) so PC and phone carry
+  the same line weight; cream cards keep `#b9a984` at full strength, as asked twice.
+- Registry with every version: /downloads/design-registry.md
