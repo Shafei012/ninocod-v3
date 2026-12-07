@@ -44,6 +44,15 @@
   "assassin-scorpion",
   "assassin-thorns"
  ],
+ "neutral_symbols": [
+  "teacup",
+  "oillamp",
+  "spool",
+  "seashell",
+  "bell",
+  "waxseal",
+  "thimble"
+ ],
  "fonts": {
   "Cormorant Garamond": "fonts/cormorant-latin-700.woff2",
   "Noto Naskh Arabic": "fonts/naskh-arabic-700.woff2"

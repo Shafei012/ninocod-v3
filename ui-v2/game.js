@@ -83,8 +83,18 @@ function makeGame(lang, pack, prevStyle, customWords){
     ...Array(7).fill("neutral"), "assassin"
   ]);
   const style = (prevStyle===undefined) ? Math.floor(Math.random()*STYLE_COUNT) : ((prevStyle + 1 + Math.floor(Math.random()*(STYLE_COUNT-1))) % STYLE_COUNT);
+  /* every card's symbol is fixed for the whole round and chosen by the card's colour:
+     the assassin card from the six black-card symbols, the neutral cards from the six quiet
+     things, and the red/blue cards from the shared 24 tool/object symbols. Fresh shuffle
+     each game, no repeat inside a colour while that colour's set lasts. */
   const icons=Array(25).fill(null);
-  icons[colors.indexOf("assassin")]=["r", ASSASSIN_SYMS[Math.floor(Math.random()*ASSASSIN_SYMS.length)]];
+  const aSet=shuffle(ASSASSIN_SYMS.slice()), nSet=shuffle(NEUTRAL_SYMS.slice()), tSet=shuffle(INK_ICONS.slice());
+  let ai=0, ni=0, ti=0;
+  colors.forEach((c,i)=>{
+    if(c==="assassin") icons[i]=["r", aSet[ai++ % aSet.length]];
+    else if(c==="neutral") icons[i]=["r", nSet[ni++ % nSet.length]];
+    else icons[i]=["r", tSet[ti++ % tSet.length]];
+  });
   return { style, pool:makePool(style), icons, words:pool, colors, revealed:Array(25).fill(false),
     startTeam, activeTeam:startTeam, activeRole:"spy",
     clue:null, guessesLeft:0, canEndGuessing:false, winner:null, winReason:null, deadline:null };
@@ -223,6 +233,9 @@ const THEME=(typeof window==="undefined")?{name:"none",base:"",symbols:"",paper:
 const INK_ICONS=(THEME.cfg&&THEME.cfg.symbol_list)||["book", "bottle", "box", "candle", "coin", "compass", "dividers", "envelope", "feather", "gem", "glasses", "hourglass", "inkwell", "key", "lighter", "locket", "magnifier", "map", "pen", "raven", "satchel", "scroll", "spyglass", "watch"];
 /* assassin (black card) symbol set: grim objects, one picked at random per game */
 const ASSASSIN_SYMS=(THEME.cfg&&THEME.cfg.assassin_symbols)||["assassin-skull","assassin-dagger","assassin-vial","assassin-snake","assassin-scorpion","assassin-thorns"];
+/* neutral (cream card) symbols: quiet things, seven of them so the seven neutral cards
+   each get a different one and nothing repeats inside a game. */
+const NEUTRAL_SYMS=(THEME.cfg&&THEME.cfg.neutral_symbols)||["teacup","oillamp","spool","seashell","bell","waxseal","thimble"];
 const STYLE_COUNT=ART_SETS.length+1; /* last style = raster ink set */
 function makePool(style){
   const svg=ART_SETS.map((A,s)=>A.map((_,k)=>[s,k]));
@@ -308,8 +321,12 @@ function symbolFace(color, ref, i){
   const face=(color==="assassin")?"black":(color==="neutral")?"cream":color;
   const k=(i*7+3)%6;
   let name=(ref && ref[0]==="r") ? ref[1] : null;
-  if(color==="assassin") name=(name && ASSASSIN_SYMS.indexOf(name)>=0) ? name : ASSASSIN_SYMS[i%ASSASSIN_SYMS.length];
-  if(!name || (INK_ICONS.indexOf(name)<0 && ASSASSIN_SYMS.indexOf(name)<0)) name=INK_ICONS[i%INK_ICONS.length];
+  const known=(nm)=>INK_ICONS.indexOf(nm)>=0||ASSASSIN_SYMS.indexOf(nm)>=0||NEUTRAL_SYMS.indexOf(nm)>=0;
+  if(!name || !known(name)){
+    name=(color==="assassin")?ASSASSIN_SYMS[i%ASSASSIN_SYMS.length]
+        :(color==="neutral")?NEUTRAL_SYMS[i%NEUTRAL_SYMS.length]
+        :INK_ICONS[i%INK_ICONS.length];
+  }
   return `<div class="symwrap">
 <img class="symframe" src="${THEME.base}cards/face-${face}-${k}.webp" alt="" draggable="false" decoding="async">
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
@@ -461,7 +478,6 @@ function hostApply(msg){
     s.revealed[i]=true; s.canEndGuessing=true;
     s.deadline = s.timer.on ? Date.now()+s.timer.ops*1000 : null;
     if(!s.icons) s.icons=Array(25).fill(null);
-    if(!s.icons[i]) s.icons[i]=(s.pool||[])[Math.min(s.revealed.filter(Boolean).length-1,23)]||null;
     const color=s.colors[i], word=s.words[i], me=s.activeTeam, opp=me==="red"?"blue":"red";
     if(color==="assassin"){
       s.phase="gameover"; s.winner=opp; s.winReason="assassin";

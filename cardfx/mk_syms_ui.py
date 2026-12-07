@@ -27,21 +27,52 @@ def paper_sym(o):
     rgb = rgb * .78 + paper * .22 * (rgb.mean(axis=2, keepdims=True) / 255)
     return Image.fromarray(np.dstack([rgb, a[..., 3]]).astype("uint8"), "RGBA")
 
+def src_parts(f):
+    """(ink density, greenness) from a white- or chroma-green-background engraving.
+    density: paper=255, ink=0, colour is rebuilt from it so no green fringe survives.
+    greenness: 1 on chroma-green paper, 0 on white paper and on white detail."""
+    a = np.asarray(Image.open(f"/downloads/muse-etch/{f}.png").convert("RGB")).astype("float32")
+    lum = a[..., 0] * .2126 + a[..., 1] * .7152 + a[..., 2] * .0722
+    gn = np.clip((a[..., 1] - np.maximum(a[..., 0], a[..., 2])) / 255.0, 0, 1)
+    return np.maximum(lum, gn * 255.0), gn
+
+def src_gray(f):
+    """Ink-density grayscale (paper=255, ink=0) from either a white-background or a
+    chroma-green-background engraving. Green background is keyed by saturation, so no
+    green fringe can survive: colour is rebuilt from this density map, never from the
+    source RGB. max(luminance, greenness) keeps white-background art byte-for-byte as
+    before while keying a green background to pure paper."""
+    return src_parts(f)[0]
+
 def build_clean(f):
     """build_obj() from sat.py + clean(): keep the object's own ink silhouette only."""
-    g = np.asarray(Image.open(f"/downloads/muse-etch/{f}.png").convert("L").resize((1000, 1000), Image.LANCZOS)).astype(float)
+    G, GN = src_parts(f)
+    g = np.asarray(Image.fromarray(G.astype("uint8")).resize((1000, 1000), Image.LANCZOS)).astype(float)
+    gn1k = np.asarray(Image.fromarray((GN * 255).astype("uint8")).resize((1000, 1000), Image.LANCZOS)).astype(float) / 255.0
     lab, n = ndi.label(g > 235)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     obj = ~np.isin(lab, list(edge)); obj = ndi.binary_opening(obj, iterations=1)
     l2, k = ndi.label(obj)
     if k > 1:
         sz = ndi.sum(obj, l2, range(1, k + 1)); obj = l2 == (1 + int(np.argmax(sz)))
+    # a large enclosed paper region is background showing through the object (the gap inside a
+    # coiled snake, the open middle of the wreath), not ink: key it out. Small enclosed regions
+    # stay, because those are the object's own white detail.
+    paper = g > 235
+    lp, npap = ndi.label(paper)
+    border = set(np.unique(np.concatenate([lp[0], lp[-1], lp[:, 0], lp[:, -1]]))) - {0}
+    if npap:
+        areas = ndi.sum(paper, lp, range(1, npap + 1))
+        big_holes = [i + 1 for i, a in enumerate(areas) if a > 5000 and (i + 1) not in border
+                     and float(gn1k[lp == i + 1].mean()) > 0.6]
+        if big_holes:
+            obj = obj & ~np.isin(lp, big_holes)
     obj = ndi.binary_closing(obj, iterations=3)
     # --- clean: the engraved cast shadow is a fan of long thin horizontal hatch lines
     # hanging off the object. Detect those lines, drop them, and protect the body so the
     # object's own horizontal engraving survives.
     strong = g < 150
-    g16 = np.asarray(Image.open(f"/downloads/muse-etch/{f}.png").convert("L")).astype(float)
+    g16 = G
     fan = ndi.binary_opening(g16 < 235, structure=np.ones((1, 60)))
     fan = np.asarray(Image.fromarray((fan * 255).astype("uint8")).resize((1000, 1000), Image.BILINEAR)) > 120
     fan = ndi.binary_dilation(fan, structure=np.ones((9, 9)))
