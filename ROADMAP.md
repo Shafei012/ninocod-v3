@@ -445,6 +445,17 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 word card - rules made visible, positions re-measured 2026-12-07
+- Re-measured his mock image-d131cee0.jpg at its own card size (490px): the two rules sit at 33.6-33.8% and
+  65.65-65.98% of the card height (the code had 34.15 / 65.85), so they moved to 33.70 / 65.80%.
+- Rule stroke now has a 1px floor. On the board card (170px wide) 0.34% of the width is 0.58px, which the browser
+  antialiases into a barely visible line; his reference card is 490px wide and shows the same proportion clearly.
+- Rule colour re-measured on the mock: 185,168,135 on paper 234,217,184 - which is the #b9a984 already in the build,
+  so the colour does not change.
+- Word ink re-measured at four thresholds: 9.16-9.63% of the card width for the Latin words and 14.5-14.9% for the
+  Arabic one, stable across thresholds 60-140. The 7.4-7.7% figure used earlier came from a clipped crop and was too
+  small; the build targets 9.4% Latin / 14.6% Arabic.
+
 ## Screenshot capture: the white frames were the capture path, not the site 2026-12-07
 - Every Playwright screenshot of the game screen came back pure white (mean 255) while the landing page captured fine.
   The board was painting the whole time: the compositor surface was not being captured in this environment.

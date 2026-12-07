@@ -418,11 +418,13 @@ function layoutRules(card){
   const wr=(wt||word)&&(wt||word).getBoundingClientRect();
   const fw=fr.width, kx=100/fw;
   /* everything scales with the card and nothing else: the same shape on the board card and the big card */
-  const px=Math.max(0.5,0.0034*fw)*kx;     /* 2026-12-07: mock measures ~0.49% of the card width; 0.34% + AA lands there */
+  const px=Math.max(1,0.0034*fw)*kx;       /* 2026-12-07: mock measures ~0.49% of the card width; 0.34% + AA lands there.
+                                              floor of 1px: on the board card (170px) 0.34% is 0.58px and the rule washes out,
+                                              while his reference card (490px) shows it clearly. */
   const dotr=Math.max(0.9,0.0057*fw)*kx;
   const off=0.0286*fw*kx;
   const L=50.06;                           /* fixed: the reference's own line, 394 of its 787px card */
-  const x1=50-L/2, x2=50+L/2, y1=21.86, y2=42.14;   /* 34.15% and 65.85% of the card height, from the mock */
+  const x1=50-L/2, x2=50+L/2, y1=21.57, y2=42.11;   /* 33.70% and 65.80% of the card height, re-measured off the mock */
   svg.querySelectorAll(".wrule,.wdot").forEach(n=>n.remove());
   const mk=(tag,attrs)=>{ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
     for(const k in attrs) n.setAttribute(k,attrs[k]); svg.appendChild(n); return n; };
