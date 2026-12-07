@@ -110,19 +110,41 @@ before it. This is the catch-up, taken from `git log` and each commit's own body
 - `7d2fe19` 04:25 - `shots_screens.py`: the mobile page joins the same browser context (BroadcastChannel does not cross
   contexts), plus element crops for the score bar and the sound toggle.
 
-## Word-card rules 2026-12-07 04:20-04:35
-- The two rules of the word card are now sized to the word, not to the inner frame. He marked the shape: the lines run
-  just past the word itself, with a small margin, and the end dots sit centred above and below it.
-- New `layoutRules(card)` in `ui-v2/game.js`: line span = the word's own box + `0.085 * card width` on each side, clamped
-  to 4..96 of the 100x64 viewBox (min span 18) so a long word cannot touch the frame; the two lines sit
-  `max(2px, 0.045 * card height)` above and below the word's ink. Stroke `1.05px` on the small board card / `1.9px` on the
-  enlarged peek card, dot radius `2.1px` (screen px, converted per card width), `stroke-linecap: round`.
-- The dots are placed at exactly the line ends (`cx = x1 / x2`), so there is no gap between the dot and the end of the line.
-- Same code runs for the board card (`fitWord`), the enlarged card and the face under the peek lift (`ensureUnder`, with a
-  `requestAnimationFrame` re-run after the clone lays out), so short and long words share one geometry.
-- `e600af2` (rules + dots drawn on every unrevealed board card, hidden on reveal) is the commit this builds on.
-- Commit: `bab7bbd` (game.js). Checks: `test_round.py` full round PASSED, `test_game_v3.py` cycle / assassin+ar / assets PASSED; captures
-  `_rule-short.png` (ثوم) and `_rule-long.png` (ساكسفون) at dsf 4 via `rulecheck3.py`.
+## Word-card rules 2026-12-07 (FINAL, decided 04:36)
+He rejected the first two attempts and sent his own reference card (`image-39802cb9.jpg`, card 787px wide, four cards:
+BAKER, SAXOPHONE, TORCH, أسطرلاب). The final geometry was measured off that image's pixels and is now the reference:
+
+- **The line is ONE fixed length on every card** - short word or long, never taken from the word's width. 50.06% of the
+  card width (394px of 787), centred. BAKER, SAXOPHONE, TORCH and أسطرلاب all carry the identical line in his image.
+- **The end dot is detached from the line** by a small gap: dot centre 2.86% of the card width outside the line end
+  (22.5px), dot radius 0.57% (4.5px), so the gap between the line end and the dot's edge is 2.29% (18px). Round dot,
+  square line end.
+- **The line is a light hairline**: stroke 0.26% of the card width (~2px), in the frame-edge ink `#b9a984` (already the
+  `.wrule` colour) - not the heavier 1.05/1.9px it had.
+- **Fixed heights**: the two lines sit at 0.332 and 0.661 of the card height (21.25 and 42.30 of the 100x64 viewBox), the
+  word optically centred between them, so the two lines stay symmetrical on every card.
+- Everything is expressed as a fraction of the card width and height, so the board card and the big card are the same
+  shape at different scales - only the scale changes. The only floors are 0.5px stroke and 0.9px dot radius, which stop
+  a sub-pixel stroke vanishing on the small card.
+- Code: `layoutRules(card)` in `ui-v2/game.js`, called from `fitWord` (board card), from the big card, and from
+  `ensureUnder` (the face under the peek lift, with a `requestAnimationFrame` re-run after the clone lays out).
+  `wordFaceSvg` keeps placeholder rules that `layoutRules` replaces on the first fit.
+- Commit: `1442af8` (game.js) + the roadmap line. Checks: `test_round.py` FULL ROUND PASSED, `test_game_v3.py`
+  CYCLE / ASSASSIN+AR / ASSETS PASSED. Captures at dsf 4 via `rulecheck3.py`: `_rule-short.png` (برج),
+  `_rule-long.png` (حمار وحشي), `_rule-vs-ref.png` (his card above ours, short and long).
+
+### Superseded history (kept so the reversals are on record)
+- `166b134` 02:43 - the rules ran the full inner frame (3.5..96.5) with the dot ON each line end.
+- `bab7bbd` 04:35 - the rules were sized to the word (word + 8.5% each side) with the dot flush on the line end. He
+  rejected it: the dot must be **detached**, and the length must be **fixed**, not word-relative.
+
+## Rules for changing this build (from Mohamed, 2026-12-07)
+- **Read `ROADMAP.md` in full before any change.** What is agreed and pushed here is the reference; the agent's own
+  reading of the moment is not. No working from memory of what it thought it decided.
+- **Anything agreed and pushed is not changed again on the agent's own initiative.** A change happens only when Mohamed
+  asks for it by name.
+- Every finished piece is committed and pushed at once, one commit per change with a clear message, and its hash is
+  reported. Every change gets a line in this file (date + what changed + the commit), written with the commit.
 
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
