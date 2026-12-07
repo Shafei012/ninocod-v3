@@ -450,3 +450,10 @@ body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[d
 /* relic-print: flat printed ink, no 3D shadow */
 [data-theme="relic-print"] .symink,[data-theme="relic-print"] .symink.on-light,[data-theme="relic-stamp"] .symink,[data-theme="relic-stamp"] .symink.on-light,[data-theme="relic-gild"] .symink,[data-theme="relic-gild"] .symink.on-light,[data-theme="relic-wash"] .symink,[data-theme="relic-wash"] .symink.on-light,[data-theme="relic-flat"] .symink,[data-theme="relic-flat"] .symink.on-light{filter:none}
 [data-theme="relic-print"] .card.revealed[data-peek] .symwrap{filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+
+/* online rooms: per-player connection / ready chips in the lobby (2026-12-07) */
+.pstat{font-size:11px;line-height:1.5;padding:1px 7px;border-radius:9px;border:1px solid currentColor;margin-inline-start:6px;opacity:.9;white-space:nowrap}
+.pstat.ok{color:#4f7a4a}
+.pstat.wait{color:#8a7048}
+.pstat.off{color:#a33}
+.row.lrow{display:flex;gap:10px;justify-content:center;align-items:center;margin:10px 0 2px}

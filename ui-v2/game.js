@@ -27,7 +27,12 @@ const STR = {
     gamelog:"game log", copy:"copy", copied:"log copied",
     confirm_hint:"tap the card again to confirm", err_custom:"add at least 25 words for a custom pack",
     log_timeout:"time up for {team}, turn passes", log_rejoin:"{name} reconnected",
-    reconnected:"back in the room"
+    reconnected:"back in the room",
+    ready:"ready", not_ready:"not ready", offline:"offline", ready_btn:"i am ready", unready_btn:"cancel ready",
+    log_dc:"{name} lost connection", host_left:"the host left, the room is closed",
+    err_room_full:"the room is full (8 players)", err_code_taken:"that code is taken, try again",
+    err_net:"network problem, try again", err_room_notfound:"no room with that code", invite:"invite link", copied_link:"invite link copied",
+    wait_ready:"every seated player has to be ready", link_hint:"send this link to your players"
   },
   ar: {
     tagline:"لعبة فرق لتخمين الكلمات",
@@ -53,7 +58,12 @@ const STR = {
     gamelog:"سجل اللعب", copy:"نسخ", copied:"تم النسخ",
     confirm_hint:"اضغط البطاقة مرة أخرى للتأكيد", err_custom:"يلزم 25 كلمة على الأقل للميدان",
     log_timeout:"انتهى وقت الفريق {team}، وانتقل الدور", log_rejoin:"{name} عاد",
-    reconnected:"عدتَ إلى الغرفة"
+    reconnected:"عدتَ إلى الغرفة",
+    ready:"جاهز", not_ready:"مش جاهز", offline:"غير متصل", ready_btn:"أنا جاهز", unready_btn:"إلغاء الجاهزية",
+    log_dc:"{name} فقد الاتصال", host_left:"المضيف خرج، والغرفة اتقفلت",
+    err_room_full:"الغرفة كاملة (8 لاعبين)", err_code_taken:"الكود محجوز، جرّب تاني",
+    err_net:"مشكلة في الشبكة، جرّب تاني", err_room_notfound:"مفيش غرفة بالكود ده", invite:"لينك الدعوة", copied_link:"تم نسخ لينك الدعوة",
+    wait_ready:"لازم كل لاعب على مقعد يكون جاهز", link_hint:"ابعت اللينك ده للاعبين"
   }
 };
 
@@ -62,6 +72,12 @@ const $ = s => document.querySelector(s);
 let playerId = sessionStorage.getItem("ninocod-tab-id");
 if(!playerId){ playerId = Math.random().toString(36).slice(2,10); sessionStorage.setItem("ninocod-tab-id", playerId); }
 let chan = null, isHost = false, state = null, myName = "";
+/* online rooms: netMode "local" is the original one-browser bus, "p2p" is PeerJS around the host */
+let netMode = "local", hostTokens = {}, hostJoinTokens = {}, hostSkew = 0, skewSamples = [];
+const MAX_PLAYERS = 8;
+function tokenKey(code){ return "ninocod-token-"+code; }
+function loadToken(code){ try{ return localStorage.getItem(tokenKey(code))||null; }catch(e){ return null; } }
+function saveToken(code,tk){ try{ if(tk) localStorage.setItem(tokenKey(code),tk); }catch(e){} }
 
 const UI_LANG = "ar"; // ui-v2: chrome is Arabic (RTL); the language chips pick the word list only
 function t(key, vars){
@@ -490,12 +506,20 @@ function hostApply(msg){
     const p = s.players[msg.id]; if(!p || s.phase!=="lobby") return;
     for(const id in s.players){ const q=s.players[id]; if(id!==msg.id && q.team===msg.team && q.role===msg.role && msg.role!=="spec") return; }
     p.team = msg.team; p.role = msg.role;
+  } else if(msg.type==="ready"){
+    const p=s.players[msg.id]; if(!p) return;
+    p.ready=!!msg.value;
   } else if(msg.type==="start"){
     if(s.phase!=="lobby") return;
     for(const team of ["red","blue"]){
       const rs = Object.values(s.players).some(p=>p.team===team&&p.role==="spy");
       const ro = Object.values(s.players).some(p=>p.team===team&&p.role==="ops");
       if(!rs||!ro){ sendError("need_players"); return; }
+    }
+    /* online rooms: nobody starts while a seated player is still not ready (the host is implicitly ready) */
+    if(netMode==="p2p"){
+      const notReady=Object.entries(s.players).some(([id,q])=>q.team&&q.role&&id!==playerId&&!q.ready);
+      if(notReady){ sendError("wait_ready"); return; }
     }
     Object.assign(s, makeGame(s.lang, s.pack, s.style, s.customWords), {phase:"game"});
     s.deadline = s.timer.on ? Date.now()+s.timer.spy*1000 : null;
@@ -566,14 +590,37 @@ function hostTick(){
   broadcastState(); render();
 }
 setInterval(hostTick, 500);
+/* What one player is allowed to see. The spymaster sees the whole board; an operative or a spectator only gets
+   the colour of cards that are already revealed, and the symbol of a revealed card. The finished board is public
+   again so the end-of-round colours read the same for everyone. */
+function stateFor(id){
+  const s=state, p=s.players&&s.players[id];
+  const seesBoard = (p && p.role==="spy") || s.phase==="gameover";
+  const out=Object.assign({}, s);
+  if(!seesBoard){
+    out.colors=s.colors.map((c,i)=> s.revealed[i] ? c : null);
+    out.icons=(s.icons||[]).map((ic,i)=> s.revealed[i] ? ic : null);
+  }
+  out.players={};
+  for(const k in s.players){ const q=s.players[k];
+    out.players[k]={ name:q.name, team:q.team, role:q.role, sym:q.sym, ready:!!q.ready, connected:q.connected!==false };
+  }
+  return out;
+}
 function broadcastState(){
-  if(chan) chan.postMessage({type:"state", hid:playerId, state});
+  if(chan && isHost && netMode==="p2p"){
+    const now=Date.now();
+    for(const id in state.players){
+      if(state.players[id].connected===false) continue;
+      chan.sendTo(id, {type:"state", hid:playerId, state:stateFor(id), hostNow:now});
+    }
+  } else if(chan) chan.broadcast({type:"state", hid:playerId, state});
   if(isHost && state){ try{
     localStorage.setItem("ninocod-state-"+state.code, JSON.stringify(state));
     localStorage.setItem("ninocod-host-"+state.code, "1");
   }catch(e){} }
 }
-function broadcast(m){ if(chan) chan.postMessage(m); }
+function broadcast(m){ if(chan) chan.broadcast(m); }
 function sendError(key){ toast(key); broadcast({type:"error", key}); // the host's own tab must see the toast too
 }
 
@@ -583,16 +630,18 @@ function send(m){
   if(isHost){ hostApply(m); return; }
   if(!chan) return;
   pendingSince = Date.now();
-  chan.postMessage(m);
+  chan.send(m);
+  /* host election is a tabs-in-one-browser idea only: online the host leaving closes the room */
+  if(netMode!=="local") return;
   setTimeout(()=>{
     if(!isHost && pendingSince && lastStateAt < pendingSince) startElection(null);
   }, 2500);
 }
 function startElection(theirId){
-  if(electing || isHost || !chan) return; // state is NOT required to call the vote, only to win it
+  if(electing || isHost || !chan || netMode!=="local") return; // state is NOT required to call the vote, only to win it
   electing = true; electCands = new Set([playerId]);
   if(theirId) electCands.add(theirId);
-  chan.postMessage({type:"elect", id:playerId});
+  chan.broadcast({type:"elect", id:playerId});
   const myElect = electCands;
   setTimeout(()=>{
     electing = false;
@@ -636,7 +685,9 @@ function renderLobby(){
   $("#players-list").innerHTML = Object.entries(state.players).map(([id,p])=>{
     const seat = p.team ? `${teamName(p.team)} · ${p.role?t(p.role):t("spectate")}` : t("spectate");
     const host = (isHost && id===playerId) ? ` <span class="host">(${t("host_badge")})</span>` : "";
-    return `<div class="prow">${medalHtml(id, p.team, "sm")}<span class="pname">${escapeHtml(p.name||"?")}</span>${host}<span class="pseat">${seat}</span></div>`;
+    const online = (netMode==="p2p" && p.connected===false) ? ` <span class="pstat off">${t("offline")}</span>` : "";
+    const ready = (netMode==="p2p" && p.team) ? ` <span class="pstat ${p.ready?"ok":"wait"}">${p.ready?t("ready"):t("not_ready")}</span>` : "";
+    return `<div class="prow">${medalHtml(id, p.team, "sm")}<span class="pname">${escapeHtml(p.name||"?")}</span>${host}${ready}${online}<span class="pseat">${seat}</span></div>`;
   }).join("");
   for(const team of ["red","blue"]){
     $(`#title-${team}`).textContent = teamName(team);
@@ -673,6 +724,15 @@ function renderLobby(){
   }
   $("#start-btn").style.display = isHost ? "" : "none";
   $("#waiting-host").style.display = isHost ? "none" : "";
+  /* online rooms only: the host gets an invite link, everyone else a ready toggle once seated */
+  const ib=$("#invite-btn"); if(ib) ib.style.display = (netMode==="p2p" && isHost) ? "" : "none";
+  const rb=$("#ready-btn");
+  if(rb){
+    const p0=me();
+    const show = netMode==="p2p" && !isHost && p0 && p0.team && state.phase==="lobby";
+    rb.style.display = show ? "" : "none";
+    rb.textContent = (p0 && p0.ready) ? t("unready_btn") : t("ready_btn");
+  }
   const ts=$("#timer-select");
   if(ts){
     ts.value = (state.timer && state.timer.on) ? (state.timer.spy+"/"+state.timer.ops) : "off";
@@ -729,7 +789,7 @@ function renderGame(){
     const wasRevealed = c.classList.contains("revealed");
     setFrontWord(c, state.words[i]);
     c.querySelectorAll(".face.back .word").forEach(w=>w.textContent = state.words[i]);
-    c.dataset.color = state.colors[i];
+    c.dataset.color = state.colors[i] || "";   /* a hidden colour stays empty for operatives and spectators */
     c.className = "card"+(rev?" revealed "+state.colors[i]:"")+((over && !rev)?" endword":"");
     c.classList.toggle("pending", pendingPick===i && !rev);
     if(rev && !wasRevealed){
@@ -791,7 +851,8 @@ function renderTimer(){
   if(!el || !state) return;
   const on = state.phase==="game" && state.timer && state.timer.on && state.deadline;
   if(!on){ el.style.display="none"; return; }
-  const left=Math.max(0, Math.ceil((state.deadline-Date.now())/1000));
+  /* the host owns the clock: remaining time is measured on the host's clock, never a local countdown */
+  const left=Math.max(0, Math.ceil((state.deadline-(Date.now()+hostSkew))/1000));
   el.style.display="";
   el.textContent = Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
   el.className = "timer-pill"+(left<=10?" danger":(left<=30?" warn":""));
@@ -868,34 +929,112 @@ function toast(key){ play("error"); const el=$("#err"); el.textContent=t(key); e
 /* ---------- wire up ---------- */
 function openChannel(code){
   if(chan) chan.close();
-  chan = new BroadcastChannel("ninocod-"+code);
-  chan.onmessage = ev=>{
-    const m=ev.data;
-    if(m.type==="state"){
-      if(isHost && m.hid && m.hid!==playerId){
-        // two live hosts (old host revived after a migration): the newer state wins, ties go to the smaller id
-        const myV = state ? state.v|0 : 0, theirV = m.state ? m.state.v|0 : 0;
-        if(theirV > myV || (theirV===myV && m.hid < playerId)){
-          isHost=false; try{localStorage.removeItem("ninocod-host-"+m.state.code);}catch(e){}
-        } else return; // I remain the authority
-      }
-      lastStateAt=Date.now(); pendingSince=0;
-      const wasIn = state && state.players && state.players[playerId];
-      const old=state; state=m.state;
-      if(old && old.v!==state.v) pendingPick=null;
-      sfxTransition(old,state); render();
-      // a state that does not include us (e.g. our join went to a dead host) gets a re-join
-      if(!wasIn && myName && !(state.players && state.players[playerId])) send({type:"join",id:playerId,name:myName});
+  netMode = (window.Net && window.Net.mode) ? window.Net.mode() : "local";
+  if(!window.Net){ chan = null; return; }
+  chan = Net.open({
+    code: code,
+    host: isHost,
+    name: myName,
+    token: loadToken(code),
+    sym: mySymChoice(),
+    seat: readSeat(code),
+    onMessage: netMessage,
+    onHello: hostHello,
+    onJoined: hostJoined,
+    onPeer: netPeer,
+    onHostLost: netHostLost,
+    onError: key=>toast(key)
+  });
+}
+
+/* one incoming message, from either transport. In p2p the transport has already stamped msg.id with the
+   authenticated player, so a client cannot act as somebody else. */
+function netMessage(m, fromId){
+  if(!m) return;
+  if(m.type==="state"){
+    if(isHost && netMode==="local" && m.hid && m.hid!==playerId){
+      const myV = state ? state.v|0 : 0, theirV = m.state ? m.state.v|0 : 0;
+      if(theirV > myV || (theirV===myV && m.hid < playerId)){
+        isHost=false; try{localStorage.removeItem("ninocod-host-"+m.state.code);}catch(e){}
+      } else return;
     }
-    else if(m.type==="elect" && !isHost){ if(electing) noteCandidacy(m.id); else startElection(m.id); }
-    else if(m.type==="error"){ toast(m.key); }
-    else if(isHost) hostApply(m);
-    else if(m.type==="ping"){ send({type:"join",id:playerId,name:myName}); const p=me(); if(p&&p.team&&state&&state.phase==="lobby") send({type:"seat",id:playerId,team:p.team,role:p.role}); }
-  };
+    if(typeof m.hostNow==="number"){
+      skewSamples.push(m.hostNow - Date.now());
+      if(skewSamples.length>8) skewSamples.shift();
+      hostSkew = Math.min(...skewSamples);
+    }
+    lastStateAt=Date.now(); pendingSince=0;
+    if(!lastBeat) lastBeat=Date.now();
+    const wasIn = state && state.players && state.players[playerId];
+    const old=state; state=m.state;
+    if(old && old.v!==state.v) pendingPick=null;
+    sfxTransition(old,state); render();
+    if(!wasIn && myName && !(state.players && state.players[playerId]) && netMode==="local")
+      send({type:"join",id:playerId,name:myName});
+  }
+  else if(m.type==="welcome"){
+    playerId=m.id;
+    try{ sessionStorage.setItem("ninocod-tab-id", playerId); }catch(e){}
+    saveToken(m.code||(state&&state.code), m.token);
+  }
+  else if(m.type==="elect" && !isHost && netMode==="local"){ if(electing) noteCandidacy(m.id); else startElection(m.id); }
+  else if(m.type==="error"){ toast(m.key); }
+  else if(m.type==="beat"){ lastBeat=Date.now(); }
+  else if(isHost) hostApply(m);
+  else if(m.type==="ping"){ send({type:"join",id:playerId,name:myName}); const p=me(); if(p&&p.team&&state&&state.phase==="lobby") send({type:"seat",id:playerId,team:p.team,role:p.role}); }
+}
+
+/* host side of a p2p hello: the token decides who you are, never the name. */
+function hostHello(info){
+  if(!state) return null;
+  let id = info.token ? hostTokens[info.token] : null;
+  if(!id || !state.players[id]){
+    if(Object.keys(state.players).length >= MAX_PLAYERS) return null;
+    id = Math.random().toString(36).slice(2,10);
+  }
+  let tk = info.token;
+  if(!tk || hostTokens[tk]!==id){
+    tk = Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+  }
+  hostTokens[tk]=id;
+  hostApply({type:"join", id, name:info.name, seat:info.seat, sym:info.sym});
+  const p=state.players[id]; if(p){ p.connected=true; }
+  hostJoinTokens[id]=tk;
+  return id;
+}
+/* runs once the connection is registered, so the welcome can actually reach the player */
+function hostJoined(id){
+  if(!state) return;
+  const tk=hostJoinTokens[id]; delete hostJoinTokens[id];
+  if(tk) chan.sendTo(id, {type:"welcome", id, code:state.code, token:tk});
+  broadcastState(); render();
+}
+
+/* a player's connection came up or went down */
+function netPeer(id, up){
+  const p = state && state.players[id]; if(!p) return;
+  if(up){ p.connected=true; p.ready=false; }
+  else { p.connected=false; pushLog(state, t("log_dc",{name:p.name||"?"}), id); }
+  broadcastState(); render();
+}
+
+/* a quiet beat from the host: if it stops, the room is gone (a closed tab can take a while to surface) */
+let lastBeat = 0;
+setInterval(()=>{
+  if(netMode!=="p2p" || !state) return;
+  if(isHost){ broadcast({type:"beat", t:Date.now()}); }
+  else if(lastBeat && Date.now()-lastBeat > 9000){ lastBeat=0; netHostLost(); }
+}, 2500);
+
+/* online there is no migration: the host going away ends the room (Shafei, 04:49) */
+function netHostLost(){
+  if(netMode!=="p2p") return;
+  toast("host_left");
+  setTimeout(()=>{ try{ location.href=location.pathname; }catch(e){} }, 2600);
 }
 function genCode(){ const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<4;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
 
-window.ninocod = { get state(){return state;}, get playerId(){return playerId;}, get isHost(){return isHost;}, play, render, makePool, symbolFace };
+window.ninocod = { get state(){return state;}, get playerId(){return playerId;}, get isHost(){return isHost;}, get netMode(){return netMode;}, play, render, makePool, symbolFace, send };
 
 /* browsers block audio until a user gesture: warm every sound on the first pointerdown */
 let audioUnlocked = false;
@@ -947,7 +1086,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     myName=name; localStorage.setItem("ninocod-nick",name);
     isHost=false; openChannel(code);
     send({type:"join",id:playerId,name,seat:readSeat(code),sym:mySymChoice()});
-    chan.postMessage({type:"ping"});
+    send({type:"ping"});
     history.replaceState(null,"","?room="+code);
     play("lobby");
     setTimeout(()=>{ if(!state) toast("err_code"); },1500);
@@ -957,6 +1096,20 @@ document.addEventListener("DOMContentLoaded",()=>{
     $(`#seat-${team}-${role}`).addEventListener("click",()=>{ play("select"); saveSeat({team,role}); send({type:"seat",id:playerId,team,role}); });
   }
   $("#start-btn").addEventListener("click",()=>send({type:"start",id:playerId}));
+  const rb=$("#ready-btn");
+  if(rb) rb.addEventListener("click",()=>{
+    const p=me(); const v=!(p&&p.ready);
+    play("select"); send({type:"ready",id:playerId,value:v});
+  });
+  const ib=$("#invite-btn");
+  if(ib) ib.addEventListener("click",()=>{
+    const code=(state&&state.code)||"";
+    const link=location.origin+location.pathname+"?room="+code+(netMode==="p2p"?"&net=p2p":"");
+    play("copy");
+    const done=()=>toast("copied_link");
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done,done);
+    else done();
+  });
   $("#pack-select").addEventListener("change",()=>{
     const custom=$("#pack-select").value==="custom";
     $("#custom-row").style.display = custom ? "" : "none";
@@ -1002,7 +1155,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     } else if(savedNick){
       myName=savedNick; isHost=false; openChannel(urlCode);
       send({type:"join",id:playerId,name:myName,seat:readSeat(urlCode),sym:mySymChoice()});
-      chan.postMessage({type:"ping"});
+      send({type:"ping"});
       setTimeout(()=>{ if(!state) toast("err_code"); },1500);
     }
   }
@@ -1013,6 +1166,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(state) try{
       localStorage.removeItem("ninocod-state-"+state.code);
       localStorage.removeItem("ninocod-host-"+state.code);
+      localStorage.removeItem(tokenKey(state.code));
     }catch(e){}
     if(chan) chan.close(); chan=null; state=null; isHost=false;
     history.replaceState(null,"","?");
