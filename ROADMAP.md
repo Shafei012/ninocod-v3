@@ -445,6 +445,17 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## Screenshot capture: the white frames were the capture path, not the site 2026-12-07
+- Every Playwright screenshot of the game screen came back pure white (mean 255) while the landing page captured fine.
+  The board was painting the whole time: the compositor surface was not being captured in this environment.
+- Capture the game screen through CDP `Page.captureScreenshot` with `fromSurface:false` instead of
+  `page.screenshot()`; that returns the real frame. `qa_live_board.py` takes a plain, uninjected board shot this way.
+- The harness also needed: `--disable-dev-shm-usage` (a 12000px page screenshot otherwise fails), element screenshots
+  instead of viewport clips, and the page background forced dark, since html/body carry no background colour of their
+  own in the game view.
+- A word-fitting error can no longer stop the board: `fitAllWords` and `layoutRules` are wrapped, and a `getBBox`
+  failure returns a zero metric instead of throwing.
+
 ## K2 word card - sizes taken from his mock at its own card size 2026-12-07
 - Re-measured his word-card mock image-d131cee0.jpg at the card's own width (490px): Latin word ink is 9.18 / 9.41 /
   9.65% of the card width (BAKER / SAXOPHONE / TORCH) and the Arabic word is 14.72%. The earlier 7.4-7.7% figure came
