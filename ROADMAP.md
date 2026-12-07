@@ -445,6 +445,23 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 word card - word, rules and frame measured against his mock 2026-12-07 (commit 2d325d9)
+- Word ink now matches the mock per word: BAKER 9.36% vs 9.36%, TORCH 9.57% vs 9.57%, Arabic 14.47% vs 14.68% (all
+  percentages of the card width, measured off his image-d131cee0.jpg at its own 490px card size).
+- Ink centre: 50.48 / 49.91 / 52.45% against his 50.46 / 49.94 / 52.39%. The Arabic word sits lower by 2.69% of the
+  card height, as his mock does.
+- A long word shrinks until it fits inside the card (86% of the width), it is never clipped: SAXOPHONE lands at 8.72%
+  ink against his 9.36% because our tracking makes it wider than his (75.7% of the card width against 72.3%).
+- Rules: stroke 0.30% of the card width with no 1px floor - the hard 1px line read darker and thicker than his soft
+  1-2px rule at 490px. Positions stay at the measured 33.70 / 65.80% of the height.
+- The word face lost the dark hairline on its field boundary and its cream band is wider: the field is the traced K2
+  inner path scaled 0.963 about the card centre, which matches the ~4.5% rim measured on his word card against the
+  2.66% traced for K2. The blank symbol face keeps the K2 hairline until Mohamed decides whether the two faces should
+  share one frame.
+- Capture: a local static server (`QA_BASE=http://127.0.0.1:8130/?net=p2p`) is used for measurement runs, because a
+  pushed commit can take minutes to appear on Pages; the board shot in the same run is taken only after every card's
+  visibility is restored, and all 25 cards are then checked - each field must sample as the cream colour.
+
 ## No texture for now 2026-12-07
 - Mohamed (74897387): texture is the last step, after every card (words + symbols) is finished and approved. Nothing
   textured goes in until then, and the card stays clean like K2.

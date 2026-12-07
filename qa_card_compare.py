@@ -1,7 +1,8 @@
 """Capture four word cards from the published site via CDP (page.screenshot returns blank frames here)."""
 import time, base64
 from playwright.sync_api import sync_playwright
-BASE="https://shafei012.github.io/ninocod-v3/ui-v2/?net=p2p"
+import os
+BASE=os.environ.get("QA_BASE","https://shafei012.github.io/ninocod-v3/ui-v2/?net=p2p")
 WORDS=[("BAKER",None),("SAXOPHONE",None),("TORCH",None),("أسطرلاب","ar")]
 def wait(pg,e,t=25000): pg.wait_for_function("window.ninocod && window.ninocod.state && ("+e+")", timeout=t)
 with sync_playwright() as pw:
