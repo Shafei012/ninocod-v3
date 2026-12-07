@@ -412,6 +412,23 @@ Still open when he comes back:
 - the symbol at its peak scale (1.18) may spill past the field edge, needs a look at real card size;
 - the reveal has not been checked at phone width.
 
+## Card faces flattened to his reference mocks 2026-12-07 (commit 285199f)
+He sent two reference mocks and the rule "whatever is in the build and not in the mock is removed, not softened".
+- ANSWER FACE (`symbolFace`): grain, vignette, crease lines and specks are gone. What is left is exactly what the mock
+  shows: torn paper outline, cream frame, dark seam, flat field, symbol. Frame 3.37-3.46% of the card width (mock
+  3.38%), seam 0.53 units, frame shadow toned to opacity .22. No drop shadow around a resting card (the mock has none);
+  the flight shadow is unchanged.
+- FIELD COLOURS back to the theme's own values - that is what the mock measures: red #7b1f27 -> 123,31,39 (mock
+  122,31,38), blue #34506f -> 52,80,111 (51,80,110), black #141416 -> 20,20,22 (20,20,22), cream #e8dcc0 ->
+  232,220,192 (231,220,192). Field std now 1.1-2.8, mock 1.7-2.6: the field is flat.
+- WORD FACE: `CARD_GRAIN` is 0 in the theme (grain off) and the specks/creases are cut to what the word-card mock
+  shows - 6 dots at .09-.21 opacity, one hairline crease at .09 (was 9 dots at .16-.42 and 2 creases at .14).
+- Measured word card against the mock: paper 232,221,193 (mock 238,223,190 - a JPEG-level difference), rules at
+  32.4-33.6% and 66.0-67.0% of the card height (mock 33.8-34.5% and 65.5-66.2%), red word card 154,62,63 (mock
+  154,62,63 exactly).
+- Open on the word card: the mock shows a revealed card carrying its WORD on a red field; our revealed card carries the
+  symbol and the word lives on the cream face. That is a game-design difference, not styling - not changed.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
