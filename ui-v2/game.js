@@ -305,15 +305,19 @@ const CARD_GRAIN=CARD_CFG.grain||{dark:.28, light:.135, light_neutral:.2, crease
 function wavyRect(x,y,w,h,r,amp,seed){
   let st=(seed*2654435761)>>>0;
   const rnd=()=>{ st=(st*1664525+1013904223)>>>0; return st/4294967296; };
-  /* row-4 match (08:27): the sheet's card waves at ~half our wavelength - the frequencies are doubled
-     and the amplitude is scaled down by the caller (amp .33 outer / .19 inner instead of .55 / .32) */
-  const fr=[rnd()*4+2, rnd()*8+4, rnd()*14+8, rnd()*18+14];
+  /* His word-card mock, measured 2026-12-07 18:29: its top edge changes direction 86 times across 547px,
+     i.e. ~43 peaks over the card width, and the edge travels 13px on a 622px card = 2.09% of the width.
+     So: many small waves, not a few big ones. Frequency is in viewBox units (100 = card width), so the same
+     count of waves lands on any card size; four octaves with irrational-ish ratios keep the peaks unequal
+     and unevenly spaced instead of reading as a regular sawtooth. */
+  const k1=2*Math.PI*43/100;
+  const fr=[1,2.07,3.9,7.3], wt=[.55,.25,.13,.07];
   const ph=[rnd()*6.28, rnd()*6.28, rnd()*6.28, rnd()*6.28];
-  const wt=[1,.55,.3,.18];
-  const noise=q=>{ let v=0; for(let k=0;k<4;k++) v+=wt[k]*Math.sin(fr[k]*q+ph[k]); return v; };
-  const steps=140, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
+  const noise=sv=>{ let v=0; for(let k=0;k<4;k++) v+=wt[k]*Math.sin(k1*fr[k]*sv+ph[k]); return v; };
+  const steps=520, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
   for(let i=0;i<steps;i++){
-    let d=per*i/steps, k="t", px=0, py=0, nx=0, ny=0;
+    const s0=per*i/steps;
+    let d=s0, k="t", px=0, py=0, nx=0, ny=0;
     const segs=[[w-2*r,"t"],[Math.PI*r/2,"a1"],[h-2*r,"r"],[Math.PI*r/2,"a2"],[w-2*r,"b"],[Math.PI*r/2,"a3"],[h-2*r,"l"],[Math.PI*r/2,"a4"]];
     for(const seg of segs){ if(d<=seg[0]){ k=seg[1]; break; } d-=seg[0]; }
     if(k==="t"){ px=x+r+d; py=y; nx=0; ny=-1; }
@@ -325,8 +329,8 @@ function wavyRect(x,y,w,h,r,amp,seed){
       const th=c[2]+d/r;
       px=c[0]+r*Math.cos(th); py=c[1]+r*Math.sin(th); nx=Math.cos(th); ny=Math.sin(th);
     }
-    const q=i/steps*6.283, off=amp*(noise(q*3)*.75+noise(q*5)*.25);
-    pts.push((px+nx*off).toFixed(1)+" "+(py+ny*off).toFixed(1));
+    const off=amp*noise(s0);
+    pts.push((px+nx*off).toFixed(2)+" "+(py+ny*off).toFixed(2));
   }
   return "M"+pts.join("L")+"Z";
 }
@@ -389,9 +393,8 @@ function symbolFace(color, ref, i){
   /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
      What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
      and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,1.4,i*13+5);
-  const inner=wavyRect(3.62,3.58,92.76,56.84,4.2,.8,i*13+31);
-  const edge=wavyRect(4.15,4.1,91.7,55.8,4.0,.8,i*13+31);
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,1.0,i*13+5);
+  const inner=wavyRect(3.6,3.6,92.8,56.8,4.2,1.0,i*13+5);   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
@@ -399,7 +402,6 @@ function symbolFace(color, ref, i){
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${i})"/>
 <path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
 <path d="${inner}" fill="${field}"/>
-<path d="${inner} ${edge}" fill="${SYM_EDGE}" fill-rule="evenodd"/>
 </svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
 </div>`;
@@ -407,8 +409,8 @@ function symbolFace(color, ref, i){
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
 function wordFaceSvg(i){
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,1.4,i*13+5);
-  const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.8,i*13+31);   /* 1.9 units = 13px frame, was 17-18px */
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,1.0,i*13+5);
+  const inner=wavyRect(3.6,3.6,92.8,56.8,4.2,1.0,i*13+5);   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
