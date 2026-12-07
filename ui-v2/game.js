@@ -294,7 +294,9 @@ const CARD_CFG=(THEME.cfg&&THEME.cfg.card)||{};
 /* field colours are compensated for the grain/vignette/crease layers on top of them: the pixel that reaches the
    screen must be the approved art colour - red 154,62,63 / blue 52,81,112 / black 20,19,22 (measured off
    face-*.webp, the retired composites). Measured on the rendered card 2026-12-07. */
-const SYM_FIELD=CARD_CFG.fields||{red:"#9a3e3f", blue:"#375677", neutral:"#e8dcc0", assassin:"#141316"};
+/* K1: the field colours are his own reference pixels, nothing of ours - answer-card mock image-61659a5e.jpg
+   measured 122,31,38 / 51,80,110 / 20,20,22 / 231,220,192 */
+const SYM_FIELD=CARD_CFG.fields||{red:"#7a1f26", blue:"#33506e", neutral:"#e7dcc0", assassin:"#141416"};
 const SYM_INK=CARD_CFG.ink||{red:"#f4eddb", blue:"#f4eddb", neutral:"#6a5a3a", assassin:"#f4eddb"};
 const SYM_TINT=CARD_CFG.tint||{red:"#d6a046", blue:"#cd963c", neutral:"#e1aa50", assassin:"#5a78aa"};
 const SYM_FRAME=CARD_CFG.frame||"#f0e6cf";            /* cream card frame */
