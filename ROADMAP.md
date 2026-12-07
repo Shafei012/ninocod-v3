@@ -146,6 +146,31 @@ BAKER, SAXOPHONE, TORCH, أسطرلاب). The final geometry was measured off th
 - Every finished piece is committed and pushed at once, one commit per change with a clear message, and its hash is
   reported. Every change gets a line in this file (date + what changed + the commit), written with the commit.
 
+## QA sweep 2026-12-07 04:42-04:48 (reported, nothing fixed)
+Scripts `qa_modes.py`, `qa_flow.py`, `qa_probe.py`, `qa_probe2.py` (commit `ab1b8c5`), shots in
+`/downloads/muse-etch/qa/`. Modes run: 2 players (one team / one per team), 3, 4, 6, 8; Arabic and English word
+packs; hidden card, revealed card, the peek lift; the assassin card; alternating teams; phone viewport 390x844;
+plus the clock, a mid-game leave and closing the host tab.
+
+What passed: 25 cards dealt (1 assassin, 7 neutral, 8/9 per team) in both packs; the unrevealed card shows the word
+with the two rules and no symbol; the revealed card shows the symbol and drops the rules; the peek lift works; the
+assassin ends the round and the other team wins with its symbol loaded (`sym-assassin-vial.webp`); the clock passes
+the turn; a mid-game leave removes the player and the board keeps running; closing the host tab hands over to another
+tab; no console errors and no 4xx anywhere.
+
+Open findings, in the order he should fix them:
+1. 6 and 8 players cannot play: the lobby has exactly four seats (one spymaster + one operative per team). Extra
+   players are labelled "spectator", see the board and cannot flip a card. Real 6/8-player games need more seats -
+   a game change, not a network one.
+2. Phone board is small: cards 68-78px wide with ~280px of empty space under the board on a 390x844 screen; the
+   words are near the limit of legibility. The board should grow to the screen.
+3. The start button stays enabled-looking while a team is incomplete; the only feedback is a 3-second toast
+   ("each team needs a spymaster and an operative").
+4. The clue strip is an empty parchment bar before the first clue.
+5. The chrome is Arabic only (`UI_LANG = "ar"` in game.js): the language chip changes the word list, not the UI.
+6. Docs: the "Needs review" note about missing assassin symbols is stale - all six `sym-assassin-*.webp` exist
+   (37 symbol files in `themes/engraver/cards/`) and the assassin test passes.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
