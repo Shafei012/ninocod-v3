@@ -445,6 +445,15 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## Grain and torn edge back to the mock 2026-12-07 (commit 630b2d8)
+- Grain restored after the flat-field pass: theme grain .03 dark / .02 light, one crease. Measured on his word-card mock the
+  paper's luminance std is 2.45, i.e. it is not perfectly clean.
+- Torn edge roughened: `wavyRect` amplitude .33 -> 1.4 (outer) and .19 -> .8 (inner/edge) on both faces. His mock's top edge
+  moves 13px on a 622px-wide card = 2.09% of the width; ours was ~0.5%. Known gap: our wobble now has the right size but a
+  lower frequency than the mock, so it reads coarser; matching it means raising the frequency inside `wavyRect`.
+- The light rule on coloured cards needed no change: `body.spy .card[data-color=red|blue|assassin] .wrule` already strokes
+  with the cream frame colour.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
