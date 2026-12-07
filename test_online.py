@@ -146,6 +146,20 @@ with sync_playwright() as pw:
     check("the guess is applied by the host", st(badr)["revealed"][idx] is True)
     check("the revealed colour is now public on the operative's side", st(ops)["colors"][idx] == team,
           st(ops)["colors"][idx])
+    # Shafei 2026-12-07 05:27: a correct answer reveals that one card, in its colour, to both teams at once -
+    # not only when the round ends. The round is still running here, so nothing is open by the end-of-round rule.
+    other_spy = salma if team == "red" else host
+    check("the reveal happens at the guess, not at the end of the round",
+          st(host)["phase"] == "game" and st(other_spy)["phase"] == "game", st(host)["phase"])
+    check("the other team's spymaster sees the guessed card in its colour",
+          st(other_spy)["colors"][idx] == team, st(other_spy)["colors"][idx])
+    check("the other team's spymaster still does not see the cards that were not guessed",
+          st(other_spy)["colors"].count(team) == 1,
+          {c: st(other_spy)["colors"].count(c) for c in ("red", "blue", None)})
+    js = ("(i)=>{const c=document.querySelectorAll('#board .card')[i];"
+          "return c.classList.contains('revealed') && c.classList.contains('" + team + "');}")
+    check("the card is drawn in its colour on the other team's spymaster board",
+          other_spy.evaluate(js, idx), "")
     # clock: the pill must agree with the host's own countdown
     if st(host)["timer"]["on"]:
         host_left = host.evaluate("(()=>{const t=document.querySelector('#timer-pill').textContent.split(':');return (+t[0])*60+(+t[1]);})()")

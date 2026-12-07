@@ -231,6 +231,25 @@ reach him as nothing (they draw as plain word cards, identical to a word card be
 
 Commit `0a13b00`.
 
+## Reveal at the answer 2026-12-07 05:27 (branch `online-rooms`)
+
+Mohamed: when a guess is right, that card shows its colour to both teams there and then - the reveal is per card at
+the moment of the answer, not only when the round ends.
+
+Checked against the code and covered by test: the host sets `revealed[i]` on every guess, `stateFor()` hands that
+one card's colour to every player including both spymasters (the rest of a spymaster's board stays redacted), and the
+card flips to its coloured answer face at once. Four checks added to `test_online.py` (36 checks, 0 failed):
+- the reveal happens at the guess, not at the end of the round (`phase` is still `game` on both spymasters);
+- the other team's spymaster gets that card's colour (`red`);
+- he still gets nothing for the cards that were not guessed (`{red:1, blue:8, None:8}`);
+- the card is drawn with `revealed` + its colour class on his board.
+No face, geometry or card design touched (his point 5).
+
+## Pending: real phone test 2026-12-08
+
+Mohamed tests the online build on a real phone from his PC tomorrow (2026-12-08). Needs the page served over https
+(WebRTC refuses plain http off localhost) - the GitHub Pages URL covers it. Not done yet; result to be recorded here.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
