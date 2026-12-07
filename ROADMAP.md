@@ -382,6 +382,23 @@ reference for all card work from here. The flat composite face images are retire
 - All three suites pass on this commit: test_online.py 44 checks 0 failed, test_round.py FULL ROUND PASSED,
   test_game_v3.py CYCLE + ASSASSIN+AR + ASSETS PASSED.
 
+## Card colour + symbol motion 2026-12-07 (commit 75f229a)
+He measured the revealed red as 119,28,38 on screen against the approved 154,62,63, and said the symbol still only moved
+with the card.
+- COLOUR: the 5 Dec element recipe with the original theme fields renders red 124,28,38 in Chrome. The approved
+  154,62,63 comes from the Python pipeline that baked `face-*.webp`: its lighting filter (`feDiffuseLighting`) is
+  applied by that renderer differently from Chrome, so the same numbers do not land on the same pixels. The layer
+  recipe is untouched; only the three field colour inputs in `themes/engraver/theme.js` are compensated, and the
+  result is measured off the final capture, not calculated:
+  red `#9a3e3f` -> 154,62,63 (target 154,62,63); blue `#375677` -> 52,81,112 (target 52,81,112);
+  black `#141316` -> 20,19,22 (target 20,19,22).
+- SYMBOL: the animation was declared and then cancelled - a later rule
+  `.card.pop .face.back .symink,.card.pop .face.back .symframe{animation:none}` stopped both, so the symbol only
+  travelled with the card. That rule now stops the frame only. `sym-settle` is a visible pop of the symbol on its own:
+  scale .5 -> 1.18 -> .97 -> 1.04 -> 1 with a small rise, 0-22% hidden while the card is still turning.
+- Measurement tooling: `qa_field.py` clones the live `.symwrap` into a fixed row of red/blue/assassin cards for a fast
+  colour read; `qa_rev3.py` captures the real reveal at 3x for the pixel measurement.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
