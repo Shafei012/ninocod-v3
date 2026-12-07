@@ -336,10 +336,7 @@ function symSpecks(seed, light){
   const dot = light ? "#7a6642" : "#ffffff";
   let out="";
   /* his word-card reference: the specks are barely there, not spots - 6 dots at half the old opacity */
-  for(let k=0;k<6;k++){
-    const x=6+rnd()*88, y=6+rnd()*52, r=(.18+rnd()*.26).toFixed(2), o=(.09+rnd()*.12).toFixed(2);
-    out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${dot}" opacity="${o}"/>`;
-  }
+  /* his word-card mock has faint grain, not spots: the specks are gone */
   for(let k=0;k<1;k++){
     const x=10+rnd()*58, y=10+rnd()*38, dx=(5+rnd()*9).toFixed(1), dy=(3+rnd()*5).toFixed(1), dx2=(11+rnd()*13).toFixed(1), dy2=(-2+rnd()*5).toFixed(1);
     out+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q ${dx} ${dy} ${dx2} ${dy2}" fill="none" stroke="${dot}" stroke-width=".28" opacity=".09"/>`;
@@ -398,7 +395,7 @@ function symbolFace(color, ref, i){
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-<defs><filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".22"/></filter></defs>
+<defs><filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".06"/></filter></defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${i})"/>
 <path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
 <path d="${inner}" fill="${field}"/>
@@ -441,11 +438,11 @@ function layoutRules(card){
   const wr=(wt||word)&&(wt||word).getBoundingClientRect();
   const fw=fr.width, kx=100/fw;
   /* everything scales with the card and nothing else: the same shape on the board card and the big card */
-  const px=Math.max(0.5,0.0026*fw)*kx;     /* the 0.5px floor only stops a sub-pixel stroke vanishing */
+  const px=Math.max(0.5,0.0034*fw)*kx;     /* 2026-12-07: mock measures ~0.49% of the card width; 0.34% + AA lands there */
   const dotr=Math.max(0.9,0.0057*fw)*kx;
   const off=0.0286*fw*kx;
   const L=50.06;                           /* fixed: the reference's own line, 394 of its 787px card */
-  const x1=50-L/2, x2=50+L/2, y1=21.25, y2=42.30;
+  const x1=50-L/2, x2=50+L/2, y1=21.86, y2=42.14;   /* 34.15% and 65.85% of the card height, from the mock */
   svg.querySelectorAll(".wrule,.wdot").forEach(n=>n.remove());
   const mk=(tag,attrs)=>{ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
     for(const k in attrs) n.setAttribute(k,attrs[k]); svg.appendChild(n); return n; };
