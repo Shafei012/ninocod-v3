@@ -38,7 +38,7 @@ const STR = {
     tagline:"لعبة فرق لتخمين الكلمات",
     nickname:"اسم اللاعب", create:"أنشئ غرفة", join:"ادخل", code_ph:"رمز الغرفة",
     lang:"اللغة", lobby:"غرفة الانتظار", pick_seat:"اختر مقعدك", red:"الأحمر", blue:"الأزرق",
-    spy:"قائد الفريق", ops:"المخمِّن", start:"ابدأ اللعبة", waiting_host:"بانتظار بدء المضيف…",
+    spy:"قائد الفريق", ops:"المخمِّن", seat_empty:"مقعد فاضي", start:"ابدأ اللعبة", waiting_host:"بانتظار بدء المضيف…",
     your_turn_spy:"دورك: أعطِ تلميحًا", your_turn_ops:"دورك، خمّن حتى",
     waiting_spy:"بانتظار قائد الفريق {team}…", waiting_ops:"مخمّنو الفريق {team} يلعبون…",
     clue_word:"كلمة التلميح", give_clue:"أعطِ تلميحًا", clue_live:"التلميح", guesses_left:"المحاولات المتبقية",
