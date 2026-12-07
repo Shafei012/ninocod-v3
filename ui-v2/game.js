@@ -469,7 +469,7 @@ function inkMetrics(word, text){
   __inkText.style.fontSize=cs.fontSize;
   __inkText.style.letterSpacing=cs.letterSpacing;
   __inkText.textContent=text;
-  const bb=__inkText.getBBox();
+  let bb; try{ bb=__inkText.getBBox(); }catch(e){ return {h:0,asc:0,desc:0}; }
   return {h:bb.height, asc:-bb.y, desc:bb.y+bb.height};
 }
 function fitWord(card){
@@ -500,9 +500,12 @@ function fitWord(card){
     const mk=inkMetrics(word,txt); inkC=base+(mk.desc-mk.asc)/2;
   } else inkC=base-CAP*fs/2;   /* caps: the ink runs from the baseline up one cap height */
   word.style.transform="translateY("+(cardC-inkC).toFixed(2)+"px)";
-  layoutRules(card);
+  try{ layoutRules(card); }catch(e){ console.warn("layoutRules failed", e && e.message); }
 }
-function fitAllWords(){ document.querySelectorAll("#board .card").forEach(fitWord); }
+/* a word-fitting failure must never stop the board from drawing: keep the previous size and move on */
+function fitAllWords(){
+  document.querySelectorAll("#board .card").forEach(c=>{ try{ fitWord(c); }catch(e){ console.warn("fitWord failed", e && e.message); } });
+}
 (function(){
   const go=()=>{ document.documentElement.classList.add("wf-ready"); fitAllWords(); };
   if(document.fonts && document.fonts.load){
