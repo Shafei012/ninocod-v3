@@ -298,6 +298,9 @@ const CARD_CFG=(THEME.cfg&&THEME.cfg.card)||{};
    cream/dark threshold mask, angle-ordered contour, smoothed, Douglas-Peucker at 0.2% of the card width, mapped
    into the 100x64 card box. No generated wave, no frequency, no amplitude of ours: the shape is his picture. */
 const K2_OUTER="M2.42 3.63 L3.58 2.17 L5.26 1.03 L12.34 0.49 L17.56 0.49 L21.99 0.99 L28.61 0.97 L40.49 1.68 L52.15 0.02 L55.23 -0.00 L61.66 0.73 L66.70 2.09 L69.53 2.16 L75.32 1.53 L80.87 0.32 L89.58 0.25 L92.14 0.53 L94.77 1.47 L96.86 3.22 L98.05 5.45 L98.32 10.28 L99.90 22.53 L99.92 30.20 L98.56 41.09 L99.48 49.62 L98.91 55.99 L98.02 58.44 L96.03 61.04 L94.59 62.33 L93.14 63.01 L91.52 63.22 L79.54 61.99 L73.83 62.20 L68.93 61.74 L56.53 63.40 L44.54 62.47 L36.60 61.29 L34.39 61.23 L31.98 61.55 L24.94 63.63 L22.40 63.93 L19.69 63.54 L15.52 62.35 L7.72 61.73 L4.14 60.55 L2.91 59.43 L1.85 57.34 L0.58 53.48 L0.02 50.50 L0.14 43.59 L0.72 38.35 L0.66 33.38 L1.44 26.85 L1.12 21.82 L0.25 16.55 L0.27 13.44 L0.97 7.14Z";
+/* K2: the thin dark line on the field boundary. Colour is the darkest warm tone measured on his word-card mock
+   image-d131cee0.jpg (the card edge reads 37,34,27); width 0.18% of the card width. */
+const K2_FIELD_STROKE="#25221b";
 const K2_INNER="M3.91 5.87 L4.91 4.66 L6.35 3.69 L8.94 3.07 L27.71 3.54 L34.74 4.24 L40.88 3.50 L54.08 3.78 L60.98 3.04 L71.15 3.19 L84.84 4.11 L92.08 3.69 L94.46 4.25 L95.83 5.51 L96.43 7.19 L97.20 19.00 L96.57 27.15 L96.78 36.04 L96.33 42.21 L96.33 55.50 L95.88 57.49 L94.73 58.84 L92.86 59.78 L86.03 60.58 L74.29 59.63 L67.55 60.04 L60.79 59.38 L54.27 59.80 L41.47 59.87 L35.52 60.39 L30.14 60.05 L16.95 59.92 L11.09 59.18 L6.89 59.13 L5.37 58.78 L4.38 58.08 L3.70 56.96 L3.14 52.52 L3.34 45.31 L2.89 39.00 L3.37 33.80 L3.20 25.08 L3.98 14.88 L3.45 7.64Z";
 /* K1: the field colours are his own reference pixels, nothing of ours - answer-card mock image-61659a5e.jpg
    measured 122,31,38 / 51,80,110 / 20,20,22 / 231,220,192 */
@@ -424,7 +427,7 @@ function symbolFace(color, ref, i){
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
 <defs><filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".06"/></filter></defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${i})"/>
-<path d="${inner}" fill="${field}"/>
+<path d="${inner}" fill="${field}" stroke="${K2_FIELD_STROKE}" stroke-width=".18"/>
 </svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
 </div>`;
@@ -441,7 +444,7 @@ function wordFaceSvg(i){
 <filter id="wsh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
 </defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${i})"/>
-<path class="wfield" d="${inner}"/>
+<path class="wfield" d="${inner}" stroke="${K2_FIELD_STROKE}" stroke-width=".18"/>
 <g clip-path="url(#wk${i})"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
 ${hl(22)}${hl(42)}
 </svg>`;

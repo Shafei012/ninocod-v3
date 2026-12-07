@@ -445,6 +445,13 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 - thin dark line on the field boundary 2026-12-07
+- Every card gets a hairline on the inner field path: stroke #25221b, width 0.18% of the card width, on all four
+  colours and on both faces. His cream card needed it: the field (231,220,192) sits too close to the cream frame to
+  read as a card without it. Field colours are unchanged.
+- The colour is the darkest warm tone measured on his word-card mock image-d131cee0.jpg, where the card edge reads
+  37,34,27.
+
 ## K2 - card outline traced from his own zoom 2026-12-07
 - The card outline and the field outline are no longer generated: they are traced from image-29e187e0.jpg. Mask the
   cream/dark boundary (card) and the colour field separately, order the boundary pixels by angle around the card
