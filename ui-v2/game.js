@@ -483,14 +483,15 @@ function fitWord(card){
      9.18 / 9.41 / 9.65% of the card width for BAKER / SAXOPHONE / TORCH, so the target is 9.4%. His Arabic word is
      bigger there (14.72%), so Arabic keeps a width-based size of its own. Tracking stays 0.11em (H1 spec,
      Mohamed 2026-12-06 06:55). */
-  const targetH=fw*0.094;
+  const targetH=fw*0.0978;
   /* CAP: the cap ink height as a fraction of the font size, taken from the rendered card (0.624 / 0.643 / 0.653 over
      three words). The browser reports the em box from canvas measureText and from SVG getBBox here, not the ink, so
      the ratio comes from the paint instead of being asked for. */
   const CAP=0.624;
   let fs=ar?fw*(small?.125:.126):targetH/CAP;
   word.style.fontSize=fs+"px"; word.style.transform=""; word.style.webkitTextStroke=small?".35px currentColor":"";
-  const maxW=fw*.78;   /* his mock's longest word (SAXOPHONE) reaches 72.4% of the card width */
+  const maxW=fw*.95;   /* his mock's SAXOPHONE runs to the card edge (72.4% measured on the visible letters, the last one is
+                          cut by the card), so the word may grow nearly to the edge instead of being shrunk to fit inside */
   const w=wt.getBoundingClientRect().width;
   if(w>maxW){ fs=Math.max(minfs, fs*maxW/w); word.style.fontSize=fs+"px"; }
   const base=wt.querySelector(".bl").getBoundingClientRect().bottom;
@@ -500,6 +501,8 @@ function fitWord(card){
     const cs=getComputedStyle(word);
     const txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
     const mk=inkMetrics(word,txt); inkC=base+(mk.desc-mk.asc)/2;
+    /* his mock's Arabic word sits lower: its ink centre is 52.37% of the card height, so the ink moves down to match */
+    inkC-=0.0269*face.clientHeight;
   } else inkC=base-CAP*fs/2;   /* caps: the ink runs from the baseline up one cap height */
   word.style.transform="translateY("+(cardC-inkC).toFixed(2)+"px)";
   try{ layoutRules(card); }catch(e){ console.warn("layoutRules failed", e && e.message); }
