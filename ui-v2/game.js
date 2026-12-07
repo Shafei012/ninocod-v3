@@ -111,7 +111,7 @@ function remaining(s, team){ return s.colors.filter((c,i)=>c===team && !s.reveal
 function pushLog(s, msg, who){ s.log.unshift({t:Date.now(), m:msg, w:who||null}); if(s.log.length>80) s.log.pop(); }
 
 /* ---------- sound (Mixkit SFX, one mp3 per event) ---------- */
-const SFX_EVENTS = ["deal","click","click2","select","notification","dealCard","nextRound","sendClue","revealCard","wrongGuess","assasin","win-red","win-blue","win-assassin","goodGuess","error","loss",
+const SFX_EVENTS = ["deal","click","click2","select","notification","dealCard","nextRound","sendClue","revealCard","wrongGuess","assasin","win-red","win-blue","goodGuess","error","loss",
                     "lobby","timer","leave","copy","back"];
 const sfx = {};
 let soundOn = localStorage.getItem("ninocod-sound") !== "off";
@@ -153,9 +153,9 @@ function sfxTransition(oldS, s){
     }
   }
   if(oldS.phase==="game" && s.phase==="gameover"){
-    /* the herald calls the result: the winning side, or the assassins when the black card was hit */
-    if(s.winReason==="assassin") play("win-assassin");
-    else play(s.winner==="red" ? "win-red" : "win-blue");
+    /* the herald calls the winner; when the black card is hit the winner is the other side, so the
+       same s.winner the overlay shows is the one the voice names */
+    play(s.winner==="red" ? "win-red" : "win-blue");
     return;
   }
   if(oldS.activeTeam!==s.activeTeam && s.phase==="game") play("nextRound");

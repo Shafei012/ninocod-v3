@@ -159,7 +159,7 @@ def assets_test():
             p.goto(BASE)
             # sfx + avatar files exist and are served
             for f in ["deal","click","click2","select","notification","dealCard","nextRound",
-                      "sendClue","revealCard","wrongGuess","assasin","win-red","win-blue","win-assassin",
+                      "sendClue","revealCard","wrongGuess","assasin","win-red","win-blue",
                       "goodGuess","error","loss","lobby","timer","leave","copy","back"]:
                 r = p.evaluate(f"fetch('sfx/{f}.mp3').then(r=>r.status)")
                 assert r==200, f"sfx {f}.mp3 -> {r}"

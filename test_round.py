@@ -37,6 +37,8 @@ def make_room(ctx, lang="en", timer="300/120"):
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         pg.on("pageerror", lambda e: errors.append(str(e)))
     host = pages["rs"]
+    host.add_init_script("window.__sfx=[];const _p=HTMLMediaElement.prototype.play;"
+                         "HTMLMediaElement.prototype.play=function(){try{window.__sfx.push(this.src)}catch(e){};return _p.apply(this,arguments)};")
     host.goto(BASE); host.fill("#nick", "Rania")
     sr.sel(host, "#lang-select", lang)
     host.click("#create-btn")
@@ -115,6 +117,14 @@ try:
         check("revealed cards keep one symbol card each", sym_count == sum(s["revealed"]), f"{sym_count} vs {sum(s['revealed'])}")
         endw = winner_page.evaluate("document.querySelectorAll('.card.endword').length")
         check("unpicked cards stay word face at game end (endword)", endw == 25 - sum(s["revealed"]), f"{endw} vs {25-sum(s['revealed'])}")
+        played = host.evaluate("(window.__sfx||[]).filter(s=>s.indexOf('win-')>=0)")
+        want = "win-" + s["winner"]
+        check("winner voice names the winning side",
+              bool(played) and played[-1].split("/")[-1].replace(".mp3", "") == want,
+              f"{played[-1:]} vs {want}")
+        shown = winner_page.inner_text("#winner-title")
+        team_label = winner_page.inner_text("#title-red" if s["winner"] == "red" else "#title-blue")
+        check("overlay names the same team as the voice", team_label in shown, f"{shown!r} vs {team_label!r}")
         check("no console errors (en)", len(errors) == 0, errors[:3])
 
         # mobile view of the finished board (same profile: our sync is per-browser)
