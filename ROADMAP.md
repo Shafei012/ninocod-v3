@@ -445,6 +445,14 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 - the clean blank card 2026-12-07
+- Named card design K2 (registry: /downloads/design-registry.md). Frame and colour field only: no texture, no grain,
+  no crease, no shadow, no word, no symbol, no rules, no dots.
+- Frame measured off his zoom image-29e187e0.jpg: thickness 2.66% of the card width (sides measure 2.2 / 2.8 / 3.0 /
+  2.7%), ~13 waves across the width, outer edge range 2.16% of the width, corner radius ~6% of the width.
+- Field colours stay his pixels: red 122,31,38 / blue 51,80,110 / black 20,20,22 / cream 231,220,192.
+- `qa_k2.py` renders the four empty cards (red, blue, black, cream) in one row on the dark background.
+
 ## Edge and field boundary cleaned 2026-12-07 (commit 9efcdf4)
 - No stroke anywhere on the frame: the 0.3-unit `SYM_FRAME_EDGE` line was drawn on the same wavy path, so at 26-40
   waves it broke into dots. The frame is now fill only, which also removes the thin dark line he saw around the

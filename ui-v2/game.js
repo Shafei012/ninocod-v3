@@ -312,7 +312,7 @@ function wavyRect(x,y,w,h,r,amp,seed){
      So: many small waves, not a few big ones. Frequency is in viewBox units (100 = card width), so the same
      count of waves lands on any card size; four octaves with irrational-ish ratios keep the peaks unequal
      and unevenly spaced instead of reading as a regular sawtooth. */
-  const k1=2*Math.PI*40/100;
+  const k1=2*Math.PI*13/100;   /* K2: ~13 waves across the card width, counted on image-29e187e0.jpg */
   /* 1600 steps: at 43 waves per card width 520 steps gave only ~4 samples per wave, which renders as
      speckle, not a smooth torn edge. */
   /* five octaves at deliberately incommensurate ratios (no common period inside a card), plus a slow amplitude
@@ -324,7 +324,7 @@ function wavyRect(x,y,w,h,r,amp,seed){
     const am=1+.5*Math.sin(k1*.11*sv+ph[4])+.28*Math.sin(k1*.037*sv+ph[0]);
     return v*am;
   };
-  const steps=1400, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
+  const steps=420, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
   for(let i=0;i<steps;i++){
     const s0=per*i/steps;
     let d=s0, k="t", px=0, py=0, nx=0, ny=0;
@@ -403,8 +403,8 @@ function symbolFace(color, ref, i){
   /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
      What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
      and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.45,i*13+5);
-  const inner=wavyRect(3.6,3.6,92.8,56.8,4.2,.45,i*13+5);   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
+  const outer=wavyRect(1.6,1.6,96.8,60.8,6,.4,i*13+5);
+  const inner=wavyRect(4.26,4.26,91.48,55.48,4.6,.15,i*13+5);   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
@@ -418,8 +418,8 @@ function symbolFace(color, ref, i){
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
 function wordFaceSvg(i){
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.45,i*13+5);
-  const inner=wavyRect(3.6,3.6,92.8,56.8,4.2,.45,i*13+5);   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
+  const outer=wavyRect(1.6,1.6,96.8,60.8,6,.4,i*13+5);
+  const inner=wavyRect(4.26,4.26,91.48,55.48,4.6,.15,i*13+5);   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;

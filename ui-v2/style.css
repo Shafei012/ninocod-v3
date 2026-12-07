@@ -487,3 +487,9 @@ body.spy .card[data-color=red]:not(.revealed) .face.front .word,body.spy .card[d
 .pstat.wait{color:#8a7048}
 .pstat.off{color:#a33}
 .row.lrow{display:flex;gap:10px;justify-content:center;align-items:center;margin:10px 0 2px}
+
+/* K2 - the clean blank card: frame and colour field only. No paper texture, no grain, no crease, no shadow. */
+.card.k2 .face{background:none!important;box-shadow:none!important;filter:none!important}
+.card.k2 .wp,.card.k2 .word,.card.k2 .wt,.card.k2 .wrule,.card.k2 .wdot,.card.k2 .symink{display:none!important}
+.card.k2 .k2field{display:block!important}
+.k2field{display:none}
