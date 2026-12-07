@@ -342,9 +342,8 @@ function symbolFace(color, ref, i){
 function wordFaceSvg(i){
   const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.33,i*13+5);
   const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.19,i*13+31);   /* 1.9 units = 13px frame, was 17-18px */
-  /* the two rules of the word card: they run the full inner-field margin (3.5..96.5), sit
-     symmetrically above and below the word, carry their tip dots ON the line ends, and use
-     the same ink as the inner frame so they read as part of the card, not a line laid on top. */
+  /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
+     as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
   return `<svg class="wordframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
 <defs><clipPath id="wk${i}"><path d="${inner}"/></clipPath>
@@ -358,36 +357,32 @@ ${hl(22)}${hl(42)}
 </svg>`;
 }
 
-/* the two rules of the word card are sized to the word itself, not to the inner frame: line width =
-   word width + a fixed margin on each side, clamped inside the frame (4..96 of the card), dots sitting
-   exactly on the line ends, both lines the same distance above and below the word. Stroke and dot size
-   are computed from the card width so the small board card and the enlarged peek card read the same. */
+/* The two rules follow Mohamed's reference card (image-39802cb9.jpg, card 786px wide), measured off its pixels.
+   FINAL, decided 2026-12-07 04:36: the line is ONE fixed length on every card, short word or long, never taken
+   from the word's width; the end dot is detached from the line by a small gap; both lines sit at fixed heights.
+   Measured as a fraction of the card width (his card is 787px wide): line 50.06% (394px), dot centre 2.86%
+   outside the line end (22.5px), dot radius 0.57% (4.5px), stroke 0.26% (2px). Only the scale differs between
+   the board card and the big card - the proportions are identical. */
 function layoutRules(card){
   const face=card.querySelector(".face.front"); if(!face) return;
   const svg=face.querySelector("svg.wordframe"); if(!svg) return;
   const word=face.querySelector(".word"), wt=word&&word.querySelector(".wt");
   const fr=face.getBoundingClientRect(); if(!fr.width) return;
   const wr=(wt||word)&&(wt||word).getBoundingClientRect();
-  const fw=fr.width, fh=fr.height;
-  const kx=100/fw, ky=64/fh;
-  const px=(fw<260?1.05:1.9)*kx;          /* stroke in viewBox units for ~1px / ~1.9px on screen */
-  const dotr=(2.1*kx);
-  let x1=4, x2=96, y1=22, y2=42;
-  if(wr && wr.width){
-    const wl=wr.left-fr.left, wrr=wr.right-fr.left, wtop=wr.top-fr.top, wbot=wr.bottom-fr.top;
-    const m=0.085*fw;                      /* the fixed margin each side of the word */
-    x1=Math.max(4,(wl-m)*kx); x2=Math.min(96,(wrr+m)*kx);
-    if(x2-x1<18){ const c=(x1+x2)/2; x1=Math.max(4,c-9); x2=Math.min(96,c+9); }
-    const gap=Math.max(2,0.045*fh);
-    y1=Math.max(3,(wtop-gap)*ky); y2=Math.min(61,(wbot+gap)*ky);
-  }
+  const fw=fr.width, kx=100/fw;
+  /* everything scales with the card and nothing else: the same shape on the board card and the big card */
+  const px=Math.max(0.5,0.0026*fw)*kx;     /* the 0.5px floor only stops a sub-pixel stroke vanishing */
+  const dotr=Math.max(0.9,0.0057*fw)*kx;
+  const off=0.0286*fw*kx;
+  const L=50.06;                           /* fixed: the reference's own line, 394 of its 787px card */
+  const x1=50-L/2, x2=50+L/2, y1=21.25, y2=42.30;
   svg.querySelectorAll(".wrule,.wdot").forEach(n=>n.remove());
   const mk=(tag,attrs)=>{ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
     for(const k in attrs) n.setAttribute(k,attrs[k]); svg.appendChild(n); return n; };
   for(const y of [y1,y2]){
     mk("path",{d:"M"+x1.toFixed(2)+" "+y.toFixed(2)+" H"+x2.toFixed(2),"class":"wrule",
-               style:"stroke-width:"+px.toFixed(3)+";stroke-linecap:round"});
-    for(const x of [x1,x2]) mk("circle",{cx:x.toFixed(2),cy:y.toFixed(2),r:dotr.toFixed(3),"class":"wdot"});
+               style:"stroke-width:"+px.toFixed(3)+";stroke-linecap:butt"});
+    for(const x of [x1-off,x2+off]) mk("circle",{cx:x.toFixed(2),cy:y.toFixed(2),r:dotr.toFixed(3),"class":"wdot"});
   }
 }
 
