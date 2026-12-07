@@ -293,7 +293,7 @@ function faceIcon(color, ref){
 const CARD_CFG=(THEME.cfg&&THEME.cfg.card)||{};
 /* field colours are compensated for the grain/vignette/crease layers on top of them: the pixel that reaches the
    screen must be the approved art colour - red 154,62,63 / blue 52,81,112 / black 20,19,22 (measured off
-   face-*.webp, the retired composites). Measured on the rendered card 2026-12-07. */
+   the retired face-*.webp composites). Measured on the rendered card 2026-12-07. */
 /* K2: the card outline and the field outline are traced from his own zoom image-29e187e0.jpg - marching over a
    cream/dark threshold mask, angle-ordered contour, smoothed, Douglas-Peucker at 0.2% of the card width, mapped
    into the 100x64 card box. No generated wave, no frequency, no amplitude of ours: the shape is his picture. */
@@ -309,59 +309,8 @@ const SYM_INK=CARD_CFG.ink||{red:"#f4eddb", blue:"#f4eddb", neutral:"#6a5a3a", a
 const SYM_TINT=CARD_CFG.tint||{red:"#d6a046", blue:"#cd963c", neutral:"#e1aa50", assassin:"#5a78aa"};
 const SYM_FRAME=CARD_CFG.frame||"#f0e6cf";            /* cream card frame */
 const SYM_FRAME_EDGE=CARD_CFG.frame_edge||"#b9a984";  /* thin line around the frame */
-const SYM_EDGE=CARD_CFG.field_edge||"#17120f";        /* dark engraved line inside the field */
 const CARD_GRAIN=CARD_CFG.grain||{dark:.28, light:.135, light_neutral:.2, creases:3};
 
-function wavyRect(x,y,w,h,r,amp,seed){
-  let st=(seed*2654435761)>>>0;
-  const rnd=()=>{ st=(st*1664525+1013904223)>>>0; return st/4294967296; };
-  /* His word-card mock, measured 2026-12-07 18:29: its top edge changes direction 86 times across 547px,
-     i.e. ~43 peaks over the card width, and the edge travels 13px on a 622px card = 2.09% of the width.
-     So: many small waves, not a few big ones. Frequency is in viewBox units (100 = card width), so the same
-     count of waves lands on any card size; four octaves with irrational-ish ratios keep the peaks unequal
-     and unevenly spaced instead of reading as a regular sawtooth. */
-  const k1=2*Math.PI*13/100;   /* K2: ~13 waves across the card width, counted on image-29e187e0.jpg */
-  /* 1600 steps: at 43 waves per card width 520 steps gave only ~4 samples per wave, which renders as
-     speckle, not a smooth torn edge. */
-  /* five octaves at deliberately incommensurate ratios (no common period inside a card), plus a slow amplitude
-     drift along the edge so no two teeth are the same height - otherwise it reads as a machined zigzag. */
-  const fr=[1,2.1], wt=[.8,.2];   /* K2: big soft lobes only - the high octaves were what made the teeth */
-  const ph=[rnd()*6.28, rnd()*6.28, rnd()*6.28];
-  const noise=sv=>{
-    let v=0; for(let k=0;k<2;k++) v+=wt[k]*Math.sin(k1*fr[k]*sv+ph[k]);
-    const am=1+.25*Math.sin(k1*.21*sv+ph[2])+.15*Math.sin(k1*.07*sv+ph[0]);
-    return v*am;
-  };
-  const steps=260, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
-  for(let i=0;i<steps;i++){
-    const s0=per*i/steps;
-    let d=s0, k="t", px=0, py=0, nx=0, ny=0;
-    const segs=[[w-2*r,"t"],[Math.PI*r/2,"a1"],[h-2*r,"r"],[Math.PI*r/2,"a2"],[w-2*r,"b"],[Math.PI*r/2,"a3"],[h-2*r,"l"],[Math.PI*r/2,"a4"]];
-    for(const seg of segs){ if(d<=seg[0]){ k=seg[1]; break; } d-=seg[0]; }
-    if(k==="t"){ px=x+r+d; py=y; nx=0; ny=-1; }
-    else if(k==="r"){ px=x+w; py=y+r+d; nx=1; ny=0; }
-    else if(k==="b"){ px=x+w-r-d; py=y+h; nx=0; ny=1; }
-    else if(k==="l"){ px=x; py=y+h-r-d; nx=-1; ny=0; }
-    else {
-      const c={a1:[x+w-r,y+r,-Math.PI/2], a2:[x+w-r,y+h-r,0], a3:[x+r,y+h-r,Math.PI/2], a4:[x+r,y+r,Math.PI]}[k];
-      const th=c[2]+d/r;
-      px=c[0]+r*Math.cos(th); py=c[1]+r*Math.sin(th); nx=Math.cos(th); ny=Math.sin(th);
-    }
-    const off=amp*noise(s0);
-    pts.push((px+nx*off).toFixed(2)+" "+(py+ny*off).toFixed(2));
-  }
-  /* K2: his edge is big soft lobes, not teeth - the sampled points are joined with cubic Beziers
-     (Catmull-Rom) so each wave is one smooth curve instead of many short straight lines. */
-  const P=pts.map(p=>p.split(" ").map(Number));
-  let d="M"+P[0][0].toFixed(2)+" "+P[0][1].toFixed(2);
-  for(let i=0;i<P.length;i++){
-    const p0=P[(i-1+P.length)%P.length], p1=P[i], p2=P[(i+1)%P.length], p3=P[(i+2)%P.length];
-    const c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6;
-    const c2x=p2[0]-(p3[0]-p1[0])/6, c2y=p2[1]-(p3[1]-p1[1])/6;
-    d+="C"+c1x.toFixed(2)+" "+c1y.toFixed(2)+" "+c2x.toFixed(2)+" "+c2y.toFixed(2)+" "+p2[0].toFixed(2)+" "+p2[1].toFixed(2);
-  }
-  return d+"Z";
-}
 function symSpecks(seed, light){
   let st=(seed*2654435761)>>>0;
   const rnd=()=>{ st=(st*1664525+1013904223)>>>0; return st/4294967296; };

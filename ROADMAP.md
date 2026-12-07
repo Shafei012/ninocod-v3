@@ -445,6 +445,13 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 approved - everything else removed 2026-12-07
+- Mohamed approved K2 as the only card shape ("احفظ شكل الكروت دي عندك، بخلافهم احذف أي حاجة تانية").
+- Removed from the build: `wavyRect` (the generated edge, no longer called), the unused `SYM_EDGE` colour, the 24
+  retired `face-*.webp` composites, `ui-v2/qa_faces.html` (the old composite-face test page) and the 6-row colour
+  grid harness `qa_blank.py`.
+- Registry marks K2 APPROVED and K1 removed.
+
 ## K2 - thin dark line on the field boundary 2026-12-07
 - Every card gets a hairline on the inner field path: stroke #25221b, width 0.18% of the card width, on all four
   colours and on both faces. His cream card needed it: the field (231,220,192) sits too close to the cream frame to
