@@ -595,12 +595,18 @@ setInterval(hostTick, 500);
    again so the end-of-round colours read the same for everyone. */
 function stateFor(id){
   const s=state, p=s.players&&s.players[id];
-  const seesBoard = (p && p.role==="spy") || s.phase==="gameover";
+  const spyTeam=(p && p.role==="spy") ? p.team : null;
+  const open=s.phase==="gameover";
   const out=Object.assign({}, s);
-  if(!seesBoard){
-    out.colors=s.colors.map((c,i)=> s.revealed[i] ? c : null);
-    out.icons=(s.icons||[]).map((ic,i)=> s.revealed[i] ? ic : null);
-  }
+  /* Shafei 2026-12-07 05:16: a spymaster sees his own team's colours, the neutral cards and the assassin, and the
+     other team's cards as plain word cards - nothing about the other team is sent to him at all. Operatives and
+     spectators still only get the colours of revealed cards. The finished board is public for everyone. */
+  out.colors=s.colors.map((c,i)=>{
+    if(open || s.revealed[i]) return c;
+    if(spyTeam) return (c===spyTeam || c==="neutral" || c==="assassin") ? c : null;
+    return null;
+  });
+  out.icons=(s.icons||[]).map((ic,i)=> s.revealed[i] ? ic : null);
   out.players={};
   for(const k in s.players){ const q=s.players[k];
     out.players[k]={ name:q.name, team:q.team, role:q.role, sym:q.sym, ready:!!q.ready, connected:q.connected!==false };
@@ -662,6 +668,17 @@ function iAmSpy(){ const p=me(); return p && p.role==="spy"; }
 
 function render(){
   if(!state) return;
+  /* online the host draws the same redacted snapshot its players get, so the host's own screen never shows more
+     than the player at the keyboard is allowed to know. The master state stays untouched in `state`. */
+  if(isHost && netMode==="p2p"){
+    const master=state;
+    state=stateFor(playerId);
+    try{ renderBody(); } finally { state=master; }
+    return;
+  }
+  renderBody();
+}
+function renderBody(){
   document.documentElement.lang = UI_LANG;
   document.documentElement.dir = "rtl";
   document.body.classList.toggle("spy", iAmSpy() && state.phase==="game");
@@ -1034,7 +1051,9 @@ function netHostLost(){
 }
 function genCode(){ const c="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<4;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
 
-window.ninocod = { get state(){return state;}, get playerId(){return playerId;}, get isHost(){return isHost;}, get netMode(){return netMode;}, play, render, makePool, symbolFace, send };
+window.ninocod = { get state(){return state;}, get playerId(){return playerId;}, get isHost(){return isHost;},
+  get netMode(){return netMode;}, get view(){ return (isHost && netMode==="p2p") ? stateFor(playerId) : state; },
+  play, render, makePool, symbolFace, send };
 
 /* browsers block audio until a user gesture: warm every sound on the first pointerdown */
 let audioUnlocked = false;

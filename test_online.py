@@ -98,12 +98,27 @@ with sync_playwright() as pw:
     for pg in (host, omar, salma, badr):
         wait(pg, "window.ninocod.state.phase==='game'", 25000)
     time.sleep(1.0)
-    spy_view = st(host)
     ops_colors = st(omar)["colors"]
-    spy_colors = st(salma)["colors"]
+    red_spy = host.evaluate("window.ninocod.view.colors")   # host sits in the red spymaster seat
+    blue_spy = st(salma)["colors"]        # Salma sits in the blue spymaster seat
     hidden_ops = sum(1 for c in ops_colors if c is None)
-    check("spymaster gets the whole board", all(c for c in spy_colors), spy_colors.count(None))
-    check("operative snapshot hides the unrevealed colours", hidden_ops >= 20, "nulls=%d of 25" % hidden_ops)
+    red_hidden = sum(1 for c in red_spy if c is None)
+    blue_hidden = sum(1 for c in blue_spy if c is None)
+    red_left = sum(1 for i, c in enumerate(st(host)["colors"]) if c == "blue" and not st(host)["revealed"][i])
+    blue_left = sum(1 for i, c in enumerate(st(host)["colors"]) if c == "red" and not st(host)["revealed"][i])
+    check("a spymaster sees his own colour, the neutrals and the assassin",
+          red_spy.count("red") > 0 and red_spy.count("neutral") == 7 and red_spy.count("assassin") == 1,
+          {c: red_spy.count(c) for c in ("red", "blue", "neutral", "assassin", None)})
+    check("the other team's cards reach the red spymaster as nothing at all",
+          red_spy.count("blue") == 0 and red_hidden == red_left, "%d hidden, %d blue left" % (red_hidden, red_left))
+    check("the same the other way round for the blue spymaster",
+          blue_spy.count("red") == 0 and blue_hidden == blue_left,
+          "%d hidden, %d red left" % (blue_hidden, blue_left))
+    check("operative snapshot hides every unrevealed colour", hidden_ops >= 20, "nulls=%d of 25" % hidden_ops)
+    check("the spymaster's board shows the other team as plain cards",
+          host.evaluate("""(()=>{const cs=[...document.querySelectorAll('#board .card')];
+            return cs.filter(c=>!c.classList.contains('revealed') && !c.dataset.color).length;})()""") == red_left,
+          "plain cards on the red spy's board")
     check("operative DOM carries no colour on a hidden card",
           omar.evaluate("""(()=>{const c=document.querySelectorAll('#board .card')[0];
             return (c.dataset.color||'')==='';})()"""), "")
@@ -137,6 +152,8 @@ with sync_playwright() as pw:
         ops_left = ops.evaluate("(()=>{const t=document.querySelector('#timer-pill').textContent.split(':');return (+t[0])*60+(+t[1]);})()")
         check("clocks agree across devices", abs(host_left - ops_left) <= 2, "%s vs %s" % (host_left, ops_left))
     host.screenshot(path=OUT + "/02-game-host.png")
+    host.screenshot(path=OUT + "/02b-red-spymaster-board.png")
+    salma.screenshot(path=OUT + "/02c-blue-spymaster-board.png")
     ops.screenshot(path=OUT + "/03-game-operative.png")
 
     # ---------- 5) reconnect with the token, same seat and same private state
