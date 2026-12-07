@@ -171,6 +171,44 @@ Open findings, in the order he should fix them:
 6. Docs: the "Needs review" note about missing assassin symbols is stale - all six `sym-assassin-*.webp` exist
    (37 symbol files in `themes/engraver/cards/`) and the assassin test passes.
 
+## Online rooms 2026-12-07 04:49-05:03 (branch `online-rooms`, NOT merged, NOT deployed)
+Shafei's spec: star topology with an authoritative host, TURN-ready ICE, 8 in the room with four playing seats,
+no host migration, private roles and cards never in a public broadcast, token reconnection (never by name), and the
+host's clock as the only clock.
+
+What was built (commit `580c836`, plus `84bfe36` for the vendored library):
+- `ui-v2/net.js` - the transport. `local` (the original BroadcastChannel, still the default, unchanged behaviour) and
+  `p2p` (PeerJS). Host peer id is `ninocod-<room code>`; every player connects only to the host; clients never talk to
+  each other. `?net=p2p` selects it.
+- `ui-v2/game.js` - `stateFor(player)` builds each player's snapshot: the spymaster sees the whole board, an operative
+  or spectator only gets the colour and symbol of already revealed cards, and the finished board is public again.
+  `hostApply` gained `ready`; start is refused online while a seated player is not ready (local mode keeps the old
+  rules). `hostHello`/`hostJoined`/`netPeer` handle tokens, connection state and the welcome message. The host's
+  `hostNow` rides on every snapshot and `renderTimer` measures the remaining time on the host's clock (`hostSkew`).
+  A 2.5s host beat plus a 9s silence test ends the room when the host goes. Host election is local-only now.
+- `ui-v2/index.html`, `ui-v2/style.css` - ready toggle, invite-link button, per-player ready/offline chips.
+- `ui-v2/vendor/peerjs.min.js` (1.5.4, hash in `vendor/README.md`).
+- `test_online.py` + the two probes: 29 checks over real WebRTC.
+
+Test results (all passing, `test_online.py`): two separate browser contexts meet in one room; four seats fill; ready
+gates the start; an operative's snapshot carries 25 nulls where the colours would be, no `data-color` in the DOM and
+no symbols; a clue and a guess travel; the revealed colour becomes public; a reload keeps the same player id, the same
+role and the same private state; a forged sender id is refused; eight players fit and the ninth is refused with a
+message; a wrong code says "no room with that code"; closing the host tells every guest. ICE on this machine: direct
+host-to-host UDP, 2ms RTT. Local mode regression: `test_round.py` FULL ROUND PASSED, `test_game_v3.py` CYCLE /
+ASSASSIN+AR / ASSETS PASSED.
+
+Known limitations:
+- Every peer in the test is a separate browser context on one machine and one network. Cross-device and
+  cross-network play (phones on mobile data) is untested here.
+- WebRTC needs a secure context: https or localhost. Serving the folder over plain http from a laptop's LAN address
+  will not open a data channel, so phones need an https host (GitHub Pages is free) - not decided yet.
+- No TURN configured, so a symmetric-NAT or strict-firewall network will fail to connect. `window.NINO_ICE` is the
+  hook for a TURN relay when testing shows it is needed.
+- No host migration: the host leaving ends the room (his decision).
+- A player who drops mid-game keeps their seat and private state, but if it is their turn and the timer is off the
+  game waits for them.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
