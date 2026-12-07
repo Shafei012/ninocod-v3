@@ -399,6 +399,19 @@ with the card.
 - Measurement tooling: `qa_field.py` clones the live `.symwrap` into a fixed row of red/blue/assassin cards for a fast
   colour read; `qa_rev3.py` captures the real reveal at 3x for the pixel measurement.
 
+## PAUSED 2026-12-07 at 75f229a / 139bb8d (his call: "we will continue another time, there are errors")
+State at the pause: `online-rooms` = 139bb8d (ROADMAP) on 75f229a (card face colour matched to the approved art on
+screen + symbol animation unblocked). `main` untouched at 8cac349, nothing merged. All three suites pass on 75f229a:
+test_online 44/0, test_round FULL ROUND PASSED, test_game_v3 CYCLE/ASSASSIN+AR/ASSETS PASSED.
+Colours stay as they are now (matched on screen); no return to the 5 Dec raw values - his instruction.
+Still open when he comes back:
+- the flying card's shadow is lighter and tighter than his reference, which has a bigger, softer shadow down-left;
+- our tilt is -4.5deg, the reference measures -5.4deg;
+- the reference hangs about 2.3s at the top, ours settles after 1000ms (that hang is the game's own beat, not the flight);
+- the black/assassin field colour was measured on a calibration row, not on a real revealed assassin card;
+- the symbol at its peak scale (1.18) may spill past the field edge, needs a look at real card size;
+- the reveal has not been checked at phone width.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
