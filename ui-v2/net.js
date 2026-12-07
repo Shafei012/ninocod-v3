@@ -164,6 +164,8 @@
       conn.on("open", function () {
         opened = true;
         clearTimeout(lostTimer);
+        /* a client has exactly one peer connection, and it is to the host: that is the star */
+        if (conn.peerConnection) { try { window.__netDebug.pcs.push(conn.peerConnection); } catch (e) {} }
         conn.send({ type: "hello", token: o.token, name: o.name, sym: o.sym, seat: o.seat });
       });
       conn.on("data", function (m) { if (m && typeof m === "object") o.onMessage(m, null); });

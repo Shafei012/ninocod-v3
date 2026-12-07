@@ -468,6 +468,11 @@ function fitAllWords(){ document.querySelectorAll("#board .card").forEach(fitWor
 /* ---------- host: apply actions ---------- */
 function hostApply(msg){
   if(!isHost || !state) return;
+  /* Shafei's rule: the host is the only authority, and every command is checked. Commands that change the room
+     itself are accepted from the host's own tab only - a guest cannot start the game, change the timer or the word
+     list, or open a new round. Everything else is scoped to the sender by its transport-stamped id. */
+  const HOST_ONLY = {start:1, timer:1, custom:1, newGame:1};
+  if(HOST_ONLY[msg.type] && msg.id !== playerId) return;
   const before = JSON.parse(JSON.stringify(state));
   const s = state;
   if(msg.type==="join"){

@@ -81,6 +81,19 @@ with sync_playwright() as pw:
     time.sleep(1.5)
     check("four seats fill", host.evaluate("Object.values(window.ninocod.state.players).filter(p=>p.team).length") == 4)
     check("the ready toggle shows for a seated guest", omar.is_visible("#ready-btn"), "")
+    # ---------- 2b) the host is the only authority: a guest cannot start the game or change the room
+    star_guest = omar.evaluate("(window.__netDebug && window.__netDebug.pcs || []).length")
+    star_host = host.evaluate("(window.__netDebug && window.__netDebug.pcs || []).length")
+    check("star: a guest holds one peer connection, the host holds one per guest",
+          star_guest == 1 and star_host == 3, "guest %s, host %s" % (star_guest, star_host))
+    omar.evaluate("window.ninocod.send({type:'start'})")
+    time.sleep(1.0)
+    check("a guest cannot start the game", st(host)["phase"] == "lobby", st(host)["phase"])
+    sr.sel(host, "#timer-select", "180/90")
+    time.sleep(0.8)
+    omar.evaluate("window.ninocod.send({type:'timer', on:false, spy:180, ops:90})")
+    time.sleep(1.0)
+    check("a guest cannot change the timer", st(host)["timer"]["on"] is True, st(host)["timer"])
     # the host cannot start before the guests are ready
     host.click("#start-btn")
     time.sleep(1.0)
@@ -160,6 +173,10 @@ with sync_playwright() as pw:
           "return c.classList.contains('revealed') && c.classList.contains('" + team + "');}")
     check("the card is drawn in its colour on the other team's spymaster board",
           other_spy.evaluate(js, idx), "")
+    check("one deadline, set by the host, in every player's snapshot",
+          bool(st(host)["deadline"]) and st(ops)["deadline"] == st(host)["deadline"],
+          "%s vs %s" % (st(host)["deadline"], st(ops)["deadline"]))
+    check("the timer is running in this round", st(host)["timer"]["on"] is True, st(host)["timer"])
     # clock: the pill must agree with the host's own countdown
     if st(host)["timer"]["on"]:
         host_left = host.evaluate("(()=>{const t=document.querySelector('#timer-pill').textContent.split(':');return (+t[0])*60+(+t[1]);})()")
@@ -182,6 +199,16 @@ with sync_playwright() as pw:
     check("a reload keeps the same role", after_role == before_role, "%s -> %s" % (before_role, after_role))
     check("the reconnected player still sees the revealed card", st(omar)["colors"][idx] == team, st(omar)["colors"][idx])
     check("the room still holds four players", len(st(host)["players"]) == 4, len(st(host)["players"]))
+    cdup, dup, _ = open_peer(b, "Omar", code, errs=errs)
+    time.sleep(1.6)
+    dup_id = dup.evaluate("window.ninocod.playerId")
+    check("reconnecting is a token, not the name: the same name gets a different identity",
+          dup_id != before_id, "%s vs %s" % (dup_id, before_id))
+    check("the same name does not inherit the old seat or role",
+          (st(dup)["players"].get(dup_id) or {}).get("role") in (None, "spec"),
+          (st(dup)["players"].get(dup_id) or {}))
+    cdup.close()
+    time.sleep(1.5)
 
     # ---------- 6) a client cannot act as somebody else: the transport stamps the sender
     host_id = host.evaluate("window.ninocod.playerId")
