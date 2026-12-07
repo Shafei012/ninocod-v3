@@ -81,6 +81,20 @@ Current theme: `engraver` ("The Old Engraver").
 
 - Open: real devices need a server that sends operatives a state without card colours (state is broadcast whole today).
 
+## Word-card rules 2026-12-07 04:20-04:35
+- The two rules of the word card are now sized to the word, not to the inner frame. He marked the shape: the lines run
+  just past the word itself, with a small margin, and the end dots sit centred above and below it.
+- New `layoutRules(card)` in `ui-v2/game.js`: line span = the word's own box + `0.085 * card width` on each side, clamped
+  to 4..96 of the 100x64 viewBox (min span 18) so a long word cannot touch the frame; the two lines sit
+  `max(2px, 0.045 * card height)` above and below the word's ink. Stroke `1.05px` on the small board card / `1.9px` on the
+  enlarged peek card, dot radius `2.1px` (screen px, converted per card width), `stroke-linecap: round`.
+- The dots are placed at exactly the line ends (`cx = x1 / x2`), so there is no gap between the dot and the end of the line.
+- Same code runs for the board card (`fitWord`), the enlarged card and the face under the peek lift (`ensureUnder`, with a
+  `requestAnimationFrame` re-run after the clone lays out), so short and long words share one geometry.
+- `e600af2` (rules + dots drawn on every unrevealed board card, hidden on reveal) is the commit this builds on.
+- Commit: `bab7bbd` (game.js). Checks: `test_round.py` full round PASSED, `test_game_v3.py` cycle / assassin+ar / assets PASSED; captures
+  `_rule-short.png` (ثوم) and `_rule-long.png` (ساكسفون) at dsf 4 via `rulecheck3.py`.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
