@@ -361,3 +361,46 @@ body.flash-assassin::after{content:"";position:fixed;inset:0;z-index:60;pointer-
 .symbtn:hover{transform:translateY(-1px);border-color:rgba(138,112,72,.55)}
 .symbtn.on{border-color:var(--wax);box-shadow:0 0 0 2px rgba(139,31,40,.28),inset 0 0 0 1.5px rgba(138,112,72,.35)}
 @media (max-width:640px){.symgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+/* ===== game chrome on the same parchment as the menus =====
+   The clue strip, the clock, the winner card and the log's copy button sat on the dark bar
+   material while every menu was parchment. Same sheet, same ink, same rule colour. */
+.clue-panel{
+  position:relative; border:0; border-radius:10px; padding:12px 16px; color:var(--pink);
+  background:url('themes/engraver/paper/parchment.webp') center/cover,var(--parch);
+  box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(138,112,72,.5);
+}
+.clue-panel input[type=text]{
+  background:rgba(255,250,236,.55); color:var(--pink); border:0; border-bottom:2px solid var(--parch-line);
+  border-radius:6px 6px 0 0; font-family:var(--serif); font-weight:700;
+}
+.clue-panel input[type=text]::placeholder{color:var(--ink-mute); font-weight:700}
+.clue-panel input:focus{outline:none; background:rgba(255,250,236,.85); border-color:var(--wax)}
+.clue-panel .clue-live{color:var(--pink)}
+.clue-panel .clue-live b{color:var(--wax)}
+.clue-panel .btn.ghost{color:var(--pink); border:1.5px solid var(--parch-line); background:rgba(255,250,236,.45)}
+.clue-panel .btn.ghost:hover{background:rgba(255,250,236,.8)}
+.clue-panel .hairpair{display:none}
+
+.timer-pill{
+  background:url('themes/engraver/paper/parchment.webp') center/cover,var(--parch);
+  border:1px solid var(--parch-line); color:var(--pink); border-radius:8px;
+  box-shadow:0 3px 8px rgba(0,0,0,.4); font-family:var(--serif); font-weight:700;
+}
+.timer-pill.warn{background:linear-gradient(180deg,var(--brass-hi),var(--brass)); color:var(--brass-deep); border-color:var(--brass-lo)}
+.timer-pill.danger{background:linear-gradient(180deg,var(--wax-hi),var(--wax)); color:var(--parch-hi); border-color:var(--wax-edge)}
+
+.winner-card{
+  position:relative; border:0; border-radius:12px; color:var(--pink);
+  background:url('themes/engraver/paper/parchment.webp') center/cover,var(--parch);
+  box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(138,112,72,.55);
+}
+.winner-card::after{content:""; position:absolute; inset:8px; border:1.5px solid rgba(138,112,72,.5); border-radius:7px; pointer-events:none}
+.winner-card h2{color:var(--wax); font-family:var(--serif)}
+.winner-card h2.blue{color:var(--indigo)}
+.winner-card .hint,#winner-reason{color:var(--pink-dim)}
+.winner-card .btn{font-family:var(--serif); font-weight:700; letter-spacing:.06em; border-radius:10px; min-height:48px;
+  background:linear-gradient(180deg,var(--wax-hi),var(--wax) 55%,var(--wax-lo)); color:var(--parch-hi); border:1.5px solid var(--wax-edge)}
+
+#copy-log{background:rgba(255,250,236,.5); border:1.5px solid var(--parch-line); color:var(--pink); border-radius:8px; font-family:var(--serif); font-weight:700}
+#copy-log:hover{background:rgba(255,250,236,.85); border-color:var(--wax)}
