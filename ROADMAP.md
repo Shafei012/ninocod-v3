@@ -359,6 +359,29 @@ from that video (30fps, 459 frames, /downloads/video-6345dc9d.mp4) instead of es
 - Verified: `test_round.py` FULL ROUND PASSED, `test_game_v3.py` CYCLE + ASSASSIN+AR + ASSETS PASSED.
 - Sits on top of c54995d.
 
+## Card structure + reveal, 3rd pass 2026-12-07 (elements, commit 836db56)
+His decision: take the card structure from the 5 December build and use it now, and that structure becomes the
+reference for all card work from here. The flat composite face images are retired.
+- REFERENCE: `/downloads/ninocod-dec5-view/ninocod-v3/ui-v2/game.js` line 326 (`symbolFace`) is the card-structure
+  reference: `wavyRect` torn outer + cream frame + edge line, `SYM_FIELD` colour, grain, crease lines, specks,
+  vignette inside a clip path, and the symbol as its own element. `face-*.webp` (the whole answer face as one image)
+  is RETIRED and must not be used again.
+- `symbolFace()` rebuilt to that recipe with the current geometry (amp .33/.19, inner 3.5/3.45/93.0/57.1, frame 13px),
+  plus `grainDefs()`, `grainLayer()` and `creaseLines()` restored from the 5 Dec file. The answer card is now four
+  layers inside its own DOM element: paper outline + frame (SVG), field colour + grain + creases + vignette, edge
+  line, and `<img class="symink">` for the symbol.
+- The flip is on the answer face itself: `.card.revealed .card-inner{transform:none}`, `.face.back` rotates 180->0
+  and then carries the flight; `.card.revealed .face.back` has z-index 2 and a soft drop shadow.
+- The word card under it is never cloned, dimmed or transformed: `ensureUnder()` and `.card.pop .card-under` are gone.
+  It stays its own element at full size, which is what fixes the stretched card under the flying one.
+- The symbol is its own animated element (`sym-settle` on `.symink`), so it can move and scale without the card.
+- `card-lift-shadow` is a large soft silhouette shadow (-3px 5px 6px -> -16px 24px 28px) down and to the left; no rim
+  light in flight, per his correction.
+- Motion numbers unchanged from the 2nd pass (measured, not estimated): rise 1.04 card heights, 4.6% right,
+  -4.5deg, size constant, ease-out, hang, 3.6% overshoot, settle, 1000ms.
+- All three suites pass on this commit: test_online.py 44 checks 0 failed, test_round.py FULL ROUND PASSED,
+  test_game_v3.py CYCLE + ASSASSIN+AR + ASSETS PASSED.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
