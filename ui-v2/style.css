@@ -373,9 +373,9 @@ html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
 /* ---------- word face = back of the same card (H1: Cormorant Garamond + Noto Naskh, optically centred) ---------- */
 .face.front{background:none;border:0;box-shadow:none;padding:0;overflow:visible}
 .wordframe{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.wfield{fill:var(--card-field,var(--rv-paper-field,#f2e2c4))}
+.wfield{fill:var(--card-field,var(--rv-paper-field,#e7dcc0))}   /* K2 cream field, measured 231,220,192 */
 .wp{opacity:0}
-.wp-cream{opacity:1}
+.wp-cream{opacity:0}   /* no texture for now (Mohamed 2026-12-07): the field is the flat K2 colour */
 /* the role colour is only for the spymaster (and the end-of-match reveal); every other view shows the cream face */
 body.spy .card:not(.revealed)[data-color=red] .wp-cream,body.spy .card:not(.revealed)[data-color=blue] .wp-cream,body.spy .card:not(.revealed)[data-color=assassin] .wp-cream{opacity:0}
 body.spy .card:not(.revealed)[data-color=red] .wp-red,body.spy .card:not(.revealed)[data-color=blue] .wp-blue,body.spy .card:not(.revealed)[data-color=assassin] .wp-black{opacity:1}
