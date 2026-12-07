@@ -445,6 +445,14 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## Torn edge settled + blank-card grid 2026-12-07 (commit 4dfe174)
+- Edge frequency settled by eye against his video screenshot: 26 waves across the card width, 900 path steps,
+  outer amplitude 0.8 (2.0% of the width peak to peak, his mock is 2.09%), inner field edge 0.45. 43 waves at 520
+  steps rendered as speckle because each wave had only ~4 path points.
+- `qa_blank.py` renders the 6x4 grid of empty cards (colour none / none+shadow / subtle / subtle+shadow / medium /
+  medium+shadow x red, blue, black, neutral) straight from the real board card, with every layer above the paper
+  stripped. Output `/downloads/rev/showcase/blank_grid.png`.
+
 ## Grain and torn edge back to the mock 2026-12-07 (commit 630b2d8)
 - Grain restored after the flat-field pass: theme grain .03 dark / .02 light, one crease. Measured on his word-card mock the
   paper's luminance std is 2.45, i.e. it is not perfectly clean.
