@@ -37,6 +37,11 @@ def st(pg):
     return pg.evaluate("window.ninocod && window.ninocod.state")
 
 
+def view(pg):
+    """what this page is allowed to see: the host's .state is the raw board, .view is its redacted snapshot"""
+    return pg.evaluate("window.ninocod && (window.ninocod.view || window.ninocod.state)")
+
+
 def wait(pg, expr, t=20000):
     pg.wait_for_function("window.ninocod && window.ninocod.state && (" + expr + ")", timeout=t)
 
@@ -165,10 +170,10 @@ with sync_playwright() as pw:
     check("the reveal happens at the guess, not at the end of the round",
           st(host)["phase"] == "game" and st(other_spy)["phase"] == "game", st(host)["phase"])
     check("the other team's spymaster sees the guessed card in its colour",
-          st(other_spy)["colors"][idx] == team, st(other_spy)["colors"][idx])
+          view(other_spy)["colors"][idx] == team, view(other_spy)["colors"][idx])
     check("the other team's spymaster still does not see the cards that were not guessed",
-          st(other_spy)["colors"].count(team) == 1,
-          {c: st(other_spy)["colors"].count(c) for c in ("red", "blue", None)})
+          view(other_spy)["colors"].count(team) == 1,
+          {c: view(other_spy)["colors"].count(c) for c in ("red", "blue", None)})
     js = ("(i)=>{const c=document.querySelectorAll('#board .card')[i];"
           "return c.classList.contains('revealed') && c.classList.contains('" + team + "');}")
     check("the card is drawn in its colour on the other team's spymaster board",

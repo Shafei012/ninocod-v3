@@ -70,7 +70,7 @@ const STR = {
 const $ = s => document.querySelector(s);
 // per-tab persistent id: survives a refresh of this tab, unique per tab
 let playerId = sessionStorage.getItem("ninocod-tab-id");
-if(!playerId){ playerId = Math.random().toString(36).slice(2,10); sessionStorage.setItem("ninocod-tab-id", playerId); }
+if(!playerId){ playerId = rndStr(8); sessionStorage.setItem("ninocod-tab-id", playerId); }
 let chan = null, isHost = false, state = null, myName = "";
 /* online rooms: netMode "local" is the original one-browser bus, "p2p" is PeerJS around the host */
 let netMode = "local", hostTokens = {}, hostJoinTokens = {}, hostSkew = 0, skewSamples = [];
@@ -88,6 +88,14 @@ function t(key, vars){
 }
 function teamName(team){ return t(team); }
 
+/* a random id from the platform CSPRNG: player ids and reconnection tokens are not guessable */
+function rndStr(n){
+  const c="abcdefghijklmnopqrstuvwxyz0123456789", buf=new Uint8Array(n);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+  else for(let i=0;i<n;i++) buf[i]=Math.floor(Math.random()*256);
+  let s=""; for(let i=0;i<n;i++) s+=c[buf[i]%36];
+  return s;
+}
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
 function makeGame(lang, pack, prevStyle, customWords){
@@ -1012,11 +1020,11 @@ function hostHello(info){
   let id = info.token ? hostTokens[info.token] : null;
   if(!id || !state.players[id]){
     if(Object.keys(state.players).length >= MAX_PLAYERS) return null;
-    id = Math.random().toString(36).slice(2,10);
+    id = rndStr(8);
   }
   let tk = info.token;
   if(!tk || hostTokens[tk]!==id){
-    tk = Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+    tk = rndStr(16);
   }
   hostTokens[tk]=id;
   hostApply({type:"join", id, name:info.name, seat:info.seat, sym:info.sym});
