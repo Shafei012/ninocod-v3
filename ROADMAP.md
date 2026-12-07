@@ -623,4 +623,16 @@ carries the SYMBOL and the word stays on the cream card underneath.
 - PAPER-8: the two rules on coloured cards are sand `#dcc39b` at 62% instead of the cream frame colour.
 - PAPER-13: the rule width is a share of the card (0.441% of its width = 0.441 viewBox units) so PC and phone carry
   the same line weight; cream cards keep `#b9a984` at full strength, as asked twice.
+- PAPER-14 (identity): every neutral black in the UI is gone - icon, card, medal, gold ring and revealed-chip
+  shadows are warm brown (`rgba(58,42,24,...)`), overlays `rgba(43,32,20,.42/.34)`, `--rv-black-lo` `#000000` ->
+  `#17110b`, `--bg-vig` -> `rgba(23,17,11,.55)`, panel headings on Cormorant/Naskh 600 so the type runs one way,
+  and the dead shadow in `.card.revealed .face.back` removed. Zero `rgba(0,0,0,...)` left in `style.css`/`ui.css`.
+- PAPER-14 (scale): one unit, `--u` = clamp(4px,.72vw,7px) on desktop and clamp(2.9px,1.75vw,4.4px) on phones;
+  card radius 2.2u, board gap 1.8u / 1.6u, card word 15.5% of the card width. Measured at 1600 and 394 wide:
+  card 172.3x112.5 vs 67.2x51.0, gap 12.6 vs 7.04, word 26.64 vs 10.34, radius 15.4 vs 9.68. Card ratio stays as
+  approved (680:435 desktop, 4:3 phone).
+- PAPER-14 (rules): stroke = max(0.441% of the card width, 2 device px), computed from `devicePixelRatio`. PC
+  0.441uu = 0.76 CSS = 2.28 device px, phone 0.996uu = 0.66 CSS = 2.00 device px. A one-device-pixel line straddled
+  two rows and read 24-28% lighter on the phone; with the two-pixel floor the read colour now matches within 0.6%
+  per channel on red, blue, cream and black.
 - Registry with every version: /downloads/design-registry.md

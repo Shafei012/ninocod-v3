@@ -549,20 +549,30 @@ function layoutRules(card){
   const wr=(wt||word)&&(wt||word).getBoundingClientRect();
   const fw=fr.width, kx=100/fw;
   /* everything scales with the card and nothing else: the same shape on the board card and the big card */
-  const px=0.0030*fw*kx;                   /* his mock's rule reads 1-2px on a 490px card (0.20-0.41% of the width) with a
-                                              soft profile, so the stroke stays sub-pixel on the board card instead of a hard
-                                              1px line, which came out darker and thicker than his. */
-  const dotr=Math.max(0.9,0.0057*fw)*kx;
+  /* PAPER-14 (2026-12-08): the rule is a share of the card, but never thinner than one whole device pixel.
+     0.30 CSS px on a 68px phone card is 0.9 device px at 3x: less than a pixel, so the rasteriser spread it over
+     two half-lit rows and the same rule read #ebdac3 on the phone and #b4816d on the PC card - a different colour
+     for the same line. The width is now max(the phone ratio, 1 device px), measured in device pixels via
+     devicePixelRatio, so every device draws one solid line of the same colour. */
+  const dpr=Math.max(1,window.devicePixelRatio||1);
+  const wantCss=0.00441*fw;                /* the phone's look: 0.441% of the card's width */
+  /* the floor is TWO device pixels, not one: a one-pixel line lands across two rows at a fractional position and
+     the rasteriser lights each row partly, so the same rule read ~24% lighter on a 3x phone than on the PC. Two
+     device pixels always leave one row fully covered, so the colour is the same on every screen. */
+  const px=Math.max(wantCss,2/dpr)*kx;     /* kx turns CSS px on the card into viewBox units */
+  const dotr=Math.max(0.0057*fw,2/dpr)*kx; /* same floor for the two end dots */
   const off=0.0286*fw*kx;
   const L=50.06;                           /* fixed: the reference's own line, 394 of its 787px card */
   const x1=50-L/2, x2=50+L/2, y1=21.57, y2=42.11;   /* 33.70% and 65.80% of the card height, re-measured off the mock */
-  svg.style.setProperty("--wrule-w",px.toFixed(3)+"px");   /* the coloured cards thin it from CSS (PAPER-8) */
+  /* the stylesheet multiplies --wrule-w by 1.47 on coloured cards, so store the base that lands on px */
+  svg.style.setProperty("--wrule-w",(px/1.47).toFixed(4)+"px");
   svg.querySelectorAll(".wrule,.wdot").forEach(n=>n.remove());
   const mk=(tag,attrs)=>{ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
     for(const k in attrs) n.setAttribute(k,attrs[k]); svg.appendChild(n); return n; };
   for(const y of [y1,y2]){
     mk("path",{d:"M"+x1.toFixed(2)+" "+y.toFixed(2)+" H"+x2.toFixed(2),"class":"wrule",
-               style:"stroke-width:var(--wrule-w,"+px.toFixed(3)+");stroke-linecap:butt"});
+               "shape-rendering":"crispEdges",
+               style:"stroke-width:"+px.toFixed(4)+";stroke-linecap:butt"});
     for(const x of [x1-off,x2+off]) mk("circle",{cx:x.toFixed(2),cy:y.toFixed(2),r:dotr.toFixed(3),"class":"wdot"});
   }
 }
@@ -1433,4 +1443,18 @@ document.addEventListener("DOMContentLoaded",()=>{
     catch(e){ /* leave the old card in place rather than break the home screen */ }
   });
 })();
+})();
+/* PAPER-14b: the rule's device-pixel snap uses the card's real size, so it has to be re-run when the board changes
+   size or the webfonts land. Without this a card measured before the layout settled keeps a stale snap and its
+   second rule draws across two rows, which is exactly the colour difference we were chasing. */
+(function watchRuleLayout(){
+  if(!window.ResizeObserver) return;
+  let queued=false;
+  const relayout=()=>{ if(queued) return; queued=true;
+    requestAnimationFrame(()=>{ queued=false;
+      document.querySelectorAll(".card").forEach(c=>{ try{ layoutRules(c); }catch(e){} }); }); };
+  const ro=new ResizeObserver(relayout);
+  const start=()=>{ const b=document.querySelector(".board"); if(b) ro.observe(b); relayout(); };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(relayout).catch(()=>{});
 })();
