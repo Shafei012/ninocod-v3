@@ -413,7 +413,8 @@ body.spy .card[data-color=assassin]:not(.revealed){--card-field:var(--rv-assassi
 /* every word card IS the sheet's own card art now (his TORCH card, word inpainted): frame, field colour,
    rules, dots and creases all come from that photo. One asset per role colour; the word is text on top.
    Full shorthand on purpose: a later `background:none` would otherwise reset background-size to auto. */
-.card .face.front{background:var(--card-field,var(--rv-paper-field,#eedfbe))}   /* 2026-12-07: his word-card mock is a flat cream (238,223,190), not a paper photo */
+/* K2: the face has no background box of its own - the card's silhouette is the traced path, not a rect */
+.card .face.front{background:transparent}   /* 2026-12-07: his word-card mock is a flat cream (238,223,190), not a paper photo */
 .card .wordframe{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* the board card keeps its flat cream face, but the two rules of the word card are part of the design and
    must show at this size too: draw only the rule paths and their tip dots, not the frame/paper of the svg */
