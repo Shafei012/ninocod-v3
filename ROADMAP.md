@@ -445,6 +445,14 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 - card outline traced from his own zoom 2026-12-07
+- The card outline and the field outline are no longer generated: they are traced from image-29e187e0.jpg. Mask the
+  cream/dark boundary (card) and the colour field separately, order the boundary pixels by angle around the card
+  centre, smooth with an 11px moving average, simplify with Douglas-Peucker at 0.2% of the card width, and map into
+  the 100x64 card box. 57 points for the outline, 44 for the field.
+- Both faces use the same two paths, so every colour and both card faces share one shape; only the fill changes.
+- No frequency, no amplitude, no wave of ours is left in the card.
+
 ## K2 - the clean blank card 2026-12-07
 - Named card design K2 (registry: /downloads/design-registry.md). Frame and colour field only: no texture, no grain,
   no crease, no shadow, no word, no symbol, no rules, no dots.

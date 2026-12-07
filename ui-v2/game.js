@@ -294,6 +294,11 @@ const CARD_CFG=(THEME.cfg&&THEME.cfg.card)||{};
 /* field colours are compensated for the grain/vignette/crease layers on top of them: the pixel that reaches the
    screen must be the approved art colour - red 154,62,63 / blue 52,81,112 / black 20,19,22 (measured off
    face-*.webp, the retired composites). Measured on the rendered card 2026-12-07. */
+/* K2: the card outline and the field outline are traced from his own zoom image-29e187e0.jpg - marching over a
+   cream/dark threshold mask, angle-ordered contour, smoothed, Douglas-Peucker at 0.2% of the card width, mapped
+   into the 100x64 card box. No generated wave, no frequency, no amplitude of ours: the shape is his picture. */
+const K2_OUTER="M2.42 3.63 L3.58 2.17 L5.26 1.03 L12.34 0.49 L17.56 0.49 L21.99 0.99 L28.61 0.97 L40.49 1.68 L52.15 0.02 L55.23 -0.00 L61.66 0.73 L66.70 2.09 L69.53 2.16 L75.32 1.53 L80.87 0.32 L89.58 0.25 L92.14 0.53 L94.77 1.47 L96.86 3.22 L98.05 5.45 L98.32 10.28 L99.90 22.53 L99.92 30.20 L98.56 41.09 L99.48 49.62 L98.91 55.99 L98.02 58.44 L96.03 61.04 L94.59 62.33 L93.14 63.01 L91.52 63.22 L79.54 61.99 L73.83 62.20 L68.93 61.74 L56.53 63.40 L44.54 62.47 L36.60 61.29 L34.39 61.23 L31.98 61.55 L24.94 63.63 L22.40 63.93 L19.69 63.54 L15.52 62.35 L7.72 61.73 L4.14 60.55 L2.91 59.43 L1.85 57.34 L0.58 53.48 L0.02 50.50 L0.14 43.59 L0.72 38.35 L0.66 33.38 L1.44 26.85 L1.12 21.82 L0.25 16.55 L0.27 13.44 L0.97 7.14Z";
+const K2_INNER="M3.91 5.87 L4.91 4.66 L6.35 3.69 L8.94 3.07 L27.71 3.54 L34.74 4.24 L40.88 3.50 L54.08 3.78 L60.98 3.04 L71.15 3.19 L84.84 4.11 L92.08 3.69 L94.46 4.25 L95.83 5.51 L96.43 7.19 L97.20 19.00 L96.57 27.15 L96.78 36.04 L96.33 42.21 L96.33 55.50 L95.88 57.49 L94.73 58.84 L92.86 59.78 L86.03 60.58 L74.29 59.63 L67.55 60.04 L60.79 59.38 L54.27 59.80 L41.47 59.87 L35.52 60.39 L30.14 60.05 L16.95 59.92 L11.09 59.18 L6.89 59.13 L5.37 58.78 L4.38 58.08 L3.70 56.96 L3.14 52.52 L3.34 45.31 L2.89 39.00 L3.37 33.80 L3.20 25.08 L3.98 14.88 L3.45 7.64Z";
 /* K1: the field colours are his own reference pixels, nothing of ours - answer-card mock image-61659a5e.jpg
    measured 122,31,38 / 51,80,110 / 20,20,22 / 231,220,192 */
 const SYM_FIELD=CARD_CFG.fields||{red:"#7a1f26", blue:"#33506e", neutral:"#e7dcc0", assassin:"#141416"};
@@ -413,8 +418,7 @@ function symbolFace(color, ref, i){
   /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
      What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
      and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
-  const outer=wavyRect(1.6,1.6,96.8,60.8,6,1.08,i*13+5);
-  const inner=wavyRect(4.26,4.26,91.48,55.48,6,1.08,i*13+5);   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
+  const outer=K2_OUTER, inner=K2_INNER;   /* K2: traced, not generated */   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
@@ -428,8 +432,7 @@ function symbolFace(color, ref, i){
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
 function wordFaceSvg(i){
-  const outer=wavyRect(1.6,1.6,96.8,60.8,6,1.08,i*13+5);
-  const inner=wavyRect(4.26,4.26,91.48,55.48,6,1.08,i*13+5);   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
+  const outer=K2_OUTER, inner=K2_INNER;   /* K2: traced, not generated */   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
