@@ -357,6 +357,40 @@ function wordFaceSvg(i){
 ${hl(22)}${hl(42)}
 </svg>`;
 }
+
+/* the two rules of the word card are sized to the word itself, not to the inner frame: line width =
+   word width + a fixed margin on each side, clamped inside the frame (4..96 of the card), dots sitting
+   exactly on the line ends, both lines the same distance above and below the word. Stroke and dot size
+   are computed from the card width so the small board card and the enlarged peek card read the same. */
+function layoutRules(card){
+  const face=card.querySelector(".face.front"); if(!face) return;
+  const svg=face.querySelector("svg.wordframe"); if(!svg) return;
+  const word=face.querySelector(".word"), wt=word&&word.querySelector(".wt");
+  const fr=face.getBoundingClientRect(); if(!fr.width) return;
+  const wr=(wt||word)&&(wt||word).getBoundingClientRect();
+  const fw=fr.width, fh=fr.height;
+  const kx=100/fw, ky=64/fh;
+  const px=(fw<260?1.05:1.9)*kx;          /* stroke in viewBox units for ~1px / ~1.9px on screen */
+  const dotr=(2.1*kx);
+  let x1=4, x2=96, y1=22, y2=42;
+  if(wr && wr.width){
+    const wl=wr.left-fr.left, wrr=wr.right-fr.left, wtop=wr.top-fr.top, wbot=wr.bottom-fr.top;
+    const m=0.085*fw;                      /* the fixed margin each side of the word */
+    x1=Math.max(4,(wl-m)*kx); x2=Math.min(96,(wrr+m)*kx);
+    if(x2-x1<18){ const c=(x1+x2)/2; x1=Math.max(4,c-9); x2=Math.min(96,c+9); }
+    const gap=Math.max(2,0.045*fh);
+    y1=Math.max(3,(wtop-gap)*ky); y2=Math.min(61,(wbot+gap)*ky);
+  }
+  svg.querySelectorAll(".wrule,.wdot").forEach(n=>n.remove());
+  const mk=(tag,attrs)=>{ const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const k in attrs) n.setAttribute(k,attrs[k]); svg.appendChild(n); return n; };
+  for(const y of [y1,y2]){
+    mk("path",{d:"M"+x1.toFixed(2)+" "+y.toFixed(2)+" H"+x2.toFixed(2),"class":"wrule",
+               style:"stroke-width:"+px.toFixed(3)+";stroke-linecap:round"});
+    for(const x of [x1,x2]) mk("circle",{cx:x.toFixed(2),cy:y.toFixed(2),r:dotr.toFixed(3),"class":"wdot"});
+  }
+}
+
 function setFrontWord(card, text){
   const wt=card.querySelector(".face.front .wt"); if(!wt) return;
   /* H1 = Cormorant Garamond (Latin) + Noto Naskh (Arabic). The page is RTL in Arabic UI, so the word
@@ -382,16 +416,6 @@ function measureFont(cs){
 function fitWord(card){
   const word=card.querySelector(".face.front .word"), wt=word&&word.querySelector(".wt"); if(!wt||!wt.__node) return;
   const face=card.querySelector(".face.front"), fw=face.clientWidth; if(!fw) return;
-  /* the two rules are drawn in viewBox units (100x64), so a fixed stroke-width disappears on a small board
-     card: .3 units is 1.9px on the enlarged card but 0.29px on a 96px card. Scale the stroke and the tip
-     dots to a constant on-screen weight instead, thinner on the small card so it does not read as a bar. */
-  const wsvg=face.querySelector("svg.wordframe");
-  if(wsvg){
-    const k=100/Math.max(fw,1);
-    const px=(fw<260?1.05:1.9);
-    wsvg.querySelectorAll(".wrule").forEach(n=>{ n.style.strokeWidth=(px*k).toFixed(3); });
-    wsvg.querySelectorAll(".wdot").forEach(n=>{ n.setAttribute("r",(1.5*k).toFixed(3)); });
-  }
   const ar=/[\u0600-\u06FF]/.test(wt.__txt);
   const small=fw<110; const minfs=ar?8:7.5;
   /* H1 spec (Mohamed 2026-12-06 06:55): the word follows the sheet's h1 card, not the TORCH photo - its ink is
@@ -418,6 +442,7 @@ function fitWord(card){
   const r=word.getBoundingClientRect(), cardC=r.top+r.height/2;
   const inkC=base+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
   word.style.transform="translateY("+(cardC-inkC).toFixed(2)+"px)";
+  layoutRules(card);
 }
 function fitAllWords(){ document.querySelectorAll("#board .card").forEach(fitWord); }
 (function(){
@@ -750,6 +775,7 @@ function ensureUnder(c){
   const f=c.querySelector(".face.front"); if(!f) return;
   const u=document.createElement("div"); u.className="card-under"; u.setAttribute("aria-hidden","true");
   u.appendChild(f.cloneNode(true)); c.insertBefore(u,c.firstChild);
+  const cl=u.querySelector(".face.front"); if(cl){ layoutRules(u); requestAnimationFrame(()=>layoutRules(u)); }
 }
 function peekCard(i){
   const c=document.querySelectorAll("#board .card")[i]; if(!c) return;
