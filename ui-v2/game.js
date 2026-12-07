@@ -354,6 +354,7 @@ function creaseLines(seed,n,dark,light){
   return s;
 }
 function symbolFace(color, ref, i){
+  const us="s"+(++__faceUid);
   const face=(color==="assassin")?"black":(color==="neutral")?"cream":color;
   const k=(i*7+3)%6;
   let name=(ref && ref[0]==="r") ? ref[1] : null;
@@ -374,8 +375,8 @@ function symbolFace(color, ref, i){
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-<defs><filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".06"/></filter></defs>
-<path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${i})"/>
+<defs><filter id="ssh${us}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".06"/></filter></defs>
+<path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${us})"/>
 <path d="${inner}" fill="${field}" stroke="${K2_FIELD_STROKE}" stroke-width=".18"/>
 </svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
@@ -383,18 +384,22 @@ function symbolFace(color, ref, i){
 }
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
+let __faceUid=0;
 function wordFaceSvg(i){
+  /* unique ids per render: the board draws a face more than once, and a duplicate clipPath id made Chrome resolve a
+     detached one, so the paper image was not clipped and the whole card became a cream rectangle. */
+  const u="w"+(++__faceUid);
   const outer=K2_OUTER, inner=K2_INNER;   /* K2: traced, not generated */   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
   return `<svg class="wordframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-<defs><clipPath id="wk${i}"><path d="${inner}"/></clipPath>
-<filter id="wsh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
+<defs><clipPath id="wk${u}"><path d="${inner}"/></clipPath>
+<filter id="wsh${u}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
 </defs>
-<path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${i})"/>
+<path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${u})"/>
 <path class="wfield" d="${inner}" stroke="${K2_FIELD_STROKE}" stroke-width=".18"/>
-<g clip-path="url(#wk${i})"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
+<g clip-path="url(#wk${u})"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
 ${hl(22)}${hl(42)}
 </svg>`;
 }
