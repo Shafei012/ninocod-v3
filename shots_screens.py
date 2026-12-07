@@ -105,19 +105,43 @@ try:
         shot(ops_pg, "09-score-bar.png", clip={"x": 0, "y": 0, "width": 1280, "height": 170})
 
         # ---------- play it out to game over ----------
-        for i in reds[3:]:
-            if host.evaluate("window.ninocod.state.phase") != "game":
+        def tap(i, page):
+            page.evaluate("document.querySelectorAll('#board .card')[%d].click()" % i)
+
+        def active_pages():
+            st = host.evaluate("window.ninocod.state")
+            t = st["activeTeam"]
+            spy = pages["bs"] if t == "blue" else pages["rs"]
+            ops = pages["bo"] if t == "blue" else pages["ro"]
+            return st, spy, ops
+
+        for _ in range(40):
+            st, spy, ops = active_pages()
+            if st["phase"] != "game":
                 break
-            cards = ops_pg.query_selector_all(".card")
-            cards[i].click(); time.sleep(0.25); cards[i].click()
+            if st["activeRole"] == "spy":
+                try:
+                    spy.evaluate("(()=>{const w=document.querySelector('#clue-word');if(!w)return;"
+                                 "w.value='ANIMAL';const c=document.querySelector('#clue-count');"
+                                 "if(c)c.value='2';document.querySelector('#clue-btn').click();})()")
+                    host.wait_for_function("window.ninocod.state.activeRole==='ops'", timeout=6000)
+                except Exception:
+                    pass
+                continue
+            cands = [i for i in range(25) if st["colors"][i] == st["activeTeam"] and not st["revealed"][i]]
+            if not cands:
+                break
+            i = cands[0]
+            tap(i, ops); time.sleep(0.25); tap(i, ops)
             try:
-                host.wait_for_function("window.ninocod.state.revealed[%d]===true" % i, timeout=5000)
+                host.wait_for_function("window.ninocod.state.revealed[%d]===true" % i, timeout=6000)
             except Exception:
                 pass
-            time.sleep(0.2)
-        host.wait_for_function("window.ninocod.state.phase==='gameover'", timeout=15000)
-        time.sleep(1.2)
-        win = pages["rs"] if host.evaluate("window.ninocod.state.winner") == "red" else pages["bs"]
+            time.sleep(0.3)
+        host.wait_for_function("window.ninocod.state.phase==='gameover'", timeout=20000)
+        time.sleep(1.4)
+        winner = host.evaluate("window.ninocod.state.winner")
+        win = pages["rs"] if winner == "red" else pages["bs"]
         shot(win, "10-gameover.png")
         shot(win, "11-gameover-mobile.png") if False else None
 
@@ -130,9 +154,16 @@ try:
         ar_join = arctx.new_page()
         ar_join.goto(BASE); ar_join.fill("#nick", "سلمى"); ar_join.fill("#code-input", ar_code); ar_join.click("#join-btn")
         ar_join.wait_for_function("window.ninocod && window.ninocod.state")
-        ar_host.wait_for_function("Object.keys(window.ninocod.state.players).length===2")
-        ar_host.click("#seat-red-spy"); ar_join.click("#seat-blue-spy")
-        ar_host.wait_for_function("Object.values(window.ninocod.state.players).filter(x=>x.team&&x.role).length===2")
+        ar_p3 = arctx.new_page()
+        ar_p3.goto(BASE); ar_p3.fill("#nick", "عمر"); ar_p3.fill("#code-input", ar_code); ar_p3.click("#join-btn")
+        ar_p3.wait_for_function("window.ninocod && window.ninocod.state")
+        ar_p4 = arctx.new_page()
+        ar_p4.goto(BASE); ar_p4.fill("#nick", "بدر"); ar_p4.fill("#code-input", ar_code); ar_p4.click("#join-btn")
+        ar_p4.wait_for_function("window.ninocod && window.ninocod.state")
+        ar_host.wait_for_function("Object.keys(window.ninocod.state.players).length===4")
+        ar_host.click("#seat-red-spy"); ar_p3.click("#seat-red-ops")
+        ar_join.click("#seat-blue-spy"); ar_p4.click("#seat-blue-ops")
+        ar_host.wait_for_function("Object.values(window.ninocod.state.players).filter(x=>x.team&&x.role).length===4")
         time.sleep(0.7)
         shot(ar_host, "04-lobby-ar.png")
         ar_host.click("#start-btn")

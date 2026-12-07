@@ -382,6 +382,16 @@ function measureFont(cs){
 function fitWord(card){
   const word=card.querySelector(".face.front .word"), wt=word&&word.querySelector(".wt"); if(!wt||!wt.__node) return;
   const face=card.querySelector(".face.front"), fw=face.clientWidth; if(!fw) return;
+  /* the two rules are drawn in viewBox units (100x64), so a fixed stroke-width disappears on a small board
+     card: .3 units is 1.9px on the enlarged card but 0.29px on a 96px card. Scale the stroke and the tip
+     dots to a constant on-screen weight instead, thinner on the small card so it does not read as a bar. */
+  const wsvg=face.querySelector("svg.wordframe");
+  if(wsvg){
+    const k=100/Math.max(fw,1);
+    const px=(fw<260?1.05:1.9);
+    wsvg.querySelectorAll(".wrule").forEach(n=>{ n.style.strokeWidth=(px*k).toFixed(3); });
+    wsvg.querySelectorAll(".wdot").forEach(n=>{ n.setAttribute("r",(1.5*k).toFixed(3)); });
+  }
   const ar=/[\u0600-\u06FF]/.test(wt.__txt);
   const small=fw<110; const minfs=ar?8:7.5;
   /* H1 spec (Mohamed 2026-12-06 06:55): the word follows the sheet's h1 card, not the TORCH photo - its ink is
