@@ -445,6 +445,21 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## Symbol card on the approved word frame, SYM-1 silver 2026-12-07
+- The symbol face now uses the word card's frame: the traced K2 inner path scaled 0.963 about the card centre, no dark
+  line on the field boundary (commit 2d325d9). Mohamed: one frame for both faces, the word card's.
+- Symbols are neutral engraved silver (SYM-1): `grayscale(1) brightness(1.15) contrast(1.12)` plus a shadow cast below,
+  instead of the warm sepia ink. The cream card gets a slightly stronger contrast so the silver still separates.
+- His own symbol files are used for the card faces: `themes/engraver/symbols/watch.webp`, `key.webp`, `raven.webp`,
+  `hourglass.webp` (the reference's four objects), not a substitute from the ink set.
+- Word centring is now per script: the ink must sit exactly between the two rules. The rules' midpoint is 49.75% of the
+  card height; measured from the rendered card the ink sat above it, so Latin targets 50.55% and Arabic 49.47%. These
+  two constants are NOT yet verified to the +/-0.3% Mohamed asked for: on a board card one pixel is 0.93% of the card
+  height, so a 3x capture is needed to measure it (the 3x harness attempt produced mis-cropped frames).
+- `qa_grid.py` builds the whole set in one run: word cards, the spy's word-on-colour card, four symbol cards from the
+  app's own `symbolFace` with his symbol files, and a blank card (word and rules removed AFTER the last fit, because
+  fitWord re-creates them).
+
 ## K2 word card - word, rules and frame measured against his mock 2026-12-07 (commit 2d325d9)
 - Word ink now matches the mock per word: BAKER 9.36% vs 9.36%, TORCH 9.57% vs 9.57%, Arabic 14.47% vs 14.68% (all
   percentages of the card width, measured off his image-d131cee0.jpg at its own 490px card size).

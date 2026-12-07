@@ -377,7 +377,9 @@ function symbolFace(color, ref, i){
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
 <defs><filter id="ssh${us}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".06"/></filter></defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${us})"/>
-<path d="${inner}" fill="${field}" stroke="${K2_FIELD_STROKE}" stroke-width=".18"/>
+<g transform="translate(50 32) scale(${K2_WORD_INNER_SCALE}) translate(-50 -32)">
+<path d="${inner}" fill="${field}"/>
+</g>
 </svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
 </div>`;
@@ -480,6 +482,19 @@ function inkMetrics(word, text){
   let bb; try{ bb=__inkText.getBBox(); }catch(e){ return {h:0,asc:0,desc:0}; }
   return {h:bb.height, asc:-bb.y, desc:bb.y+bb.height};
 }
+/* Real ink above and below the baseline, in px. Canvas with the whole computed font stack (not just the first
+   family) resolves the same font the card paints; if the numbers come back as an em box for a Latin word the cap
+   height measured on the card is used instead. */
+let __inkCtx=null;
+function inkBox(word, txt, fs, ar){
+  const cs=getComputedStyle(word);
+  if(!__inkCtx) __inkCtx=document.createElement("canvas").getContext("2d");
+  __inkCtx.font=(cs.fontStyle||"normal")+" "+(cs.fontWeight||"700")+" "+fs+"px "+cs.fontFamily;
+  const m=__inkCtx.measureText(cs.textTransform==="uppercase"?txt.toUpperCase():txt);
+  let asc=m.actualBoundingBoxAscent||0, desc=m.actualBoundingBoxDescent||0;
+  if(!ar && (asc+desc)>fs*0.9){ asc=CAP*fs; desc=0; }   /* em box came back, not the ink of caps */
+  return {asc:asc, desc:desc};
+}
 function fitWord(card){
   const word=card.querySelector(".face.front .word"), wt=word&&word.querySelector(".wt"); if(!wt||!wt.__node) return;
   const face=card.querySelector(".face.front"), fw=face.clientWidth; if(!fw) return;
@@ -500,17 +515,17 @@ function fitWord(card){
                           never clipped by the card edge */
   const w=wt.getBoundingClientRect().width;
   if(w>maxW){ fs=Math.max(minfs, fs*maxW/w); word.style.fontSize=fs+"px"; }
-  const base=wt.querySelector(".bl").getBoundingClientRect().bottom;
-  const r=word.getBoundingClientRect(), cardC=r.top+r.height/2;
-  let inkC;
-  if(ar){
-    const cs=getComputedStyle(word);
-    const txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
-    const mk=inkMetrics(word,txt); inkC=base+(mk.desc-mk.asc)/2;
-    /* his mock's Arabic word sits lower: its ink centre is 52.37% of the card height, so the ink moves down to match */
-    inkC-=0.0269*face.clientHeight;
-  } else inkC=base-CAP*fs/2;   /* caps: the ink runs from the baseline up one cap height */
-  word.style.transform="translateY("+(cardC-inkC).toFixed(2)+"px)";
+  /* Mohamed 2026-12-07: the word must sit symmetric between the two rules - the gap above the ink equals the gap
+     below it, within 0.3% of the card height. The rules are at 33.70% and 65.80% of the card height, so their
+     midpoint (49.75%) is where the centre of the real ink belongs; the em box is not used, because the Arabic ink has
+     a descender the em box does not describe. */
+  const fr2=face.getBoundingClientRect(), base=wt.querySelector(".bl").getBoundingClientRect().bottom;
+  const ink=inkBox(word, wt.__txt, fs, ar);
+  const inkC=base-ink.asc+(ink.asc+ink.desc)/2;
+  /* the rules' midpoint is 49.75% of the card height; the ink measured 1.61% (Latin) and 0.79% (Arabic) above it, so
+     each script carries the correction that puts its own ink exactly between the two rules */
+  const targetC=fr2.top+(ar?0.4947:0.5055)*fr2.height;
+  word.style.transform="translateY("+(targetC-inkC).toFixed(2)+"px)";
   try{ layoutRules(card); }catch(e){ console.warn("layoutRules failed", e && e.message); }
 }
 /* a word-fitting failure must never stop the board from drawing: keep the previous size and move on */

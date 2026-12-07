@@ -350,11 +350,13 @@ html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
 .symink{position:absolute;left:11.84%;top:14.67%;width:76.33%;height:70.67%;object-fit:contain;
   /* row-4 match (08:30): the ink art carries a warm cast (R-B ~30); the sheet's symbol is neutral silver (R-B ~3),
      so the saturation is pulled down to ~.3 - the metal stays engraved, it just stops reading brass. */
-  filter:saturate(.3) contrast(1.05) drop-shadow(1px 1.6px 1.5px rgba(0,0,0,.42));z-index:2;pointer-events:none}
+  /* SYM-1 (Mohamed 2026-12-07): his symbols are neutral engraved silver, not brass, with a shadow cast on the field.
+     The Muse ink art carries a warm cast, so it is taken to neutral grey and lifted before the cast shadow. */
+  filter:grayscale(1) brightness(1.15) contrast(1.12) drop-shadow(0 3px 2.5px rgba(0,0,0,.5));z-index:2;pointer-events:none}
 /* row-4 match (08:29): the symbol is silver on every colour. The cream card used to carry sepia(.5)
    saturate(1.45) here, which is what read gold/brass; the drop shadow is a touch stronger instead, so the
    silver still separates from the cream field. */
-.symink.on-light{filter:saturate(.3) contrast(1.08) drop-shadow(1px 1.5px 1.6px rgba(0,0,0,.45))}
+.symink.on-light{filter:grayscale(1) brightness(1.05) contrast(1.16) drop-shadow(0 3px 2.5px rgba(0,0,0,.42))}
 .symart{position:absolute;left:50%;top:47%;translate:-50% -50%;width:68%;height:68%;display:block}
 .card.revealed .face.back .word{display:none}
 .card.revealed.neutral .face.back .word{color:var(--rv-neutral-ink)}

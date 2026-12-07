@@ -3,7 +3,7 @@ import time, base64
 from playwright.sync_api import sync_playwright
 import os
 BASE=os.environ.get("QA_BASE","https://shafei012.github.io/ninocod-v3/ui-v2/?net=p2p")
-WORDS=[("BAKER",None),("SAXOPHONE",None),("TORCH",None),("أسطرلاب","ar")]
+WORDS=[("BAKER",None),("TORCH",None),("أسطرلاب","ar"),("صدفة","ar")]
 def wait(pg,e,t=25000): pg.wait_for_function("window.ninocod && window.ninocod.state && ("+e+")", timeout=t)
 with sync_playwright() as pw:
     b=pw.chromium.launch(headless=True)
