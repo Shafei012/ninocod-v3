@@ -258,7 +258,9 @@ reviews and merges.
 - Verified in a browser over https: `isSecureContext` true, `Peer` and `RTCPeerConnection` present, a room was created
   (code D4GB) and the lobby rendered. Screenshot `/downloads/cloud-browser-20261207-033358.png`.
 - Every push to `online-rooms` now republishes the site automatically.
-- Open copy bug seen on the live page: an empty seat reads "empty seat" in English inside the Arabic interface.
+- Copy fix (158cc8d, Mohamed 05:34): the Arabic string block had no `seat_empty` key, so the lobby fell back to English
+  "empty seat". Added `seat_empty:"مقعد فاضي"`; all four seats now read it, nothing else in the ar block was missing
+  (80 keys in en, 79 in ar, that one was the gap).
 
 ## Pending: real phone test 2026-12-08
 
