@@ -310,7 +310,7 @@ function wavyRect(x,y,w,h,r,amp,seed){
      So: many small waves, not a few big ones. Frequency is in viewBox units (100 = card width), so the same
      count of waves lands on any card size; four octaves with irrational-ish ratios keep the peaks unequal
      and unevenly spaced instead of reading as a regular sawtooth. */
-  const k1=2*Math.PI*26/100;
+  const k1=2*Math.PI*40/100;
   /* 1600 steps: at 43 waves per card width 520 steps gave only ~4 samples per wave, which renders as
      speckle, not a smooth torn edge. */
   /* five octaves at deliberately incommensurate ratios (no common period inside a card), plus a slow amplitude
@@ -322,7 +322,7 @@ function wavyRect(x,y,w,h,r,amp,seed){
     const am=1+.5*Math.sin(k1*.11*sv+ph[4])+.28*Math.sin(k1*.037*sv+ph[0]);
     return v*am;
   };
-  const steps=900, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
+  const steps=1400, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
   for(let i=0;i<steps;i++){
     const s0=per*i/steps;
     let d=s0, k="t", px=0, py=0, nx=0, ny=0;
@@ -401,14 +401,13 @@ function symbolFace(color, ref, i){
   /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
      What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
      and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.8,i*13+5);
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.45,i*13+5);
   const inner=wavyRect(3.6,3.6,92.8,56.8,4.2,.45,i*13+5);   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
 <defs><filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".06"/></filter></defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${i})"/>
-<path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
 <path d="${inner}" fill="${field}"/>
 </svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">
@@ -417,7 +416,7 @@ function symbolFace(color, ref, i){
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
 function wordFaceSvg(i){
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.8,i*13+5);
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.45,i*13+5);
   const inner=wavyRect(3.6,3.6,92.8,56.8,4.2,.45,i*13+5);   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
@@ -427,7 +426,6 @@ function wordFaceSvg(i){
 <filter id="wsh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
 </defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${i})"/>
-<path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
 <path class="wfield" d="${inner}"/>
 <g clip-path="url(#wk${i})"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
 ${hl(22)}${hl(42)}

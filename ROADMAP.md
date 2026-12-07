@@ -445,6 +445,13 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## Edge and field boundary cleaned 2026-12-07 (commit pending push)
+- No stroke anywhere on the frame: the 0.3-unit `SYM_FRAME_EDGE` line was drawn on the same wavy path, so at 26-40
+  waves it broke into dots. The frame is now fill only, which also removes the thin dark line he saw around the
+  neutral card's colour field.
+- Edge frequency raised and amplitude cut: 40 waves per card width (was 26), amplitude 0.45 outer (was 0.8), 1400
+  path steps. The outer boundary reads as a torn paper edge instead of a sprayed fringe.
+
 ## Torn edge settled + blank-card grid 2026-12-07 (commit 4dfe174)
 - Edge frequency settled by eye against his video screenshot: 26 waves across the card width, 900 path steps,
   outer amplitude 0.8 (2.0% of the width peak to peak, his mock is 2.09%), inner field edge 0.45. 43 waves at 520
