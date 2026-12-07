@@ -337,7 +337,10 @@ function symbolFace(color, ref, i){
 function wordFaceSvg(i){
   const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.33,i*13+5);
   const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.19,i*13+31);   /* 1.9 units = 13px frame, was 17-18px */
-  const hl=(y)=>`<path d="M26 ${y} h48" class="wrule"/><circle cx="23.2" cy="${y}" r=".55" class="wdot"/><circle cx="76.8" cy="${y}" r=".55" class="wdot"/>`;
+  /* the two rules of the word card: they run the full inner-field margin (3.5..96.5), sit
+     symmetrically above and below the word, carry their tip dots ON the line ends, and use
+     the same ink as the inner frame so they read as part of the card, not a line laid on top. */
+  const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
   return `<svg class="wordframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
 <defs><clipPath id="wk${i}"><path d="${inner}"/></clipPath>
 <filter id="wsh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>

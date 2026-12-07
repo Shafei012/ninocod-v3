@@ -357,8 +357,8 @@ body.spy .card:not(.revealed)[data-color=red] .wp-red,body.spy .card:not(.reveal
 .card.endword[data-color=red] .wp-red,.card.endword[data-color=blue] .wp-blue,.card.endword[data-color=assassin] .wp-black{opacity:1}
 /* weathering on the word face: the paper photo carries its own creases, so the vector layers only
    show where the photo is off (spymaster view + end of match). Same recipe/widths as card_i(). */
-.wrule{fill:none;stroke:var(--rv-rule,#8a7048);stroke-width:.32;opacity:.55}
-.wdot{fill:var(--rv-rule,#8a7048);opacity:.6}
+.wrule{fill:none;stroke:var(--rv-frame-edge,#b9a984);stroke-width:.3;opacity:1}
+.wdot{fill:var(--rv-frame-edge,#b9a984);opacity:1}
 .card .face.front .word{position:relative;z-index:2;display:block;width:auto;max-width:none;padding:0;background:transparent;box-shadow:none;border-radius:0;
   color:var(--rv-word-ink,#352b1a);font-family:'Cormorant Garamond','Noto Naskh Arabic',serif;font-weight:700;line-height:1;letter-spacing:.11em;text-transform:uppercase;
   white-space:nowrap;visibility:hidden;will-change:transform;
