@@ -209,6 +209,25 @@ Known limitations:
 - A player who drops mid-game keeps their seat and private state, but if it is their turn and the timer is off the
   game waits for them.
 
+## Spymaster secrecy 2026-12-07 05:16 (branch `online-rooms`)
+
+Mohamed: a team's spymaster must not see the other team's cards at all - not hidden in the interface, but never sent
+to him. What he sees: his own team's colours, the neutral cards, the black card. The other team's unrevealed cards
+reach him as nothing (they draw as plain word cards, identical to a word card before the reveal).
+
+- `stateFor(playerId)` sends a spymaster the colour of every card except the other team's unrevealed ones, which are
+  `null`. Operatives and spectators are unchanged (revealed cards only). A finished board is still public so the
+  end-of-round colours read for everyone.
+- The host draws from the same snapshot its players get (`render()` split into `render()` + `renderBody()`, the host
+  calls `stateFor(ownId)`), so the screen never shows more than the player at the keyboard may know.
+- `window.ninocod.view` exposes the host's own redacted snapshot for the test.
+- `test_online.py`: 32 checks, 0 failed (red spymaster's snapshot: 9 red, 0 blue, 7 neutral, 1 assassin, 8 null).
+- Neutrals are still sent, but a neutral card and an unrevealed word card are the same cream card in this design, so
+  on screen the spymaster reads: my colour, the black card, everything else plain. Making neutrals look different is
+  a card-design change, not done without his word.
+
+Commit `0a13b00`.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
