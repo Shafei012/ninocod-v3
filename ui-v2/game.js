@@ -823,13 +823,26 @@ function renderGame(){
     setFrontWord(c, state.words[i]);
     c.querySelectorAll(".face.back .word").forEach(w=>w.textContent = state.words[i]);
     c.dataset.color = state.colors[i] || "";   /* a hidden colour stays empty for operatives and spectators */
+    /* rebuilding className drops the flight class, which restarted the reveal animation on every render (the card
+       flipped, then snapped back into its cell before it could rise). Keep it while the pop window is open. */
+    const wasPop = c.classList.contains("pop");
     c.className = "card"+(rev?" revealed "+state.colors[i]:"")+((over && !rev)?" endword":"");
+    if(wasPop && popping.has(i) && Date.now() < popping.get(i)) c.classList.add("pop");
     c.classList.toggle("pending", pendingPick===i && !rev);
     if(rev && !wasRevealed) popping.set(i, Date.now()+POP_MS);
     if(popping.has(i)){
       if(Date.now() < popping.get(i)) c.classList.add("pop"); else popping.delete(i);
     }
     if(rev && !wasRevealed){
+      /* drive the flight from an inline animation on the card's inner element: rebuilding className on every render
+         used to drop the class-driven animation, so the card flipped and snapped back without rising. */
+      const innerEl = c.querySelector(".card-inner");
+      if(innerEl){
+        innerEl.style.animation = "none";
+        void innerEl.offsetWidth;
+        innerEl.style.animation = "card-reveal 1000ms cubic-bezier(.35,.08,.22,1)";
+        setTimeout(()=>{ if(innerEl) innerEl.style.animation = ""; }, POP_MS + 60);
+      }
       if(state.colors[i]==="assassin"){
         document.body.classList.remove("flash-assassin"); void document.body.offsetWidth;
         document.body.classList.add("flash-assassin");
@@ -839,6 +852,9 @@ function renderGame(){
     const back = c.querySelector(".face.back");
     if(!rev){ const u=c.querySelector(".card-under"); if(u) u.remove(); c.removeAttribute("data-peek"); }
     if(rev){
+      /* 2026-12-07: while the answer card is off its cell the word card shows underneath, so the guess can still be
+         read; the class that drives the flight also reveals it (`.card.pop .card-under`). */
+      if(!wasRevealed) ensureUnder(c);
       if(!back.querySelector(".symwrap")) back.insertAdjacentHTML("beforeend", symbolFace(state.colors[i], state.icons && state.icons[i], i));
       /* 08:38 he asked for the two rules, their tips and the tip dots to be gone from the revealed face in the
          code, not covered over: the front face's rule nodes are dropped here, so a revealed card has no rule

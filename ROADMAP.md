@@ -332,6 +332,33 @@ His reference video plus the follow-up: the card must not swap faces suddenly.
   failed on cb975f7).
 - Sits on top of cb975f7.
 
+## Reveal animation, 2nd pass 2026-12-07 (measured from his reference video)
+He rejected the no-flip version and sent a second reference video; the flip stays, and the motion is now measured
+from that video (30fps, 459 frames, /downloads/video-6345dc9d.mp4) instead of estimated.
+- Measured on frames 77-175 of one cycle: the card turns over in its cell (0.2s), then rises 0.92 of its own height,
+  moves 4.6% of its width to the right, tilts -5.8deg, and the card size does NOT change (second-moment extents
+  107.8 -> 108.2px, i.e. +0.4%). It hangs, then drops back 3.6% past its cell and settles. The rise decelerates hard
+  (first frame ~-22px, last frames ~-2px), so it is an ease-out, not linear.
+- `@keyframes card-reveal` now carries those numbers with a 1000ms budget: flip 0-30%, rise 30-62%, hang 62-74%,
+  fall with overshoot 74-90%, settle to 100%. `translateZ(28px)` at the top of the arc adds the perspective pop he
+  asked for (the card is inside `perspective:700px`), which reads as roughly +4% without changing the card's size.
+- The word card stays visible under the flying card: `ensureUnder()` now runs when a card is first revealed, and
+  `.card.pop .card-under` shows the cloned word face for the length of the flight. It hides again when the card lands.
+- BUG fixed (this is why the earlier clips only ever showed the flip): `render()` rebuilt `className` on every state
+  update, which dropped `pop` and restarted the animation from 0, so the card flipped and snapped back into its cell.
+  The class is now kept while the pop window is open, and the flight is driven by an inline animation on the card's
+  inner element so a render cannot cut it.
+- No rim light while flying (his correction): the light on the card edges is the existing gold glow of the pending
+  card, before the answer; in flight the card carries a shadow only.
+- Searched first, as asked: no earlier implementation of this effect exists in the repo or its history. `rg` over
+  ui-v2 finds only `card-reveal`/`card-lift-shadow` (mine), `assassin-shake`, `sym-in`, `tag-drop`, `field-in`,
+  `dealin`, `flash-fade`; `git log --all -S` finds `rim-light` and `popout` nowhere, and the closest existing pieces
+  are `.card{perspective:700px}` and the `[data-peek]` "peel up" lift that the word-under clone comes from.
+- Proof: `/downloads/rev/reveal-p2p.mp4` (p2p, full sequence) and `/downloads/rev/compare.mp4` (reference on top,
+  ours below, same duration).
+- Verified: `test_round.py` FULL ROUND PASSED, `test_game_v3.py` CYCLE + ASSASSIN+AR + ASSETS PASSED.
+- Sits on top of c54995d.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
