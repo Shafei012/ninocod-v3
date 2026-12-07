@@ -309,6 +309,29 @@ Test fix in the same commit: the two spymaster checks after a guess read `window
 snapshot) instead of `.state`, which is the raw board on the host - with the blue team starting they had been reading
 the raw board and would have passed a redaction bug.
 
+## Reveal animation 2026-12-07
+His reference video plus the follow-up: the card must not swap faces suddenly.
+- `@keyframes card-reveal` (style.css): the card turns over on its vertical axis, rotateY 0 -> 180 by 40% of the
+  timeline, so the word face leaves and the symbol face arrives at the halfway point; then it lifts out of its cell
+  (translate -104% of its own height, -5% x, -8deg, scale 1.05) at 64-78%, overshoots 2.5% at 90% and settles. 1000ms,
+  cubic-bezier(.35,.08,.22,1). One animation drives the whole sequence, so no step can cut another short.
+- `card-lift-shadow` on the revealed symbol wrap: no shadow while the card is still in its cell, a wide soft shadow
+  while it hangs and settles.
+- The assassin shake now starts at 520ms, after the flip, so it cannot be mistaken for the flip.
+- `prefers-reduced-motion: reduce`: the reveal animation, the lift shadow, the assassin shake and the flip transition are
+  all off; the card is simply turned over and already in place.
+- `game.js`: `POP_MS = 1000` plus a `popping` map, so the `pop` class survives a p2p re-render for the whole motion. It
+  used to be dropped mid-animation when the board re-rendered.
+- Nothing else changed: faces, colours, stroke, paper and the neutral card are untouched. The red field stays 154,62,63
+  per the 2026-12-06 card-art decision; the reference mock's red is deeper (#7a1f26), and that was NOT applied because
+  it would contradict the sheet he marked. Blue (#345170 vs 33506e), black and cream already match the reference, and
+  every revealed card already carries the symbol shadow.
+- Proof: p2p clip `/downloads/rev/reveal-p2p.mp4` (10s), four revealed faces `/downloads/rev/ourfaces.png`.
+- Verified: `test_round.py` FULL ROUND PASSED; `test_game_v3.py` CYCLE, ASSASSIN+AR and ASSETS PASSED; the reveal and
+  reduced-motion checks pass. `test_online.py` was not re-run after the flip (style-only change; it was 44 checks, 0
+  failed on cb975f7).
+- Sits on top of cb975f7.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.

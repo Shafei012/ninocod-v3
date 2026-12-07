@@ -679,6 +679,9 @@ function noteCandidacy(id){ if(electing && electCands && id) electCands.add(id);
 function me(){ return state && state.players[playerId]; }
 function iAmSpy(){ const p=me(); return p && p.role==="spy"; }
 
+/* the reveal motion is 900ms; in p2p the board re-renders on every host tick, which resets className, so the class
+   is re-applied here until the motion is over instead of being cut short */
+const POP_MS = 1000, popping = new Map();
 function render(){
   if(!state) return;
   /* online the host draws the same redacted snapshot its players get, so the host's own screen never shows more
@@ -822,8 +825,11 @@ function renderGame(){
     c.dataset.color = state.colors[i] || "";   /* a hidden colour stays empty for operatives and spectators */
     c.className = "card"+(rev?" revealed "+state.colors[i]:"")+((over && !rev)?" endword":"");
     c.classList.toggle("pending", pendingPick===i && !rev);
+    if(rev && !wasRevealed) popping.set(i, Date.now()+POP_MS);
+    if(popping.has(i)){
+      if(Date.now() < popping.get(i)) c.classList.add("pop"); else popping.delete(i);
+    }
     if(rev && !wasRevealed){
-      c.classList.add("pop");
       if(state.colors[i]==="assassin"){
         document.body.classList.remove("flash-assassin"); void document.body.offsetWidth;
         document.body.classList.add("flash-assassin");
