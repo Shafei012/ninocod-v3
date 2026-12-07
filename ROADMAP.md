@@ -202,7 +202,10 @@ Known limitations:
 - Every peer in the test is a separate browser context on one machine and one network. Cross-device and
   cross-network play (phones on mobile data) is untested here.
 - WebRTC needs a secure context: https or localhost. Serving the folder over plain http from a laptop's LAN address
-  will not open a data channel, so phones need an https host (GitHub Pages is free) - not decided yet.
+  will not open a data channel, so phones need an https host - not decided yet. GitHub Pages was asked for on
+  2026-12-07 05:16 and is blocked: the repository is private and GitHub only serves Pages for a public repository or
+  a paid plan (Settings -> Pages says "Upgrade or make this repository public to enable Pages"). Nothing published;
+  waiting on Mohamed: make the repo public, or another free static host, or localhost only for now.
 - No TURN configured, so a symmetric-NAT or strict-firewall network will fail to connect. `window.NINO_ICE` is the
   hook for a TURN relay when testing shows it is needed.
 - No host migration: the host leaving ends the room (his decision).
