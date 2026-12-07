@@ -384,6 +384,10 @@ function symbolFace(color, ref, i){
 }
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
+/* The word card's cream band is wider than the symbol card's: his mock image-d131cee0.jpg measures the light rim at
+   ~4.5% of the card width against the 2.66% traced for K2, and it carries no dark line on the field boundary. The field
+   is therefore the traced K2 inner path scaled 0.963 about the card centre. */
+const K2_WORD_INNER_SCALE=0.963;
 let __faceUid=0;
 function wordFaceSvg(i){
   /* unique ids per render: the board draws a face more than once, and a duplicate clipPath id made Chrome resolve a
@@ -398,8 +402,10 @@ function wordFaceSvg(i){
 <filter id="wsh${u}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
 </defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#wsh${u})"/>
-<path class="wfield" d="${inner}" stroke="${K2_FIELD_STROKE}" stroke-width=".18"/>
-<g clip-path="url(#wk${u})"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
+<g transform="translate(50 32) scale(${K2_WORD_INNER_SCALE}) translate(-50 -32)">
+<path class="wfield" d="${inner}"/>
+</g>
+<g clip-path="url(#wk${u})" transform="translate(50 32) scale(${K2_WORD_INNER_SCALE}) translate(-50 -32)"><image class="wp wp-cream" href="${THEME.base}cards/paper-cream.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-red" href="${THEME.base}cards/paper-red.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-blue" href="${THEME.base}cards/paper-blue.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/><image class="wp wp-black" href="${THEME.base}cards/paper-black.webp" x="0" y="0" width="100" height="64" preserveAspectRatio="none"/></g>
 ${hl(22)}${hl(42)}
 </svg>`;
 }
@@ -418,9 +424,9 @@ function layoutRules(card){
   const wr=(wt||word)&&(wt||word).getBoundingClientRect();
   const fw=fr.width, kx=100/fw;
   /* everything scales with the card and nothing else: the same shape on the board card and the big card */
-  const px=Math.max(1,0.0034*fw)*kx;       /* 2026-12-07: mock measures ~0.49% of the card width; 0.34% + AA lands there.
-                                              floor of 1px: on the board card (170px) 0.34% is 0.58px and the rule washes out,
-                                              while his reference card (490px) shows it clearly. */
+  const px=0.0030*fw*kx;                   /* his mock's rule reads 1-2px on a 490px card (0.20-0.41% of the width) with a
+                                              soft profile, so the stroke stays sub-pixel on the board card instead of a hard
+                                              1px line, which came out darker and thicker than his. */
   const dotr=Math.max(0.9,0.0057*fw)*kx;
   const off=0.0286*fw*kx;
   const L=50.06;                           /* fixed: the reference's own line, 394 of its 787px card */
@@ -490,8 +496,8 @@ function fitWord(card){
   const CAP=0.624;
   let fs=ar?fw*(small?.125:.126):targetH/CAP;
   word.style.fontSize=fs+"px"; word.style.transform=""; word.style.webkitTextStroke=small?".35px currentColor":"";
-  const maxW=fw*.95;   /* his mock's SAXOPHONE runs to the card edge (72.4% measured on the visible letters, the last one is
-                          cut by the card), so the word may grow nearly to the edge instead of being shrunk to fit inside */
+  const maxW=fw*.86;   /* the word shrinks until it fits inside the card: his mock's longest word fills the field, it is
+                          never clipped by the card edge */
   const w=wt.getBoundingClientRect().width;
   if(w>maxW){ fs=Math.max(minfs, fs*maxW/w); word.style.fontSize=fs+"px"; }
   const base=wt.querySelector(".bl").getBoundingClientRect().bottom;
