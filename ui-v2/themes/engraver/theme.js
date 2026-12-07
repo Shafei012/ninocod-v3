@@ -6,10 +6,10 @@
  "description": "Antique engraved cards: wobbly cream frame, parchment paper, engraved metal symbols with soft cast shadow, Cormorant Garamond + Noto Naskh type.",
  "frame": "#f0e6cf",
  "fields": {
-  "red": "#7b1f27",
-  "blue": "#34506f",
+  "red": "#9a3e3f",
+  "blue": "#375677",
   "neutral": "#e8dcc0",
-  "assassin": "#141416"
+  "assassin": "#141316"
  },
  "card": {
   "style": "elemSheetLight",
@@ -17,7 +17,7 @@
   "frame": "#f0e6cf",
   "frame_edge": "#b9a984",
   "field_edge": "#17120f",
-  "fields": { "red": "#7b1f27", "blue": "#34506f", "neutral": "#e8dcc0", "assassin": "#141416" },
+  "fields": { "red": "#9a3e3f", "blue": "#375677", "neutral": "#e8dcc0", "assassin": "#141316" },
   "ink": { "red": "#ffe7d9", "blue": "#ffe7d9", "neutral": "#6a5a3a", "assassin": "#ffe7d9" },
   "tint": { "red": "#d6a046", "blue": "#cd963c", "neutral": "#e1aa50", "assassin": "#5a78aa" },
   "paper_field": "#f2e2c4",

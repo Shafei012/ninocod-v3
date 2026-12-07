@@ -291,7 +291,10 @@ function faceIcon(color, ref){
    approved sheet cardfx/elemSheetLight.png. Symbol face, word face, spymaster tint and the
    end-of-match tint all paint from these values. */
 const CARD_CFG=(THEME.cfg&&THEME.cfg.card)||{};
-const SYM_FIELD=CARD_CFG.fields||{red:"#7b1f27", blue:"#34506f", neutral:"#e8dcc0", assassin:"#141416"};
+/* field colours are compensated for the grain/vignette/crease layers on top of them: the pixel that reaches the
+   screen must be the approved art colour - red 154,62,63 / blue 52,81,112 / black 20,19,22 (measured off
+   face-*.webp, the retired composites). Measured on the rendered card 2026-12-07. */
+const SYM_FIELD=CARD_CFG.fields||{red:"#9a3e3f", blue:"#375677", neutral:"#e8dcc0", assassin:"#141316"};
 const SYM_INK=CARD_CFG.ink||{red:"#f4eddb", blue:"#f4eddb", neutral:"#6a5a3a", assassin:"#f4eddb"};
 const SYM_TINT=CARD_CFG.tint||{red:"#d6a046", blue:"#cd963c", neutral:"#e1aa50", assassin:"#5a78aa"};
 const SYM_FRAME=CARD_CFG.frame||"#f0e6cf";            /* cream card frame */
