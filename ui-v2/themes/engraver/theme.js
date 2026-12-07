@@ -25,7 +25,7 @@
   "ink_word": "#352b1a",
   "specks": "#efe3c8",
   "specks_neutral": "#6a5a3a",
-  "grain": { "dark": 0.06, "light": 0.04, "light_neutral": 0.05, "creases": 1 }
+  "grain": { "dark": 0.03, "light": 0.02, "light_neutral": 0.03, "creases": 1 }
  },
  "word_face": {
   "paper": "paper/parchment.webp",

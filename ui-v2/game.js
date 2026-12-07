@@ -389,9 +389,9 @@ function symbolFace(color, ref, i){
   /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
      What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
      and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.33,i*13+5);
-  const inner=wavyRect(3.62,3.58,92.76,56.84,4.2,.19,i*13+31);
-  const edge=wavyRect(4.15,4.1,91.7,55.8,4.0,.19,i*13+31);
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,1.4,i*13+5);
+  const inner=wavyRect(3.62,3.58,92.76,56.84,4.2,.8,i*13+31);
+  const edge=wavyRect(4.15,4.1,91.7,55.8,4.0,.8,i*13+31);
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
@@ -407,8 +407,8 @@ function symbolFace(color, ref, i){
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
 function wordFaceSvg(i){
-  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.33,i*13+5);
-  const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.19,i*13+31);   /* 1.9 units = 13px frame, was 17-18px */
+  const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,1.4,i*13+5);
+  const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.8,i*13+31);   /* 1.9 units = 13px frame, was 17-18px */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
