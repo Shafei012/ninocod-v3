@@ -451,6 +451,10 @@ carries the SYMBOL and the word stays on the cream card underneath.
 - Frame measured off his zoom image-29e187e0.jpg: thickness 2.66% of the card width (sides measure 2.2 / 2.8 / 3.0 /
   2.7%), ~13 waves across the width, outer edge range 2.16% of the width, corner radius ~6% of the width.
 - Field colours stay his pixels: red 122,31,38 / blue 51,80,110 / black 20,20,22 / cream 231,220,192.
+- Amplitude corrected to the measured range: 2.16% of the width peak to peak (plus/minus 1.08%), was 0.4% - the number
+  had been measured but not applied.
+- Edge drawn as smooth cubic Beziers over 260 sampled points, with only the fundamental and one harmonic (13 waves,
+  2.1x): the five high octaves from K1 were what made the edge read as teeth instead of torn paper.
 - `qa_k2.py` renders the four empty cards (red, blue, black, cream) in one row on the dark background.
 
 ## Edge and field boundary cleaned 2026-12-07 (commit 9efcdf4)

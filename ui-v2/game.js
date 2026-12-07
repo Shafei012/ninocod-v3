@@ -317,14 +317,14 @@ function wavyRect(x,y,w,h,r,amp,seed){
      speckle, not a smooth torn edge. */
   /* five octaves at deliberately incommensurate ratios (no common period inside a card), plus a slow amplitude
      drift along the edge so no two teeth are the same height - otherwise it reads as a machined zigzag. */
-  const fr=[1,1.73,2.91,4.66,7.83], wt=[.34,.26,.19,.13,.08];
-  const ph=[rnd()*6.28, rnd()*6.28, rnd()*6.28, rnd()*6.28, rnd()*6.28];
+  const fr=[1,2.1], wt=[.8,.2];   /* K2: big soft lobes only - the high octaves were what made the teeth */
+  const ph=[rnd()*6.28, rnd()*6.28, rnd()*6.28];
   const noise=sv=>{
-    let v=0; for(let k=0;k<5;k++) v+=wt[k]*Math.sin(k1*fr[k]*sv+ph[k]);
-    const am=1+.5*Math.sin(k1*.11*sv+ph[4])+.28*Math.sin(k1*.037*sv+ph[0]);
+    let v=0; for(let k=0;k<2;k++) v+=wt[k]*Math.sin(k1*fr[k]*sv+ph[k]);
+    const am=1+.25*Math.sin(k1*.21*sv+ph[2])+.15*Math.sin(k1*.07*sv+ph[0]);
     return v*am;
   };
-  const steps=420, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
+  const steps=260, per=2*(w+h)-8*r+2*Math.PI*r, pts=[];
   for(let i=0;i<steps;i++){
     const s0=per*i/steps;
     let d=s0, k="t", px=0, py=0, nx=0, ny=0;
@@ -342,7 +342,17 @@ function wavyRect(x,y,w,h,r,amp,seed){
     const off=amp*noise(s0);
     pts.push((px+nx*off).toFixed(2)+" "+(py+ny*off).toFixed(2));
   }
-  return "M"+pts.join("L")+"Z";
+  /* K2: his edge is big soft lobes, not teeth - the sampled points are joined with cubic Beziers
+     (Catmull-Rom) so each wave is one smooth curve instead of many short straight lines. */
+  const P=pts.map(p=>p.split(" ").map(Number));
+  let d="M"+P[0][0].toFixed(2)+" "+P[0][1].toFixed(2);
+  for(let i=0;i<P.length;i++){
+    const p0=P[(i-1+P.length)%P.length], p1=P[i], p2=P[(i+1)%P.length], p3=P[(i+2)%P.length];
+    const c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6;
+    const c2x=p2[0]-(p3[0]-p1[0])/6, c2y=p2[1]-(p3[1]-p1[1])/6;
+    d+="C"+c1x.toFixed(2)+" "+c1y.toFixed(2)+" "+c2x.toFixed(2)+" "+c2y.toFixed(2)+" "+p2[0].toFixed(2)+" "+p2[1].toFixed(2);
+  }
+  return d+"Z";
 }
 function symSpecks(seed, light){
   let st=(seed*2654435761)>>>0;
@@ -403,8 +413,8 @@ function symbolFace(color, ref, i){
   /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
      What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
      and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
-  const outer=wavyRect(1.6,1.6,96.8,60.8,6,.4,i*13+5);
-  const inner=wavyRect(4.26,4.26,91.48,55.48,4.6,.15,i*13+5);   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
+  const outer=wavyRect(1.6,1.6,96.8,60.8,6,1.08,i*13+5);
+  const inner=wavyRect(4.26,4.26,91.48,55.48,6,1.08,i*13+5);   /* same seed and amplitude as the outer edge: the frame keeps one width all the way round */
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
@@ -418,8 +428,8 @@ function symbolFace(color, ref, i){
 
 /* ---------- word face: the BACK of the same physical card (same wobble seeds as symbolFace) ---------- */
 function wordFaceSvg(i){
-  const outer=wavyRect(1.6,1.6,96.8,60.8,6,.4,i*13+5);
-  const inner=wavyRect(4.26,4.26,91.48,55.48,4.6,.15,i*13+5);   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
+  const outer=wavyRect(1.6,1.6,96.8,60.8,6,1.08,i*13+5);
+  const inner=wavyRect(4.26,4.26,91.48,55.48,6,1.08,i*13+5);   /* 2.0 units = 13.6px frame on a 680 card, one width all round */
   /* placeholder rules: layoutRules() replaces them with the reference geometry (hairline + detached end dots)
      as soon as the card is laid out; these keep a card readable before the first fit. */
   const hl=(y)=>`<path d="M3.5 ${y} H96.5" class="wrule"/><circle cx="3.5" cy="${y}" r=".5" class="wdot"/><circle cx="96.5" cy="${y}" r=".5" class="wdot"/>`;
