@@ -267,6 +267,48 @@ reviews and merges.
 Mohamed tests the online build on a real phone from his PC tomorrow (2026-12-08). Needs the page served over https
 (WebRTC refuses plain http off localhost) - the GitHub Pages URL covers it. Not done yet; result to be recorded here.
 
+## The seven decisions, checked 2026-12-07 05:52 (branch `online-rooms`)
+
+Shafei asked for a line-by-line answer with the test that proves each one. Commits `58c2fd5` and `bc85027`;
+`test_online.py` is now 44 checks, 0 failed; `test_round.py` and `test_game_v3.py` still pass.
+
+1. Star, authoritative host, every command checked. Evidence: "star: a guest holds one peer connection, the host
+   holds one per guest" (1 vs 3); "the guess is applied by the host"; "a forged sender id is refused". Gap found and
+   FIXED in `58c2fd5`: `start`, `timer`, `custom` and `newGame` had no sender check, so a guest could start the game,
+   change the clock or the word list with a crafted message. They are now accepted from the host's own tab only, and
+   "a guest cannot start the game" / "a guest cannot change the timer" cover it. Still open: signalling runs on the
+   public PeerJS cloud broker (no game data passes through it, but the handshake depends on that free service).
+2. STUN and direct WebRTC, TURN built into the architecture. Evidence: "peers pick an ICE candidate pair"
+   (host/host UDP, rtt 0.002), "the path is direct or relayed, never nothing"; peerjs 1.5.4 is vendored in
+   `ui-v2/vendor/`, not loaded from a CDN. Gap: `window.NINO_ICE` is the hook and nothing is configured behind it - no
+   TURN server is provisioned or tested, so a symmetric-NAT pair will fail to connect.
+3. Lobby, 8 including the host, names, connection state, ready, host-only start. Evidence: "eight players fit in one
+   room", "the ninth is refused", "the ninth sees a message", "ready reaches the host", "host start is refused until
+   everyone is ready", "a guest cannot start the game". Gap: the offline badge is rendered from `connected` in every
+   snapshot but no check asserts the badge itself.
+4. Host leaves: room closes, everyone told, no migration. Evidence: "guests are told when the host goes". Host
+   election exists in local mode only (tabs in one browser); the p2p path returns before it.
+5. Secrecy. Evidence: "operative snapshot hides every unrevealed colour", "operative snapshot hides the symbols of
+   hidden cards", "spectator-style snapshot cannot see the assassin", "a spymaster sees his own colour, the neutrals
+   and the assassin", "the other team's cards reach the red spymaster as nothing at all", "the same the other way
+   round for the blue spymaster", "the other team's spymaster sees the guessed card in its colour", "still does not
+   see the cards that were not guessed". Private state goes per player through `chan.sendTo(id, ...)`. Two honest
+   notes: roles are public in every snapshot (that is how seats render; the cards are what is hidden), and local mode
+   has no private channel at all - secrecy is a p2p property.
+6. Reconnection by token, not by name. Evidence: "a reload keeps the same identity", "a reload keeps the same role",
+   "the reconnected player still sees the revealed card", "reconnecting is a token, not the name: the same name gets a
+   different identity", "the same name does not inherit the old seat or role". `bc85027` moved the id and the token
+   from `Math.random().toString(36)` to `crypto.getRandomValues` (8 and 16 characters); still stored per room code in
+   localStorage.
+7. Timer on the host's clock. Evidence: "one deadline, set by the host, in every player's snapshot" (the same
+   millisecond on host and guest), "clocks agree across devices" (89 vs 90), "the timer is running in this round";
+   `hostTick` moves the turn on when the host's deadline passes and each state message carries `hostNow` for skew.
+   Gap: a guest whose system clock jumps is corrected by the skew sample but that path is untested.
+
+Test fix in the same commit: the two spymaster checks after a guess read `window.ninocod.view` (the host's redacted
+snapshot) instead of `.state`, which is the raw board on the host - with the blue team starting they had been reading
+the raw board and would have passed a redaction bug.
+
 ## Needs review after the 2026-12-06 cleanup
 - BUG (existed before the cleanup): `ui-v2/themes/engraver/theme.js` lists six assassin symbols (skull, dagger, vial, snake, scorpion, thorns) but `ui-v2/game.js` loads `cards/sym-<name>.webp`, and only `sym-raven.webp` exists in `cards/`. Any other pick returns 404 and the black card shows no symbol. `test_game_v3.py` (assassin test) fails on it. Needs the six `sym-assassin-*.webp` built in the card pipeline, or `assassin_symbols` cut to raven. Not changed: that is card art and design.
 - `test_styles.py` (style rotation) failed before the cleanup too (timeout) and still does. Style rotation may be obsolete in ui-v2.
