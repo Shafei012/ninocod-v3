@@ -111,7 +111,8 @@ function remaining(s, team){ return s.colors.filter((c,i)=>c===team && !s.reveal
 function pushLog(s, msg, who){ s.log.unshift({t:Date.now(), m:msg, w:who||null}); if(s.log.length>80) s.log.pop(); }
 
 /* ---------- sound (Mixkit SFX, one mp3 per event) ---------- */
-const SFX_EVENTS = ["deal","click","click2","select","notification","dealCard","nextRound","sendClue","revealCard","wrongGuess","assasin","win","goodGuess","error","loss"];
+const SFX_EVENTS = ["deal","click","click2","select","notification","dealCard","nextRound","sendClue","revealCard","wrongGuess","assasin","win","goodGuess","error","loss",
+                    "lobby","timer","leave","copy","back"];
 const sfx = {};
 let soundOn = localStorage.getItem("ninocod-sound") !== "off";
 function play(name){
@@ -130,11 +131,14 @@ function renderSoundBtn(){ $("#sound-btn").innerHTML = soundOn ? ICON_SOUND_ON :
 /* Compare old and new state and play the matching event sounds. */
 function sfxTransition(oldS, s){
   if(!s) return;
-  if(!oldS){ if(s.phase==="game") play("deal"); return; }
+  if(!oldS){ play(s.phase==="game" ? "deal" : "lobby"); return; }
   if(oldS.phase==="lobby" && s.phase==="game"){ play("deal"); return; }
   if(oldS.phase==="gameover" && s.phase==="game"){ play("dealCard"); return; }
+  if(oldS.phase!=="lobby" && s.phase==="lobby"){ play("lobby"); return; }
   if(s.phase==="lobby"){
-    if(Object.keys(s.players).length > Object.keys(oldS.players||{}).length) play("notification");
+    const n=Object.keys(s.players).length, o=Object.keys(oldS.players||{}).length;
+    if(n>o) play("notification");
+    else if(n<o) play("leave");
     return;
   }
   if(!oldS.clue && s.clue) play("sendClue");
@@ -525,6 +529,7 @@ function hostTick(){
   if(Date.now() < state.deadline) return;
   const s=state;
   pushLog(s, t("log_timeout",{team:teamName(s.activeTeam)}));
+  play("timer");
   endTurn(s);
   s.v=(s.v|0)+1;
   broadcastState(); render();
@@ -900,7 +905,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(custom.length) state.customWords=custom;
     state.players[playerId]={name,team:null,role:null,sym:mySymChoice()};
     history.replaceState(null,"","?room="+code);
-    play("click");
+    play("lobby");
     broadcastState(); render();
   });
 
@@ -912,7 +917,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     send({type:"join",id:playerId,name,seat:readSeat(code),sym:mySymChoice()});
     chan.postMessage({type:"ping"});
     history.replaceState(null,"","?room="+code);
-    play("click");
+    play("lobby");
     setTimeout(()=>{ if(!state) toast("err_code"); },1500);
   });
 
@@ -938,6 +943,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       const tm=(e && typeof e==="object" && e.t) ? new Date(e.t).toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit", hour12:false}) : "";
       return (tm?tm+" ":"")+msg;
     }).join("\n");
+    play("copy");
     const done=()=>toast("copied");
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lines).then(done, done);
     else done();
@@ -970,7 +976,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
 
   $("#leave-btn").addEventListener("click",()=>{
-    play("click2");
+    play("back");
     send({type:"leave",id:playerId});
     if(state) try{
       localStorage.removeItem("ninocod-state-"+state.code);
