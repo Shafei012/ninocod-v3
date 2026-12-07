@@ -335,13 +335,14 @@ function symSpecks(seed, light){
   const rnd=()=>{ st=(st*1664525+1013904223)>>>0; return st/4294967296; };
   const dot = light ? "#7a6642" : "#ffffff";
   let out="";
-  for(let k=0;k<9;k++){
-    const x=6+rnd()*88, y=6+rnd()*52, r=(.22+rnd()*.34).toFixed(2), o=(.16+rnd()*.26).toFixed(2);
+  /* his word-card reference: the specks are barely there, not spots - 6 dots at half the old opacity */
+  for(let k=0;k<6;k++){
+    const x=6+rnd()*88, y=6+rnd()*52, r=(.18+rnd()*.26).toFixed(2), o=(.09+rnd()*.12).toFixed(2);
     out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${dot}" opacity="${o}"/>`;
   }
-  for(let k=0;k<2;k++){
+  for(let k=0;k<1;k++){
     const x=10+rnd()*58, y=10+rnd()*38, dx=(5+rnd()*9).toFixed(1), dy=(3+rnd()*5).toFixed(1), dx2=(11+rnd()*13).toFixed(1), dy2=(-2+rnd()*5).toFixed(1);
-    out+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q ${dx} ${dy} ${dx2} ${dy2}" fill="none" stroke="${dot}" stroke-width=".32" opacity=".14"/>`;
+    out+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)} q ${dx} ${dy} ${dx2} ${dy2}" fill="none" stroke="${dot}" stroke-width=".28" opacity=".09"/>`;
   }
   return out;
 }
@@ -388,22 +389,19 @@ function symbolFace(color, ref, i){
      cream frame and the team-colour paper are separate layers in the card's own DOM (same recipe as the word face),
      and the symbol is its own layer on top. The card therefore carries its edges and frame with it when it moves, and
      nothing has to be cloned or snapshotted to show the word card underneath. */
+  /* 2026-12-07: his reference mock is a FLAT field - one colour, no grain, no vignette, no creases, no specks.
+     What is left is only what the mock shows: torn paper outline, cream frame, the dark seam line, the flat field,
+     and the symbol. Frame thickness and the seam were measured off the mock (3.38% of the card width, seam ~0.8%). */
   const outer=wavyRect(1.6,1.6,96.8,60.8,7.5,.33,i*13+5);
-  const inner=wavyRect(3.5,3.45,93.0,57.1,4.2,.19,i*13+31);
-  const edge=wavyRect(3.75,3.7,92.5,56.6,4.0,.19,i*13+31);
+  const inner=wavyRect(3.62,3.58,92.76,56.84,4.2,.19,i*13+31);
+  const edge=wavyRect(4.15,4.1,91.7,55.8,4.0,.19,i*13+31);
   const field=SYM_FIELD[color]||SYM_FIELD.neutral;
   return `<div class="symwrap">
 <svg class="symframe" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-<defs>
-<filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.5" flood-color="#000" flood-opacity=".55"/></filter>
-<radialGradient id="vig${i}" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
-<clipPath id="sk${i}"><path d="${inner}"/></clipPath>
-${grainDefs("sg",i)}
-</defs>
+<defs><filter id="ssh${i}" x="-25%" y="-30%" width="150%" height="170%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".22"/></filter></defs>
 <path d="${outer}" fill="${SYM_FRAME}" filter="url(#ssh${i})"/>
 <path d="${outer}" fill="none" stroke="${SYM_FRAME_EDGE}" stroke-width=".3"/>
 <path d="${inner}" fill="${field}"/>
-<g clip-path="url(#sk${i})">${grainLayer("sg",i,color==="neutral")}${creaseLines(i*13+7,CARD_GRAIN.creases,"#000",color==="assassin"?"#bbb":"#fff")}${symSpecks(i*17+3, color==="neutral")}<path d="${inner}" fill="url(#vig${i})"/></g>
 <path d="${inner} ${edge}" fill="${SYM_EDGE}" fill-rule="evenodd"/>
 </svg>
 <img class="symink${color==="neutral"?" on-light":""}" src="${THEME.base}cards/sym-${name}.webp" alt="" draggable="false" decoding="async">

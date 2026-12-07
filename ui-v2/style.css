@@ -175,7 +175,7 @@ html[lang="ar"] .score small{letter-spacing:0}
    it stays exactly the card it was. The rectangle box-shadow is gone - it painted a hard rectangle behind torn paper -
    and the lift shadow is a soft drop-shadow that follows the torn silhouette, below and to the left. */
 .card.revealed .face.back{transform:rotateY(0deg);z-index:2;box-shadow:none;
-  filter:drop-shadow(-3px 5px 6px rgba(0,0,0,.42))}
+  filter:none   /* his reference mock has no shadow around a resting card */}
 .card.revealed.red .face.back{background:radial-gradient(120% 90% at 50% 35%,var(--rv-red),var(--rv-red-lo))}
 .card.revealed.blue .face.back{background:radial-gradient(120% 90% at 50% 35%,var(--rv-blue),var(--rv-blue-lo))}
 .card.revealed.assassin .face.back{background:radial-gradient(120% 90% at 50% 35%,var(--rv-black),var(--rv-black-lo))}

@@ -6,10 +6,10 @@
  "description": "Antique engraved cards: wobbly cream frame, parchment paper, engraved metal symbols with soft cast shadow, Cormorant Garamond + Noto Naskh type.",
  "frame": "#f0e6cf",
  "fields": {
-  "red": "#9a3e3f",
-  "blue": "#375677",
+  "red": "#7b1f27",
+  "blue": "#34506f",
   "neutral": "#e8dcc0",
-  "assassin": "#141316"
+  "assassin": "#141416"
  },
  "card": {
   "style": "elemSheetLight",
@@ -17,7 +17,7 @@
   "frame": "#f0e6cf",
   "frame_edge": "#b9a984",
   "field_edge": "#17120f",
-  "fields": { "red": "#9a3e3f", "blue": "#375677", "neutral": "#e8dcc0", "assassin": "#141316" },
+  "fields": { "red": "#7b1f27", "blue": "#34506f", "neutral": "#e8dcc0", "assassin": "#141416" },
   "ink": { "red": "#ffe7d9", "blue": "#ffe7d9", "neutral": "#6a5a3a", "assassin": "#ffe7d9" },
   "tint": { "red": "#d6a046", "blue": "#cd963c", "neutral": "#e1aa50", "assassin": "#5a78aa" },
   "paper_field": "#f2e2c4",
@@ -25,7 +25,7 @@
   "ink_word": "#352b1a",
   "specks": "#efe3c8",
   "specks_neutral": "#6a5a3a",
-  "grain": { "dark": 0.28, "light": 0.135, "light_neutral": 0.2, "creases": 3 }
+  "grain": { "dark": 0, "light": 0, "light_neutral": 0, "creases": 0 }
  },
  "word_face": {
   "paper": "paper/parchment.webp",
