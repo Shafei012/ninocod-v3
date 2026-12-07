@@ -458,7 +458,9 @@ function fitWord(card){
   /* H1 spec (Mohamed 2026-12-06 06:55): the word follows the sheet's h1 card, not the TORCH photo - its ink is
      0.1278 of the card's height and sits centred, tracking 0.11em. Latin is fitted to that height; Arabic keeps the
      width-based fit it had. */
-  const targetH=fw*0.0865;
+  /* K2 word card: his mock image-d131cee0.jpg measures the word ink at 7.4-7.7% of the card width, so the target is
+     set to land there (measured on the rendered card, the previous 0.0865 rendered 6.33%). */
+  const targetH=fw*0.1014;
   let fs=ar?fw*(small?.125:.099):targetH/0.625;
   word.style.fontSize=fs+"px"; word.style.transform=""; word.style.webkitTextStroke=small?".35px currentColor":"";
   if(!__measureCtx) __measureCtx=document.createElement("canvas").getContext("2d");

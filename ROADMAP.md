@@ -445,6 +445,12 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 word card 2026-12-07
+- Word ink height set from his mock image-d131cee0.jpg: 7.4-7.7% of the card width. The fit target moved 0.0865 ->
+  0.1014 because the old value rendered 6.33% on screen.
+- The rules and dots keep the geometry already measured off the same mock (34.15% / 65.85% of the height, line
+  50.06% of the width, dot 0.57% radius, gap 2.86%).
+
 ## K2 approved - everything else removed 2026-12-07
 - Mohamed approved K2 as the only card shape ("احفظ شكل الكروت دي عندك، بخلافهم احذف أي حاجة تانية").
 - Removed from the build: `wavyRect` (the generated edge, no longer called), the unused `SYM_EDGE` colour, the 24
