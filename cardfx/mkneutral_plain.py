@@ -6,7 +6,6 @@
 import numpy as np
 from PIL import Image, ImageFilter
 from mkcolours_from_red import SRC, ASSETS, CARDS, lum, field_mask, erode, TW, TH
-from mkvariant_neutral import rule_coverage
 
 FIELD = (232, 220, 192)
 FRAME = (240, 229, 206)
@@ -28,6 +27,16 @@ def main():
     h, w, _ = a.shape
     L = lum(a)
     inside = field_mask(a)
+
+    # the two word-card rules are not part of this art: fill their rows from the paper above and below
+    k = h / float(TH)
+    for lo, hi in ((int(124 * k), int(154 * k)), (int(274 * k), int(304 * k))):
+        top = a[lo - 2:lo].mean(0)
+        bot = a[hi:hi + 2].mean(0)
+        for i, r in enumerate(range(lo, hi)):
+            t = (i + 1) / (hi - lo + 1)
+            a[r] = np.where(inside[r][:, None], top * (1 - t) + bot * t, a[r])
+    L = lum(a)
 
     # one tone map, then a soft step where the frame meets the field
     tone = np.zeros((h, w, 3), np.float32)
@@ -71,9 +80,7 @@ def main():
         paper = paper + (16.0 * blur(r * 255.0, 1.0) / 255.0)[..., None]
 
     # the two rules and their end dots, in the frame's cream (both faces carry them; the faces are stripped later)
-    rc = rule_coverage(a, inside)
-    paper = paper * (1 - rc) + np.array(CREAM, np.float32) * rc
-    paper_faces = paper_faces * (1 - rc) + np.array(CREAM, np.float32) * rc
+    # the two rules belong to the word card only (drawn in the SVG); the paper and the answer face stay clean
 
     # outside the card the source stays (its own silhouette, antialiased against the dark background):
     # the card is the field plus the bright frame, and a 1px blur of that mask keeps the outer edge soft
