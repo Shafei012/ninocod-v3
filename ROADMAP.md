@@ -81,6 +81,35 @@ Current theme: `engraver` ("The Old Engraver").
 
 - Open: real devices need a server that sends operatives a state without card colours (state is broadcast whole today).
 
+## Retroactive log 2026-12-07 02:38-04:25 (written 04:40 from the commit history)
+The build rule "every change gets a roadmap line with its commit" started at 04:28, so these nine commits went in
+before it. This is the catch-up, taken from `git log` and each commit's own body.
+
+- `902bae7` 02:38 - 48 engraved card symbols, assigned by card colour and fixed for the whole round: the assassin card
+  takes one of the six black-card symbols, the seven neutrals take the seven quiet things, and red/blue take the shared
+  24 tool/object symbols with no repeat inside a game. New Muse engraving set keyed off chroma green, processed by
+  `cardfx/mk_syms_ui.py` (build_clean -> colorize -> paper_sym) into `themes/engraver/cards/sym-*.webp`. Assignment
+  moved into `makeGame`; `theme.js` gains `neutral_symbols`.
+- `166b134` 02:43 - the two rules of a word card spanned the inner frame (3.5..96.5) with a dot at each end, in the
+  frame's own ink, on normal / spy / endword cards. **Superseded 04:35 by `bab7bbd`**: the span now follows the word.
+- `9acf7fa` 02:44 - the neutral card art carried the rules baked into the paper (`mkneutral_plain.py`), so they showed
+  through on every cream card. The generator now fills those rows from the paper around them; row deviation at the old
+  rule rows went from 51-82 levels to nothing. The rules live only in the word card's SVG.
+- `846455a` 03:01 - the electronic Mixkit sound set replaced with paper and dry wood (page turns, paper slides,
+  crumples, wooden knocks). All 19 events wired, including the five that had no sound. Every file levelled on one
+  scale (mean -22 dB plus its event gain, peak limited); the saved mute still gates every play.
+- `df7d82a` 03:08 - the winner announcement Shafei approved (red, blue, and the assassins) replaces the brass sting.
+  The three lines sit ~6 dB above the rest of the set (mean -14.9 dB, peak -2.4); the saved mute still gates them.
+- `562a665` 03:12 - there is no assassin team: the black card means the other side wins. The win voice always names
+  `s.winner`, the same value the winner overlay shows, and `win-assassin.mp3` is gone. `test_round.py` now records every
+  played sfx and checks the voice and the overlay name the same side.
+- `f266122` 04:09 - parchment styling for the clue panel, timer pill, winner card and copy log (`ui-v2/ui.css`, +43
+  lines) and the screen-capture script `shots_screens.py` (+159).
+- `e600af2` 04:20 - the two rules and their tip dots drawn on every unrevealed board card, scaled to the small card
+  size, and hidden on reveal (`.card .wordframe`, `.card.revealed .wordframe` in `style.css`).
+- `7d2fe19` 04:25 - `shots_screens.py`: the mobile page joins the same browser context (BroadcastChannel does not cross
+  contexts), plus element crops for the score bar and the sound toggle.
+
 ## Word-card rules 2026-12-07 04:20-04:35
 - The two rules of the word card are now sized to the word, not to the inner frame. He marked the shape: the lines run
   just past the word itself, with a small margin, and the end dots sit centred above and below it.
