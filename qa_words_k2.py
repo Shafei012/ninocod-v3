@@ -41,7 +41,7 @@ for f in glob.glob(OUT + "/*.png"):
 try:
     with sync_playwright() as pw:
         b = pw.chromium.launch(headless=True)
-        c1 = b.new_context(viewport={"width": 1280, "height": 950}, device_scale_factor=6)
+        c1 = b.new_context(viewport={"width": 1280, "height": 950}, device_scale_factor=4)
         host = c1.new_page()
         host.goto(BASE)
         host.fill("#nick", "Rania")
@@ -51,7 +51,7 @@ try:
         code = host.evaluate("window.ninocod.state.code")
         others = {}
         for nm in ["Omar", "Salma", "Badr"]:
-            c = b.new_context(viewport={"width": 1280, "height": 950}, device_scale_factor=6)
+            c = b.new_context(viewport={"width": 1280, "height": 950}, device_scale_factor=4)
             pg = c.new_page()
             pg.goto(BASE)
             pg.fill("#nick", nm)
@@ -60,6 +60,9 @@ try:
             others[nm] = (c, pg)
         wait(host, "Object.keys(window.ninocod.state.players).length===4")
         ops = others["Omar"][1]
+        errs=[]; ops.__errs=errs
+        ops.on('pageerror', lambda e: errs.append('PAGEERROR: '+str(e)))
+        ops.on('console', lambda m: errs.append('CONSOLE '+m.type+': '+m.text) if m.type in ('error','warning') else None)
         host.click("#seat-red-spy")
         ops.click("#seat-red-ops")
         others["Salma"][1].click("#seat-blue-spy")
@@ -74,7 +77,7 @@ try:
         time.sleep(1.0)
         time.sleep(1.8)
         time.sleep(1.0)
-        ops.set_viewport_size({"width":2000,"height":1900})
+        ops.set_viewport_size({"width":1400,"height":1200})
         time.sleep(0.6)
         ops.add_style_tag(content="*{animation:none!important;transition:none!important}")
         time.sleep(1.2)
@@ -86,12 +89,16 @@ try:
               const wt = el.querySelector('.wt');
               /* set the text INSIDE .wt: replacing .word's textContent deletes .wt and then fitWord()
                  returns early, so the card kept a default font-size (fake 6.2% ink measurement). */
-              if (wt && wt.firstChild) wt.firstChild.nodeValue = word; else el.textContent = word;
+              if (wt && wt.firstChild) { wt.firstChild.nodeValue = word; wt.__node = wt.firstChild; wt.__txt = word; }
+              else el.textContent = word;
               el.style.visibility = 'visible';
               if (mode === 'ar') { el.setAttribute('dir','rtl'); el.setAttribute('lang','ar'); }
               else { el.setAttribute('dir','ltr'); el.setAttribute('lang','en'); }
               window.dispatchEvent(new Event('resize'));
             }""", [n, w, mode])
+        print('PAGEERRORS', getattr(ops,'__errs',None))
+        ops.screenshot(path='/downloads/rev/k2_fullpage_diag.png', full_page=False)
+        print('DIAG saved')
         for n2 in range(4):
             ops.evaluate("(i)=>{const cs=[...document.querySelectorAll('#board .card')]; cs.forEach((c,j)=>{c.style.visibility=(j===i?'visible':'hidden')}); cs[i].scrollIntoView({block:'center'})}", n2)
             time.sleep(0.9)

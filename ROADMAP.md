@@ -445,6 +445,20 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 word card - sizes taken from his mock at its own card size 2026-12-07
+- Re-measured his word-card mock image-d131cee0.jpg at the card's own width (490px): Latin word ink is 9.18 / 9.41 /
+  9.65% of the card width (BAKER / SAXOPHONE / TORCH) and the Arabic word is 14.72%. The earlier 7.4-7.7% figure came
+  from a different crop and was too small - the rendered words looked smaller than his card, which is what it was.
+- Latin words are now sized to a 9.4% ink target and the Arabic word to its own width factor (0.126 of the card
+  width); the word is clamped to 78% of the card width, since his longest word reaches 72.4%.
+- Vertical centring for Latin uses the cap height from the baseline instead of the em box, so the ink centre lands on
+  the rules' midpoint (his mock: 49.97-50.44% of the card height; Arabic 52.50%, so Arabic keeps the em-box centring).
+- The cap ratio 0.624 comes from the paint: canvas measureText and SVG getBBox both report the em box for this font,
+  which is what had been shrinking the word to ~62% of the target.
+- `qa_words_k2.py` now also writes `wt.__node`/`wt.__txt`, which the page uses to know a word changed; without them
+  `fitWord` returned early and every card kept its page-load size. Capture moved to dsf 4 (a 12000px page screenshot
+  failed in Chromium).
+
 ## K2 word card - the card actually paints, and the word is measured for real 2026-12-07
 - The board card had no silhouette: `style.css` carried `.card .wordframe > :not(.wrule):not(.wdot){display:none}`,
   which hid the frame path, the field path and the paper image. Removed (5fc4025). Every screenshot before this was

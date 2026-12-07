@@ -477,27 +477,28 @@ function fitWord(card){
   const face=card.querySelector(".face.front"), fw=face.clientWidth; if(!fw) return;
   const ar=/[\u0600-\u06FF]/.test(wt.__txt);
   const small=fw<110; const minfs=ar?8:7.5;
-  /* H1 spec (Mohamed 2026-12-06 06:55): the word follows the sheet's h1 card, not the TORCH photo - its ink is
-     0.1278 of the card's height and sits centred, tracking 0.11em. Latin is fitted to that height; Arabic keeps the
-     width-based fit it had. */
-  /* K2 word card: his mock image-d131cee0.jpg measures the word ink at 7.4-7.7% of the card width. With the real ink
-     measure below the target is the rendered ink, so it is set straight to the middle of that band. */
-  const targetH=fw*0.0755;
-  let fs=ar?fw*(small?.125:.099):targetH/0.625;
+  /* K2 word card, measured off his mock image-d131cee0.jpg at its own card size (490px wide): the Latin word ink is
+     9.18 / 9.41 / 9.65% of the card width for BAKER / SAXOPHONE / TORCH, so the target is 9.4%. His Arabic word is
+     bigger there (14.72%), so Arabic keeps a width-based size of its own. Tracking stays 0.11em (H1 spec,
+     Mohamed 2026-12-06 06:55). */
+  const targetH=fw*0.094;
+  /* CAP: the cap ink height as a fraction of the font size, taken from the rendered card (0.624 / 0.643 / 0.653 over
+     three words). The browser reports the em box from canvas measureText and from SVG getBBox here, not the ink, so
+     the ratio comes from the paint instead of being asked for. */
+  const CAP=0.624;
+  let fs=ar?fw*(small?.125:.126):targetH/CAP;
   word.style.fontSize=fs+"px"; word.style.transform=""; word.style.webkitTextStroke=small?".35px currentColor":"";
-  let cs=getComputedStyle(word);
-  let txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
-  let mk=inkMetrics(word,txt);
-  if(!ar && mk.h>0){ fs=Math.max(minfs, fs*targetH/mk.h); word.style.fontSize=fs+"px"; }
-  const maxW=fw*.8;
-  let w=wt.getBoundingClientRect().width;
+  const maxW=fw*.78;   /* his mock's longest word (SAXOPHONE) reaches 72.4% of the card width */
+  const w=wt.getBoundingClientRect().width;
   if(w>maxW){ fs=Math.max(minfs, fs*maxW/w); word.style.fontSize=fs+"px"; }
-  cs=getComputedStyle(word);
-  txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
-  mk=inkMetrics(word,txt);
   const base=wt.querySelector(".bl").getBoundingClientRect().bottom;
   const r=word.getBoundingClientRect(), cardC=r.top+r.height/2;
-  const inkC=base+(mk.desc-mk.asc)/2;
+  let inkC;
+  if(ar){
+    const cs=getComputedStyle(word);
+    const txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
+    const mk=inkMetrics(word,txt); inkC=base+(mk.desc-mk.asc)/2;
+  } else inkC=base-CAP*fs/2;   /* caps: the ink runs from the baseline up one cap height */
   word.style.transform="translateY("+(cardC-inkC).toFixed(2)+"px)";
   layoutRules(card);
 }
