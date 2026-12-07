@@ -445,6 +445,12 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## No texture for now 2026-12-07
+- Mohamed (74897387): texture is the last step, after every card (words + symbols) is finished and approved. Nothing
+  textured goes in until then, and the card stays clean like K2.
+- The cream paper image that covered the word card's field is switched off, so the field is the flat measured colour
+  231,220,192; the default field colour moved from #f2e2c4 (242,226,196) to #e7dcc0 to match it.
+
 ## K2 word card - rules made visible, positions re-measured 2026-12-07
 - Re-measured his mock image-d131cee0.jpg at its own card size (490px): the two rules sit at 33.6-33.8% and
   65.65-65.98% of the card height (the code had 34.15 / 65.85), so they moved to 33.70 / 65.80%.
