@@ -446,15 +446,32 @@ function setFrontWord(card, text){
   }
   fitWord(card);
 }
-let __measureCtx=null;
-/* canvas needs one concrete family: a quoted list ("Cormorant Garamond","Noto Naskh Arabic",serif) falls back to
-   serif and the metrics then describe a different font than the one painted */
-function measureFont(cs){
-  const fam=(cs.fontFamily||"").split(",")[0].trim();
-  return (cs.fontStyle||"normal")+" "+(cs.fontWeight||"700")+" "+cs.fontSize+" "+fam;
-}
 /* optical centring: shift the word so the centre of its real ink box (ascenders/descenders included) sits on
    the midpoint between the two rules; shrink it if it is wider than the rules area */
+/* Real ink box, measured by the browser itself on the same font stack. The canvas version lied: measureText with
+   the quoted family fell back to a different font (1.03em ink instead of 0.625em), so the size feedback shrank every
+   Latin word to ~62% of the target. This measures the glyphs the card actually paints. */
+let __inkSvg=null, __inkText=null;
+function inkMetrics(word, text){
+  if(!__inkSvg){
+    const ns="http://www.w3.org/2000/svg";
+    __inkSvg=document.createElementNS(ns,"svg");
+    __inkSvg.setAttribute("aria-hidden","true");
+    __inkSvg.style.cssText="position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:hidden;pointer-events:none";
+    __inkText=document.createElementNS(ns,"text");
+    __inkText.setAttribute("x","0"); __inkText.setAttribute("y","0");
+    __inkSvg.appendChild(__inkText); document.body.appendChild(__inkSvg);
+  }
+  const cs=getComputedStyle(word);
+  __inkText.style.fontFamily=cs.fontFamily;
+  __inkText.style.fontWeight=cs.fontWeight;
+  __inkText.style.fontStyle=cs.fontStyle;
+  __inkText.style.fontSize=cs.fontSize;
+  __inkText.style.letterSpacing=cs.letterSpacing;
+  __inkText.textContent=text;
+  const bb=__inkText.getBBox();
+  return {h:bb.height, asc:-bb.y, desc:bb.y+bb.height};
+}
 function fitWord(card){
   const word=card.querySelector(".face.front .word"), wt=word&&word.querySelector(".wt"); if(!wt||!wt.__node) return;
   const face=card.querySelector(".face.front"), fw=face.clientWidth; if(!fw) return;
@@ -463,28 +480,24 @@ function fitWord(card){
   /* H1 spec (Mohamed 2026-12-06 06:55): the word follows the sheet's h1 card, not the TORCH photo - its ink is
      0.1278 of the card's height and sits centred, tracking 0.11em. Latin is fitted to that height; Arabic keeps the
      width-based fit it had. */
-  /* K2 word card: his mock image-d131cee0.jpg measures the word ink at 7.4-7.7% of the card width, so the target is
-     set to land there (measured on the rendered card, the previous 0.0865 rendered 6.33%). */
-  const targetH=fw*0.1014;
+  /* K2 word card: his mock image-d131cee0.jpg measures the word ink at 7.4-7.7% of the card width. With the real ink
+     measure below the target is the rendered ink, so it is set straight to the middle of that band. */
+  const targetH=fw*0.0755;
   let fs=ar?fw*(small?.125:.099):targetH/0.625;
   word.style.fontSize=fs+"px"; word.style.transform=""; word.style.webkitTextStroke=small?".35px currentColor":"";
-  if(!__measureCtx) __measureCtx=document.createElement("canvas").getContext("2d");
   let cs=getComputedStyle(word);
   let txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
-  __measureCtx.font=measureFont(cs);
-  let m=__measureCtx.measureText(txt);
-  const inkH=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
-  if(!ar && inkH>0){ fs=Math.max(minfs, fs*targetH/inkH); word.style.fontSize=fs+"px"; }
+  let mk=inkMetrics(word,txt);
+  if(!ar && mk.h>0){ fs=Math.max(minfs, fs*targetH/mk.h); word.style.fontSize=fs+"px"; }
   const maxW=fw*.8;
   let w=wt.getBoundingClientRect().width;
   if(w>maxW){ fs=Math.max(minfs, fs*maxW/w); word.style.fontSize=fs+"px"; }
   cs=getComputedStyle(word);
   txt=cs.textTransform==="uppercase"?wt.__txt.toUpperCase():wt.__txt;
-  __measureCtx.font=measureFont(cs);
-  m=__measureCtx.measureText(txt);
+  mk=inkMetrics(word,txt);
   const base=wt.querySelector(".bl").getBoundingClientRect().bottom;
   const r=word.getBoundingClientRect(), cardC=r.top+r.height/2;
-  const inkC=base+(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
+  const inkC=base+(mk.desc-mk.asc)/2;
   word.style.transform="translateY("+(cardC-inkC).toFixed(2)+"px)";
   layoutRules(card);
 }

@@ -445,6 +445,24 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
+## K2 word card - the card actually paints, and the word is measured for real 2026-12-07
+- The board card had no silhouette: `style.css` carried `.card .wordframe > :not(.wrule):not(.wdot){display:none}`,
+  which hid the frame path, the field path and the paper image. Removed (5fc4025). Every screenshot before this was
+  showing a bare word on the dark page, not a card.
+- Before that, `dcc7376` gave each face render a unique clipPath/filter id: the board draws a face more than once and
+  Chrome resolved a detached clipPath, so the paper image escaped the clip and the card became a cream rectangle.
+  `e3517ac` made `.card .face.front` background transparent, so the drawn frame and field are the only card.
+- Root cause of the word being too small: `fitWord` measured the ink with canvas `measureText` on the first family in
+  the computed font list, and that measurement fell back to another font - it reported ~1.03em of ink instead of the
+  0.625em the card really paints. The size feedback then shrank every Latin word to ~62% of the target, which is why
+  moving the target 0.0865 -> 0.1014 changed nothing on screen.
+- Fixed by measuring the ink the way the browser paints it: a hidden SVG `<text>` on the same font stack, `getBBox()`
+  for height/ascent/descent. The target is now the rendered ink itself, set to the middle of his mock's band
+  (image-d131cee0.jpg: 7.4-7.7% of the card width) instead of a fudged 0.1014. Vertical centring uses the same real
+  ascent/descent. The dead canvas helpers are gone.
+- `qa_words_k2.py` was also lying: it replaced `.word`'s textContent, which deletes the inner `.wt` span, so `fitWord`
+  returned early and the card kept a default font-size. It now writes into `.wt` and lets the page fit the word.
+
 ## K2 word card 2026-12-07
 - Word ink height set from his mock image-d131cee0.jpg: 7.4-7.7% of the card width. The fit target moved 0.0865 ->
   0.1014 because the old value rendered 6.33% on screen.
