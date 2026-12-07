@@ -445,7 +445,7 @@ light rule on the dark field.
 Structural difference, not styling: the mock's revealed card carries its WORD on the coloured field; our revealed card
 carries the SYMBOL and the word stays on the cream card underneath.
 
-## Edge and field boundary cleaned 2026-12-07 (commit pending push)
+## Edge and field boundary cleaned 2026-12-07 (commit 9efcdf4)
 - No stroke anywhere on the frame: the 0.3-unit `SYM_FRAME_EDGE` line was drawn on the same wavy path, so at 26-40
   waves it broke into dots. The frame is now fill only, which also removes the thin dark line he saw around the
   neutral card's colour field.
