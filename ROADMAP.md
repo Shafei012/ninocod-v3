@@ -245,6 +245,21 @@ card flips to its coloured answer face at once. Four checks added to `test_onlin
 - the card is drawn with `revealed` + its colour class on his board.
 No face, geometry or card design touched (his point 5).
 
+## Deployed 2026-12-07 05:33 (GitHub Pages, branch `online-rooms`)
+
+Mohamed's decision: the repository goes public and Pages serves `online-rooms`; `main` stays `8cac349` until he
+reviews and merges.
+
+- `Shafei012/ninocod-v3` changed from private to public (Settings -> General -> Danger Zone -> Change visibility).
+- Pages: Deploy from a branch, branch `online-rooms`, folder `/ (root)`; no Jekyll theme, no build step, the folder is
+  served as it is. First deployment run 47742840698, status deployed.
+- Site: https://shafei012.github.io/ninocod-v3/ui-v2/ - the game lives in `ui-v2/`, so the repository root URL has no
+  index.html and 404s by design. Use the `ui-v2/` URL.
+- Verified in a browser over https: `isSecureContext` true, `Peer` and `RTCPeerConnection` present, a room was created
+  (code D4GB) and the lobby rendered. Screenshot `/downloads/cloud-browser-20261207-033358.png`.
+- Every push to `online-rooms` now republishes the site automatically.
+- Open copy bug seen on the live page: an empty seat reads "empty seat" in English inside the Arabic interface.
+
 ## Pending: real phone test 2026-12-08
 
 Mohamed tests the online build on a real phone from his PC tomorrow (2026-12-08). Needs the page served over https
