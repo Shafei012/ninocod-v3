@@ -353,11 +353,14 @@ html[lang="ar"] .seat-role{letter-spacing:0;text-transform:none}
      so the saturation is pulled down to ~.3 - the metal stays engraved, it just stops reading brass. */
   /* SYM-1 (Mohamed 2026-12-07): his symbols are neutral engraved silver, not brass, with a shadow cast on the field.
      The Muse ink art carries a warm cast, so it is taken to neutral grey and lifted before the cast shadow. */
-  filter:grayscale(1) brightness(1.15) contrast(1.12) drop-shadow(0 3px 2.5px rgba(74,53,32,.48));z-index:2;pointer-events:none}
+  /* SYM-2 (2026-12-08): he asked for an ordinary shadow on the new card art, so the cast is plain neutral grey
+     (58,56,54) at 30% instead of the warm brown, and sits closer to the symbol (dy 2, blur 2). The metal itself is
+     unchanged: neutral silver, no sepia, no tint. */
+  filter:grayscale(1) brightness(1.15) contrast(1.12) drop-shadow(0 2px 2px rgba(58,56,54,.30));z-index:2;pointer-events:none}
 /* row-4 match (08:29): the symbol is silver on every colour. The cream card used to carry sepia(.5)
    saturate(1.45) here, which is what read gold/brass; the drop shadow is a touch stronger instead, so the
    silver still separates from the cream field. */
-.symink.on-light{filter:grayscale(1) brightness(1.05) contrast(1.16) drop-shadow(0 3px 2.5px rgba(74,53,32,.40))}
+.symink.on-light{filter:grayscale(1) brightness(1.05) contrast(1.16) drop-shadow(0 2px 2px rgba(58,56,54,.26))}
 .symart{position:absolute;left:50%;top:47%;translate:-50% -50%;width:68%;height:68%;display:block}
 .card.revealed .face.back .word{display:none}
 .card.revealed.neutral .face.back .word{color:var(--rv-neutral-ink)}
@@ -684,4 +687,11 @@ body.spy .card[data-color=assassin]:not(.revealed) .wdot,
 @media (max-width:520px){
   html:root{--u:clamp(2.9px,1.75vw,4.4px)}
   .board{gap:calc(var(--u)*1.6)}
+}
+
+/* SYM-2: on the black card his reference row 4 keeps the symbol neutral (R-B +3, not +36) and lets the cast read as a
+   soft warm grey (#464442 over a #141416 field). A brown shadow on near-black just looks like a smudge. */
+.card.revealed.assassin .face.back .symink,
+body.spy .card[data-color=assassin]:not(.revealed) .face.front .symink{
+  filter:grayscale(1) brightness(1.15) contrast(1.12) drop-shadow(0 2px 2px rgba(140,138,134,.34));
 }

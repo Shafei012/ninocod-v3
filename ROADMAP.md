@@ -636,3 +636,7 @@ carries the SYMBOL and the word stays on the cream card underneath.
   two rows and read 24-28% lighter on the phone; with the two-pixel floor the read colour now matches within 0.6%
   per channel on red, blue, cream and black.
 - Registry with every version: /downloads/design-registry.md
+- SYM-2 (2026-12-08): the symbol's cast shadow is a plain neutral grey, not warm brown - `rgba(58,56,54,.30)` at
+  dy 2 / blur 2 on the colour fields, `.26` on the cream card, and `rgba(140,138,134,.34)` on the black card, where
+  a brown shadow on a near-black field just reads as a smudge. The metal itself stays neutral silver: no sepia, no
+  tint, no change to the approved K2 cards.
